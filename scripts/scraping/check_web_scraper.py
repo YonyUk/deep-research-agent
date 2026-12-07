@@ -1,9 +1,9 @@
 import asyncio
-from deep_research_agent.infrastructure.scraping.web_scraper import WebScraper
+from deep_research_agent.infrastructure.scraping.web_page_scraper import WebPageScraper
 
 async def main():
     url = 'https://pypistats.com/packages/pylgen-core'
-    scraper = WebScraper()
+    scraper = WebPageScraper()
     result = await scraper.scrape(url)
     print(f'Page {url} scraped')
     print(f'Fetched at: {result.fetched_at}')
