@@ -10,6 +10,6 @@ class ApifySettings(AppBaseSettings):
     google_search_apify_actor_id:str = ''
     youtube_apify_actor_id:str = ''
     linkedin_apify_actor_id:str = ''
-    web_fetcher_actor_id:str = ''
+    web_fetcher_apify_actor_id:str = ''
 
 apify_settings = ApifySettings()
