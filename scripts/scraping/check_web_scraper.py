@@ -4,7 +4,7 @@ from deep_research_agent.infrastructure.scraping.web_scraper import WebScraper
 async def main():
     url = 'https://pypistats.com/packages/pylgen-core'
     scraper = WebScraper()
-    result = (await scraper.scrape(url))[0]
+    result = await scraper.scrape(url)
     print(f'Page {url} scraped')
     print(f'Fetched at: {result.fetched_at}')
     print(f'Title: {result.metadata.title}')
