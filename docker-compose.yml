@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: dra-postgres
+    environment:
+      POSTGRES_USER: dra
+      POSTGRES_PASSWORD: dra
+      POSTGRES_DB: dra
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
+    command: ["postgres", "-c", "shared_preload_libraries=vector"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dra -d dra"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dra-app
+    environment:
+      DATABASE_URL: postgresql://dra:dra@postgres:5432/dra
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Opcional: monta el código en desarrollo para hot-reload.
+    # volumes:
+    #   - ./src:/app/src
+    # El comando lo define el Dockerfile, pero puedes sobreescribirlo aquí si es necesario.
+    # command: ["uvicorn", "mi_app.main:app", "--host", "0.0.0.0", "--reload"]
+
+volumes:
+  pgdata:

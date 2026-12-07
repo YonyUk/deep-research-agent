@@ -1,0 +1,31 @@
+FROM ghcr.io/astral-sh/uv:python3.13-trixie AS builder
+
+ENV UV_NO_DEV=1
+ENV UV_COMPILE_BYTECODE=1
+ENV UV_LINK_MODE=copy
+
+WORKDIR /app
+
+COPY pyproject.toml uv.lock ./
+
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-install-project
+
+COPY . .
+
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked
+
+FROM python:3.13-slim-trixie AS runtime
+
+RUN groupadd --gid 1000 appuser && useradd --uid 1000 --gid appuser --create-home appuser
+
+WORKDIR /app
+
+COPY --from=builder --chown=appuser:appuser /app/.venv /app/.venv
+
+COPY --chown=appuser:appuser ./src ./src
+
+USER appuser
+
+ENV PATH="/app/.venv/bin:$PATH"
+
+CMD ["python","-c","print('environment started')"]
