@@ -24,6 +24,8 @@ COPY --from=builder --chown=appuser:appuser /app/.venv /app/.venv
 
 COPY --chown=appuser:appuser ./src ./src
 
+COPY --chown=appuser:appuser ./scripts ./scripts
+
 USER appuser
 
 ENV PATH="/app/.venv/bin:$PATH"

@@ -22,14 +22,17 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: dra-app
+    env_file:
+      - .env
     environment:
       DATABASE_URL: postgresql://dra:dra@postgres:5432/dra
     depends_on:
       postgres:
         condition: service_healthy
     # Opcional: monta el código en desarrollo para hot-reload.
-    # volumes:
-    #   - ./src:/app/src
+    volumes:
+      - ./src:/app/src
+      - ./scripts:/app/scripts
     # El comando lo define el Dockerfile, pero puedes sobreescribirlo aquí si es necesario.
     # command: ["uvicorn", "mi_app.main:app", "--host", "0.0.0.0", "--reload"]
 
