@@ -67,7 +67,7 @@ class TwitterScraper(WebScraper[TwitterScrapingApifyResult]):
 
     def _normalize_author(self,raw_data:dict) -> TwitterUserScrapingApifyResult:
         return TwitterUserScrapingApifyResult(
-            username=raw_data.get('username',''),
+            username=raw_data.get('userName',''),
             name=raw_data.get('name',''),
             url=raw_data.get('url',''),
             twitter_url=raw_data.get('twitterUrl',''),
@@ -81,6 +81,7 @@ class TwitterScraper(WebScraper[TwitterScrapingApifyResult]):
         )
 
     def _normalize(self,raw_data:dict) -> TwitterScrapingApifyResult:
+        breakpoint()
         return TwitterScrapingApifyResult(
             url=raw_data.get('url',''),
             twitter_url=raw_data.get('twitterUrl',''),
