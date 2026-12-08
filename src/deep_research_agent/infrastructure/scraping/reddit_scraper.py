@@ -1,4 +1,6 @@
 from __future__ import annotations
+
+import datetime
 from typing import Dict, List, Literal, Sequence
 
 from apify_client import ApifyClientAsync
@@ -10,6 +12,8 @@ from deep_research_agent.domain.value_objects.source_type import SourceType
 
 from .scraping_apify_result import ScrapingApifyResult
 from .web_scraper import WebScraper
+
+from ..exceptions import ScrapingError
 
 @dataclass(frozen=True)
 class AtomicRedditScrapingApifyResult:
@@ -44,16 +48,21 @@ class RedditCommentScrapingApifyResult(AtomicRedditScrapingApifyResult):
 class RedditScrapingApifyResult(ScrapingApifyResult):
     post:RedditPostScrapingApifyResult
     comments:Sequence[RedditCommentScrapingApifyResult]
+    fetched_at:str = datetime.datetime.now(datetime.UTC).isoformat()
 
     def to_document(self) -> Document:
         return Document(
             title=self.post.title,
             source_type=SourceType.REDDIT,
             source_url=f"https://reddit.com/r/{self.post.subreddit}/comments/{self.post.post_id}",
-            snippet=self.post.title,
-            description=self.post.title,
             content=self.post.body,
-            fetched_at=self.post.created_utc
+            fetched_at=self.fetched_at,
+            metadata={
+                'author':self.post.author,
+                'score':self.post.score,
+                'comments':len(self.comments),
+                'created-at':self.post.created_utc
+            }
         )
 
 class RedditScraper(WebScraper[RedditScrapingApifyResult]):
@@ -140,4 +149,4 @@ class RedditScraper(WebScraper[RedditScrapingApifyResult]):
                     posts.keys()
                 )
             )
-        return []
+        raise ScrapingError(f"Couldn't get results for query '{query}'")

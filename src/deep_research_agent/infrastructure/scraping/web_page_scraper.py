@@ -12,6 +12,8 @@ from deep_research_agent.domain.value_objects.source_type import SourceType
 from .url_scraper import URLScraper
 from .scraping_apify_result import ScrapingApifyResult
 
+from ..exceptions import ScrapingError
+
 @dataclass(frozen=True)
 class URLMetaDataScrapingApifyResult:
     title:str | None
@@ -25,17 +27,21 @@ class URLScrapingApifyResult(ScrapingApifyResult):
     url:str
     metadata:URLMetaDataScrapingApifyResult
     markdown:str
-    fetched_at:str
+    fetched_at:str=datetime.datetime.now(datetime.UTC).isoformat()
+
 
     def to_document(self) -> Document:
         return Document(
             title=self.metadata.title or '',
             source_type=SourceType.WEB,
             source_url=self.url,
-            snippet=self.metadata.description,
             description=self.metadata.description,
             content=self.markdown,
-            fetched_at=self.fetched_at
+            fetched_at=self.fetched_at,
+            metadata={
+                'author':self.metadata.author,
+                'keywords':self.metadata.keywords
+            }
         )
 
 class WebPageScraper(URLScraper[URLScrapingApifyResult]):
@@ -43,7 +49,6 @@ class WebPageScraper(URLScraper[URLScrapingApifyResult]):
     def __init__(self) -> None:
         self._client = ApifyClientAsync(apify_settings.apify_api_token)
         self._actor_id = apify_settings.web_fetcher_apify_actor_id
-
 
     def _normalize_metadata(self,raw_data:dict) -> URLMetaDataScrapingApifyResult:
         return URLMetaDataScrapingApifyResult(
@@ -58,8 +63,7 @@ class WebPageScraper(URLScraper[URLScrapingApifyResult]):
         return URLScrapingApifyResult(
             url=raw_data.get('url',''),
             metadata=self._normalize_metadata(raw_data.get('metadata',{})),
-            markdown=raw_data.get('markdown',''),
-            fetched_at=datetime.datetime.now(datetime.UTC).isoformat()
+            markdown=raw_data.get('markdown','')
         )
     
     async def scrape(self,url:str) -> URLScrapingApifyResult:
@@ -75,4 +79,4 @@ class WebPageScraper(URLScraper[URLScrapingApifyResult]):
             results = [result async for result in self._client.dataset(dataset_id).iterate_items()]
             return self._normalize(results[0])
 
-        raise ValueError(f"Couldn't get content from {url}")
+        raise ScrapingError(f"Couldn't get content from {url}")

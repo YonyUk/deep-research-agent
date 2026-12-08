@@ -5,3 +5,4 @@ class SourceType(StrEnum):
     TWITTER = 'twitter'
     YOUTUBE = 'youtube'
     WEB = 'WEB'
+    NEWS = 'GOOGLE_NEWS'
