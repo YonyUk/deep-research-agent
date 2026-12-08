@@ -1,5 +1,5 @@
 import asyncio
-from deep_research_agent.infrastructure.scraping.reddit_scraper import (
+from deep_research_agent.infrastructure.scraping.reddit.reddit_scraper import (
     RedditScraper,
     RedditPostScrapingApifyResult,
     RedditCommentScrapingApifyResult

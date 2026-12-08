@@ -1,5 +1,5 @@
 import asyncio
-from deep_research_agent.infrastructure.scraping.google_news_scraper import GoogleNewsScraper
+from deep_research_agent.infrastructure.scraping.google_news.google_news_scraper import GoogleNewsScraper
 
 async def main():
     query = 'Artificial Intelligence'

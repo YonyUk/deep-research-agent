@@ -9,9 +9,9 @@ from deep_research_agent.config.apify import apify_settings
 from deep_research_agent.domain.entities.document import Document
 from deep_research_agent.domain.value_objects.source_type import SourceType
 
-from .web_scraper import WebScraper,ScrapingApifyResult
+from ..web_scraper import WebScraper,ScrapingApifyResult
 
-from ..exceptions import ScrapingError
+from ...exceptions import ScrapingError
 
 @dataclass(frozen=True)
 class GoogleNewsScrapingApifyResult(ScrapingApifyResult):
@@ -25,27 +25,26 @@ class GoogleNewsScrapingApifyResult(ScrapingApifyResult):
     description:str | None = None
     fetched_at:str=datetime.datetime.now(datetime.UTC).isoformat()
 
-    def to_document(self) -> Document:
-        return Document(
-            title=self.title,
-            source_type=SourceType.NEWS,
-            source_url=self.url,
-            content=self.description or '',
-            fetched_at=self.fetched_at,
-            metadata={
-                'published-relative':self.published_relative,
-                'author':self.author,
-                'source':self.source,
-                'keyword':self.keyword
-            }
-        )
+    # def to_document(self) -> Document:
+    #     return Document(
+    #         title=self.title,
+    #         source_type=SourceType.NEWS,
+    #         source_url=self.url,
+    #         content=self.description or '',
+    #         fetched_at=self.fetched_at,
+    #         metadata={
+    #             'published-relative':self.published_relative,
+    #             'author':self.author,
+    #             'source':self.source,
+    #             'keyword':self.keyword
+    #         }
+    #     )
 
 class GoogleNewsScraper(WebScraper[GoogleNewsScrapingApifyResult]):
 
     def __init__(self):
         self._client = ApifyClientAsync(apify_settings.apify_api_token)
         self._actor_id = apify_settings.google_news_apify_actor_id
-
 
     def _normalize(self,raw_data:dict) -> GoogleNewsScrapingApifyResult:
         return GoogleNewsScrapingApifyResult(

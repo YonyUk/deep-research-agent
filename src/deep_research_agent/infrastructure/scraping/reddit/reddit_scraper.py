@@ -11,10 +11,10 @@ from deep_research_agent.domain.entities.document import Document
 from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.application.ports.url_content_retriever import URLContentRetriever
 
-from .scraping_apify_result import ScrapingApifyResult
-from .web_scraper import WebScraper
+from ..scraping_apify_result import ScrapingApifyResult
+from ..web_scraper import WebScraper
 
-from ..exceptions import ScrapingError
+from ...exceptions import ScrapingError
 
 @dataclass(frozen=True)
 class AtomicRedditScrapingApifyResult:
