@@ -15,9 +15,9 @@ class Document:
     fetched_at:str
     # url of the source
     source_url:str
+    metadata:dict
     snippet:str | None = None
     description:str | None = None
-    metadata:dict = {}
 
     def __pos_init__(self):
         if not self.content.strip():

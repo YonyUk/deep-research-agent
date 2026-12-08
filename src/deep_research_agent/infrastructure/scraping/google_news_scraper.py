@@ -31,7 +31,7 @@ class GoogleNewsScrapingApifyResult(ScrapingApifyResult):
             source_type=SourceType.NEWS,
             source_url=self.url,
             content=self.description or '',
-            fetched_at=self.published_at,
+            fetched_at=self.fetched_at,
             metadata={
                 'published-relative':self.published_relative,
                 'author':self.author,
