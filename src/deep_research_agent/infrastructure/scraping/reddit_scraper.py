@@ -54,7 +54,7 @@ class RedditScrapingApifyResult(ScrapingApifyResult):
         return Document(
             title=self.post.title,
             source_type=SourceType.REDDIT,
-            source_url=f"https://reddit.com/r/{self.post.subreddit}/comments/{self.post.post_id}",
+            source_url=self.url,
             content=self.post.body,
             fetched_at=self.fetched_at,
             metadata={
@@ -73,8 +73,8 @@ class RedditScraper(WebScraper[RedditScrapingApifyResult]):
 
     def _normalize_comment(self,raw_data:dict) -> RedditCommentScrapingApifyResult:
         return RedditCommentScrapingApifyResult(
-            'comment',
-            raw_data.get('body',''),
+            kind='comment',
+            body=raw_data.get('body',''),
             author=raw_data.get('author',''),
             score=raw_data.get('score',0),
             subreddit=raw_data.get('subreddit',''),
@@ -84,12 +84,12 @@ class RedditScraper(WebScraper[RedditScrapingApifyResult]):
             author_full_name=raw_data.get('authorFullName',raw_data.get('author_full_name','')),
             body_html=raw_data.get('bodyHtml',raw_data.get('body_html','')),
             post_id=raw_data.get('postId',''),
-            comment_id=raw_data.get('id','')
+            comment_id=raw_data.get('id',''),
         )
 
     def _normalize_post(self,raw_data:dict) -> RedditPostScrapingApifyResult:
         return RedditPostScrapingApifyResult(
-            'post',
+            kind='post',
             body=raw_data.get('body',''),
             author=raw_data.get('author',''),
             score=raw_data.get('score',0),
@@ -143,7 +143,8 @@ class RedditScraper(WebScraper[RedditScrapingApifyResult]):
                 map(
                     lambda post_id:RedditScrapingApifyResult(
                         post=posts[post_id],
-                        comments=comments.get(post_id,[])
+                        comments=comments.get(post_id,[]),
+                        url=f"https://reddit.com/r/{posts[post_id].subreddit}/comments/{post_id}"
                     )
                     ,
                     posts.keys()

@@ -10,7 +10,7 @@ from deep_research_agent.domain.entities.document import Document
 from deep_research_agent.domain.value_objects.source_type import SourceType
 
 from .url_scraper import URLScraper
-from .scraping_apify_result import ScrapingApifyResult
+from .url_scraping_apify_result import UrlScrapingApifyResult
 
 from ..exceptions import ScrapingError
 
@@ -23,7 +23,7 @@ class URLMetaDataScrapingApifyResult:
     language:str | None
 
 @dataclass(frozen=True)
-class URLScrapingApifyResult(ScrapingApifyResult):
+class PageScrapingApifyResult(UrlScrapingApifyResult):
     url:str
     metadata:URLMetaDataScrapingApifyResult
     markdown:str
@@ -44,7 +44,7 @@ class URLScrapingApifyResult(ScrapingApifyResult):
             }
         )
 
-class WebPageScraper(URLScraper[URLScrapingApifyResult]):
+class WebPageScraper(URLScraper[PageScrapingApifyResult]):
 
     def __init__(self) -> None:
         self._client = ApifyClientAsync(apify_settings.apify_api_token)
@@ -59,14 +59,14 @@ class WebPageScraper(URLScraper[URLScrapingApifyResult]):
             language=raw_data.get('languageCode')
         )
 
-    def _normalize(self,raw_data:dict) -> URLScrapingApifyResult:
-        return URLScrapingApifyResult(
+    def _normalize(self,raw_data:dict) -> PageScrapingApifyResult:
+        return PageScrapingApifyResult(
             url=raw_data.get('url',''),
             metadata=self._normalize_metadata(raw_data.get('metadata',{})),
             markdown=raw_data.get('markdown','')
         )
     
-    async def scrape(self,url:str) -> URLScrapingApifyResult:
+    async def scrape(self,url:str) -> PageScrapingApifyResult:
 
         run_input = {
             'formats':['markdown'],

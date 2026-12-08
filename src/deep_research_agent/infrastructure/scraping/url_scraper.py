@@ -3,9 +3,9 @@ from __future__ import annotations
 from abc import ABC,abstractmethod
 from typing import Sequence, TypeVar,Generic
 
-from .scraping_apify_result import ScrapingApifyResult
+from .url_scraping_apify_result import UrlScrapingApifyResult
 
-TResult = TypeVar('TResult',bound=ScrapingApifyResult)
+TResult = TypeVar('TResult',bound=UrlScrapingApifyResult)
 
 class URLScraper(ABC,Generic[TResult]):
 
