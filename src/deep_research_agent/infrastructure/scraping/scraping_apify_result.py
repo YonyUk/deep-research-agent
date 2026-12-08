@@ -10,5 +10,7 @@ class ScrapingApifyResult:
 
     url:str
 
-    async def to_document(self,retriever:URLContentRetriever) -> Document:
-        return await retriever.get_content(self.url)
+    async def to_document(self,retriever:URLContentRetriever|None=None) -> Document:
+        if retriever:
+            return await retriever.get_content(self.url)
+        raise ValueError('"retriever" argument cannot be "None"')

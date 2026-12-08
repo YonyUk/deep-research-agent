@@ -11,7 +11,7 @@ async def main():
     results = await scraper.scrape(query,max_results=5)
     print(f'Results: {len(results)}')
     for result in results:
-        print(f'url: {result.to_document().source_url}')
+        print(f'url: {(await result.to_document()).source_url}')
         print_post(result.post)
         for comment in result.comments:
             print_comment(comment)
