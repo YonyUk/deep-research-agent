@@ -5,11 +5,10 @@ from dataclasses import dataclass
 from typing import Sequence
 from apify_client import ApifyClientAsync
 
-from deep_research_agent.config.apify import apify_settings
 from deep_research_agent.application.ports.url_content_retriever import URLContentRetriever
+from deep_research_agent.config.apify import apify_settings
 from deep_research_agent.domain.entities.document import Document
 
-from ..web_page_scraper import WebPageScraper
 from ..web_scraper import WebScraper,ScrapingApifyResult
 from ...exceptions import ScrapingError
 
@@ -19,13 +18,20 @@ class GoogleSearchScrapingApifyResult(ScrapingApifyResult):
     title:str
     snippet:str
 
-class GoogleSearchResultContentRetriever(URLContentRetriever):
-
-    def __init__(self):
-        self._scraper = WebPageScraper()
-
-    async def get_content(self, url: str) -> Document:
-        return (await self._scraper.scrape(url)).to_document()
+    async def to_document(self,retriever:URLContentRetriever | None = None) -> Document:
+        doc = await super().to_document(retriever)
+        return Document(
+            title=doc.title,
+            source_type=doc.source_type,
+            content=doc.content,
+            source_url=doc.source_url,
+            description=doc.description,
+            fetched_at=doc.fetched_at,
+            metadata={
+                'position':self.position,
+                'snippet':self.snippet
+            }
+        )
 
 class GoogleSearchScraper(WebScraper[GoogleSearchScrapingApifyResult]):
 

@@ -1,11 +1,12 @@
 import asyncio
 from deep_research_agent.domain.entities.document import Document
-from deep_research_agent.infrastructure.scraping.google_search.google_search_scraper import GoogleSearchScraper,GoogleSearchResultContentRetriever
-    
+from deep_research_agent.infrastructure.scraping.google_search.google_search_scraper import GoogleSearchScraper
+from deep_research_agent.infrastructure.scraping.url_content_retrievers import BaseContentRetriever
+
 async def main():
     query = 'Artificial Intelligence'
     scraper = GoogleSearchScraper()
-    page_scraper = GoogleSearchResultContentRetriever()
+    page_scraper = BaseContentRetriever()
     results = (await scraper.scrape(query,100))[:5]
     print(f'{len(results)} results')
     documents = await asyncio.gather(*[result.to_document(page_scraper) for result in results],return_exceptions=True)
