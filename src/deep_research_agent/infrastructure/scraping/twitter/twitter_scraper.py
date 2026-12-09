@@ -81,7 +81,6 @@ class TwitterScraper(WebScraper[TwitterScrapingApifyResult]):
         )
 
     def _normalize(self,raw_data:dict) -> TwitterScrapingApifyResult:
-        breakpoint()
         return TwitterScrapingApifyResult(
             url=raw_data.get('url',''),
             twitter_url=raw_data.get('twitterUrl',''),
@@ -97,11 +96,9 @@ class TwitterScraper(WebScraper[TwitterScrapingApifyResult]):
     async def scrape(self, query: str, max_results: int = 100) -> Sequence[TwitterScrapingApifyResult]:
 
         run_input = {
-            'includeSearchTerms':False,
             'maxItems':max_results,
             'searchTerms':[query],
-            'sort':'Latest',
-            'deliverMode':'perPost'
+            'queryType':'Latest',
         }
 
         run = await self._client.actor(self._actor_id).call(run_input=run_input)

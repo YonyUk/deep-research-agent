@@ -11,7 +11,6 @@ async def main():
         print(f'Retweets: {result.retweets}')
         print(f'Views {result.views}')
         print(f'Url: {result.url}')
-        print(f'Text: {result.text}')
         author_info = [
             f'Author Url: {result.author.url}',
             f'Author Description: {result.author.description}',
@@ -20,7 +19,7 @@ async def main():
             f'Author Followers: {result.author.followers}',
             f'Author is verified?: {result.author.is_verified}'
         ]
-        print(f'Author Info:\n\t{'\n\t'.join(author_info)}')
+        print(f'\nAuthor Info:\n\t{'\n\t'.join(author_info)}')
         print(f'\n\nContent\n\n{result.text}\n\n')
 
 if __name__ == '__main__':
