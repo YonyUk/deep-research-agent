@@ -52,7 +52,7 @@ class GoogleNewsScraper(WebScraper[GoogleNewsScrapingApifyResult]):
             title=raw_data.get('title',''),
             source=raw_data.get('source',''),
             author=raw_data.get('author',''),
-            url=raw_data.get('publisherUrl',''),
+            url=raw_data.get('publisherUrl',raw_data.get('url',raw_data.get('sourceUrl',''))),
             published_at=raw_data.get('publishedAt',''),
             published_relative=raw_data.get('publishedRelative',''),
             description=raw_data.get('description')
