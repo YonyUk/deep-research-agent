@@ -3,7 +3,8 @@ from __future__ import annotations
 from abc import ABC,abstractmethod
 from typing import Sequence
 
-from deep_research_agent.domain.entities.document import DocumentChunkRecord,DocumentChunkMatch
+from deep_research_agent.application.dtos.document_chunk_record import DocumentChunkRecord
+from deep_research_agent.application.dtos.document_chunk_match import DocumentChunkMatch
 from deep_research_agent.domain.value_objects.source_type import SourceType
 
 class VectorStore(ABC):

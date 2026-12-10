@@ -5,7 +5,8 @@ from deep_research_agent.config.database import database_settings
 from deep_research_agent.config.embeding import embedding_settings
 from deep_research_agent.infrastructure.vectore_store.pgvector_store import PgVectorStore
 from deep_research_agent.infrastructure.embedding.fastembed_local import LocalTextEmbedder
-from deep_research_agent.domain.entities.document import DocumentChunkRecord,DocumentChunkMatch
+from deep_research_agent.application.dtos.document_chunk_record import DocumentChunkRecord
+from deep_research_agent.application.dtos.document_chunk_match import DocumentChunkMatch
 
 TEST_URLS = [
     "https://test.example/animals/cat",

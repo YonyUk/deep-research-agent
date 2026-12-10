@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Any, Literal, Mapping, Sequence
+from typing import Any, Mapping, Sequence
 
 from ..value_objects.source_type import SourceType
 
@@ -33,35 +33,3 @@ class DocumentChunk:
     chunk_index:int
     content:str
     metadata:Mapping[str,Any]
-
-@dataclass(frozen=True)
-class DocumentChunkRecord(DocumentChunk):
-    embedding:Sequence[float]
-    
-    @classmethod
-    def create(cls, *, source_url, source_type, chunk_index, content, embedding,
-               metadata: Mapping[str, Any] | None = None) -> DocumentChunkRecord:
-        return cls(
-            source_url=source_url,
-            source_type=source_type,
-            chunk_index=chunk_index,
-            content=content,
-            embedding=embedding,
-            metadata=metadata or MappingProxyType({})
-        )
-
-@dataclass(frozen=True)
-class DocumentChunkMatch(DocumentChunk):
-    score:float
-
-    @classmethod
-    def create(cls, *, source_url, source_type, chunk_index, content, score,
-               metadata: Mapping[str, Any] | None = None) -> DocumentChunkMatch:
-        return cls(
-            source_url=source_url,
-            source_type=source_type,
-            chunk_index=chunk_index,
-            content=content,
-            score=score,
-            metadata=metadata or MappingProxyType({})
-        )

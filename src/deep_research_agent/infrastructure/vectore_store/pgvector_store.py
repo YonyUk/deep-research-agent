@@ -8,7 +8,8 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from psycopg_pool import AsyncConnectionPool
 
-from deep_research_agent.domain.entities.document import DocumentChunkRecord,DocumentChunkMatch
+from deep_research_agent.application.dtos.document_chunk_record import DocumentChunkRecord
+from deep_research_agent.application.dtos.document_chunk_match import DocumentChunkMatch
 from deep_research_agent.application.ports.vector_store import VectorStore
 from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.config.embeding import embedding_settings
