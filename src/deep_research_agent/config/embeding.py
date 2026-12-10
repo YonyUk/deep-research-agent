@@ -1,6 +1,7 @@
 from .base import AppBaseSettings
 
-class EmbedingSettings(AppBaseSettings):
-    embeding_model:str = ''
+class EmbeddingSettings(AppBaseSettings):
+    embedding_model:str = ''
+    hf_token:str = ''
 
-embeding_settings = EmbedingSettings()
+embedding_settings = EmbeddingSettings()

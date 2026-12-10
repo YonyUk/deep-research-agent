@@ -1,5 +1,5 @@
 import asyncio
-from deep_research_agent.infrastructure.embeding.fastembed_local import LocalDocumentEmbeder
+from deep_research_agent.infrastructure.embedding.fastembed_local import LocalDocumentEmbeder
 
 async def main():
     texts = [
@@ -11,7 +11,7 @@ async def main():
     ]
     embeder = LocalDocumentEmbeder()
     vector = await embeder.embed(texts)
-    print(f'Embeding result: {vector}')
+    print(f'Embedding result: {vector}')
 
 if __name__ == "__main__":
     asyncio.run(main())

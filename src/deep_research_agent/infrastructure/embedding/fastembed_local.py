@@ -5,12 +5,12 @@ from typing import List
 from fastembed import TextEmbedding
 
 from deep_research_agent.application.ports.document_embeder import DocumentEmbeder
-from deep_research_agent.config.embeding import embeding_settings
+from deep_research_agent.config.embeding import embedding_settings
 
 class LocalDocumentEmbeder(DocumentEmbeder):
 
     def __init__(self):
-        self._model = TextEmbedding(embeding_settings.embeding_model)
+        self._model = TextEmbedding(embedding_settings.embedding_model)
 
     async def embed(self, texts: List[str]) -> List[List[float]]:
 

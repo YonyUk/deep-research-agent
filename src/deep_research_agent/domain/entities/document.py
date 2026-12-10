@@ -36,7 +36,7 @@ class DocumentChunk:
 
 @dataclass(frozen=True)
 class DocumentChunkRecord(DocumentChunk):
-    embeding:Sequence[float]
+    embedding:Sequence[float]
     
     @classmethod
     def create(cls, *, source_url, source_type, chunk_index, content, embedding,
@@ -46,7 +46,7 @@ class DocumentChunkRecord(DocumentChunk):
             source_type=source_type,
             chunk_index=chunk_index,
             content=content,
-            embeding=embedding,
+            embedding=embedding,
             metadata=metadata or MappingProxyType({})
         )
 
