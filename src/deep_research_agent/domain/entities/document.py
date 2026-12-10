@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Literal
+from types import MappingProxyType
+from typing import Any, Literal, Mapping, Sequence
 
 from ..value_objects.source_type import SourceType
 
@@ -24,3 +25,24 @@ class Document:
             raise ValueError("Document content can't be empty")
         if not self.source_url.startswith(('https://','http://')):
             raise ValueError(f'Invalid source_url: {self.source_url}')
+
+@dataclass(frozen=True)
+class DocumentChunkRecord:
+    source_url:str
+    source_type:str
+    chunk_index:int
+    content:str
+    embeding:Sequence[float]
+    metadata:Mapping[str,Any]
+    
+    @classmethod
+    def create(cls, *, source_url, source_type, chunk_index, content, embedding,
+               metadata: Mapping[str, Any] | None = None) -> DocumentChunkRecord:
+        return cls(
+            source_url=source_url,
+            source_type=source_type,
+            chunk_index=chunk_index,
+            content=content,
+            embeding=embedding,
+            metadata=metadata or MappingProxyType({})
+        )
