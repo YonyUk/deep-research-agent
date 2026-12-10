@@ -33,8 +33,10 @@ services:
     volumes:
       - ./src:/app/src
       - ./scripts:/app/scripts
+      - fastembed_cache:/app/.cache/fastembed
     # El comando lo define el Dockerfile, pero puedes sobreescribirlo aquí si es necesario.
     # command: ["uvicorn", "mi_app.main:app", "--host", "0.0.0.0", "--reload"]
 
 volumes:
   pgdata:
+  fastembed_cache:

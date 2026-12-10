@@ -21,10 +21,11 @@ RUN groupadd --gid 1000 appuser && useradd --uid 1000 --gid appuser --create-hom
 WORKDIR /app
 
 COPY --from=builder --chown=appuser:appuser /app/.venv /app/.venv
-
 COPY --chown=appuser:appuser ./src ./src
-
 COPY --chown=appuser:appuser ./scripts ./scripts
+
+ENV FASTEMBED_CACHE_PATH=/app/.cache/fastembed
+RUN mkdir -p /app/.cache/fastembed && chown -R appuser:appuser /app/.cache
 
 USER appuser
 
