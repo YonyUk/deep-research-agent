@@ -4,9 +4,9 @@ import asyncio
 from typing import List
 from fastembed import TextEmbedding
 
-from deep_research_agent.application.ports.document_embeder import DocumentEmbeder
+from deep_research_agent.application.ports.text_embeder import TextEmbedder
 
-class LocalDocumentEmbeder(DocumentEmbeder):
+class LocalTextEmbedder(TextEmbedder):
 
     def __init__(self,embedding_model_name:str):
         self._model = TextEmbedding(embedding_model_name)

@@ -4,7 +4,7 @@ from typing import Sequence
 from deep_research_agent.config.database import database_settings
 from deep_research_agent.config.embeding import embedding_settings
 from deep_research_agent.infrastructure.vectore_store.pgvector_store import PgVectorStore
-from deep_research_agent.infrastructure.embedding.fastembed_local import LocalDocumentEmbeder
+from deep_research_agent.infrastructure.embedding.fastembed_local import LocalTextEmbedder
 from deep_research_agent.domain.entities.document import DocumentChunkRecord,DocumentChunkMatch
 
 TEST_URLS = [
@@ -48,7 +48,7 @@ async def main():
     store = PgVectorStore(database_settings.postgres_dsn,database_settings.embedding_dim)
     
     print(f'Loading embedding model: {embedding_settings.embedding_model} ...')
-    embedder = LocalDocumentEmbeder(embedding_settings.embedding_model)
+    embedder = LocalTextEmbedder(embedding_settings.embedding_model)
     
     await cleanup(store)
     
