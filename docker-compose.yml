@@ -25,7 +25,7 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql://dra:dra@postgres:5432/dra
+      POSTGRES_DSN: postgresql://dra:dra@postgres:5432/dra
     depends_on:
       postgres:
         condition: service_healthy

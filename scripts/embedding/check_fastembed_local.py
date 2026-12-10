@@ -1,5 +1,6 @@
 import asyncio
 from deep_research_agent.infrastructure.embedding.fastembed_local import LocalDocumentEmbeder
+from deep_research_agent.config.embeding import embedding_settings
 
 async def main():
     texts = [
@@ -9,7 +10,7 @@ async def main():
         "I hope so",
         "Let's do it"
     ]
-    embeder = LocalDocumentEmbeder()
+    embeder = LocalDocumentEmbeder(embedding_model_name=embedding_settings.embedding_model)
     vector = await embeder.embed(texts)
     print(f'Embedding result: {vector}')
 

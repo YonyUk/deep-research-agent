@@ -11,6 +11,7 @@ from psycopg_pool import AsyncConnectionPool
 from deep_research_agent.domain.entities.document import DocumentChunkRecord,DocumentChunkMatch
 from deep_research_agent.application.ports.vector_store import VectorStore
 from deep_research_agent.domain.value_objects.source_type import SourceType
+from deep_research_agent.config.embeding import embedding_settings
 
 async def _configure(conn: AsyncConnection) -> None:
     await register_vector_async(conn)
@@ -45,6 +46,9 @@ class PgVectorStore(VectorStore):
 
         if not records:
             return 0
+        for r in records:
+            if len(r.embedding) != self._dim:
+                raise ValueError(f"Embedding dim mismatch: got {len(r.embedding)}, expected {self._dim}. Check model {embedding_settings.embedding_model!r} vs column vector({self._dim}).")
 
         pool = await self._ensure_open()
 
@@ -57,19 +61,19 @@ class PgVectorStore(VectorStore):
                             (source_url,source_type,chunk_index,content,embedding,metadata)
                         VALUES ( %s, %s, %s, %s, %s, %s)
                         ON CONFLICT (source_url,chunk_index) DO UPDATE SET
-                            content = EXCLUDED.content
-                            embedding = EXCLUDED.embedding
-                            source_type = EXCLUDED.source_type
+                            content = EXCLUDED.content,
+                            embedding = EXCLUDED.embedding,
+                            source_type = EXCLUDED.source_type,
                             metadata = EXCLUDED.metadata
                         """,
                         [
                             (
                                 r.source_url,
-                                r.source_type,
+                                str(r.source_type),
                                 r.chunk_index,
                                 r.content,
-                                r.embedding,
-                                r.metadata
+                                Vector(list(r.embedding)),
+                                Jsonb(dict(r.metadata))
                             )
                             for r in records
                         ]
