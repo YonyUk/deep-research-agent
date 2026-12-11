@@ -4,24 +4,27 @@ from typing import Sequence
 from pgvector import Vector
 from pgvector.psycopg import register_vector_async
 from psycopg import AsyncConnection
-from psycopg.rows import dict_row
+from psycopg.rows import DictRow, dict_row
 from psycopg.types.json import Jsonb
-from psycopg_pool import AsyncConnectionPool
+from psycopg_pool import AsyncConnectionPool, PoolTimeout
 
-from deep_research_agent.application.dtos.document_chunk_record import DocumentChunkRecord
 from deep_research_agent.application.dtos.document_chunk_match import DocumentChunkMatch
+from deep_research_agent.application.dtos.document_replacement import DocumentReplacement
+from deep_research_agent.application.dtos.replacement_outcome import ReplacementOutcome
+from deep_research_agent.application.dtos.replacement_error import ReplacementError
 from deep_research_agent.application.ports.vector_store import VectorStore
 from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.config.embeding import embedding_settings
 
-async def _configure(conn: AsyncConnection) -> None:
+async def _configure(conn: AsyncConnection[DictRow]) -> None:
     await register_vector_async(conn)
 
 class PgVectorStore(VectorStore):
 
-    def __init__(self,dsn:str,dim:int) -> None:
+    def __init__(self,dsn:str,dim:int,connection_timeout:int=10) -> None:
         self._dim = dim
-        self._pool = AsyncConnectionPool(
+        self._connection_timeout = connection_timeout
+        self._pool:AsyncConnectionPool[AsyncConnection[DictRow]] = AsyncConnectionPool(
             conninfo=dsn,
             min_size=1,
             max_size=5,
@@ -31,55 +34,113 @@ class PgVectorStore(VectorStore):
         )
         self._opened = False
 
-    async def _ensure_open(self) -> AsyncConnectionPool:
+    async def _ensure_open(self) -> AsyncConnectionPool[AsyncConnection[DictRow]]:
         if not self._opened:
-            await self._pool.open()
-            await self._pool.wait()
-            self._opened = True
-        return self._pool # type: ignore
+            try:
+                await self._pool.open()
+                await self._pool.wait(timeout=self._connection_timeout)
+                self._opened = True
+            except PoolTimeout as ex:
+                raise RuntimeError(
+                    f"Postgres doesn't respond in {self._connection_timeout} seconds"
+                )
+        return self._pool
 
-    async def insert_bulk(self, records: Sequence[DocumentChunkRecord]) -> int:
-        '''
-        Inserts N records in one transaction
-        
-        returns: the number of records inserted
-        '''
-
-        if not records:
-            return 0
-        for r in records:
-            if len(r.embedding) != self._dim:
-                raise ValueError(f"Embedding dim mismatch: got {len(r.embedding)}, expected {self._dim}. Check model {embedding_settings.embedding_model!r} vs column vector({self._dim}).")
-
+    async def get_content_hash(self, source_url: str) -> str | None:
         pool = await self._ensure_open()
-
         async with pool.connection() as conn:
-            async with conn.transaction():
-                async with conn.cursor() as cur:
-                    await cur.executemany(
-                        """
-                        INSERT INTO documents
-                            (source_url,source_type,chunk_index,content,embedding,metadata)
-                        VALUES ( %s, %s, %s, %s, %s, %s)
-                        ON CONFLICT (source_url,chunk_index) DO UPDATE SET
-                            content = EXCLUDED.content,
-                            embedding = EXCLUDED.embedding,
-                            source_type = EXCLUDED.source_type,
-                            metadata = EXCLUDED.metadata
-                        """,
-                        [
+            async with conn.cursor() as cur:
+                await cur.execute(
+                    """
+                    SELECT content_hash FROM documents WHERE source_url = %s
+                    """,(source_url,)
+                )
+                row = await cur.fetchone()
+                if row is None:
+                    return None
+                return row['content_hash']
+
+    async def replace_document(
+            self,
+            document:DocumentReplacement
+        ) -> ReplacementOutcome:
+            pool = await self._ensure_open()
+
+            async with pool.connection() as conn:
+                async with conn.transaction():
+                    async with conn.cursor() as cur:
+                        await cur.execute(
+                            """
+                            INSERT INTO documents
+                                (source_url,content_hash,source_type,fetched_at,metadata)
+                            VALUES (%s,%s,%s,%s,%s)
+                            ON CONFLICT (source_url) DO UPDATE SET
+                                content_hash = EXCLUDED.content_hash,
+                                fetched_at = EXCLUDED.fetched_at
+                            WHERE documents.content_hash IS DISTINCT FROM EXCLUDED.content_hash
+                            RETURNING source_url
+                            """,
                             (
-                                r.source_url,
-                                str(r.source_type),
-                                r.chunk_index,
-                                r.content,
-                                Vector(list(r.embedding)),
-                                Jsonb(dict(r.metadata))
+                                document.source_url,
+                                document.content_hash,
+                                document.source_type,
+                                document.fetched_at,
+                                Jsonb(document.metadata)
                             )
-                            for r in records
-                        ]
-                    )
-        return len(records)
+                        )
+
+                        if await cur.fetchone() is None:
+                            return ReplacementOutcome(
+                                source_url=document.source_url,
+                                changed=False,
+                                chunks_saved=0
+                            )
+
+                        await cur.execute(
+                            """
+                            DELETE FROM documents_chunks WHERE source_url = %s
+                            """,
+                            (document.source_url,)
+                        )
+
+                        if not document.records:
+                            return ReplacementOutcome(
+                                source_url=document.source_url,
+                                changed=True,
+                                chunks_saved=0
+                            )
+
+                        for r in document.records:
+                            if len(r.embedding) != self._dim:
+                                return ReplacementOutcome(
+                                    source_url=document.source_url,
+                                    changed=True,
+                                    chunks_saved=0,
+                                    error=ReplacementError.EMBEDDING_DIM_MISMATCH
+                                )
+
+                        await cur.executemany(
+                            """
+                            INSERT INTO documents_chunks
+                                (source_url,source_type,chunk_index,content,embedding)
+                            VALUES (%s,%s,%s,%s,%s)
+                            """,
+                            [
+                                (
+                                    document.source_url,
+                                    document.source_type,
+                                    i,
+                                    record.content,
+                                    Vector(list(record.embedding))
+                                )
+                                for i,record in enumerate(document.records)
+                            ]
+                        )
+                        return ReplacementOutcome(
+                            source_url=document.source_url,
+                            changed=True,
+                            chunks_saved=len(document.records)
+                        )
 
     async def delete_by_source_url(self, url: str) -> int:
 
@@ -98,63 +159,48 @@ class PgVectorStore(VectorStore):
                             url,
                         )
                     )
+                    await cur.execute(
+                        """
+                        DELETE FROM documents_chunks
+                        WHERE
+                            source_url = %s
+                        """,
+                        (url,)
+                    )
                     return cur.rowcount or 0
 
-    async def nearest(self, embedding: Sequence[float], max_results: int = 5, *, source_type: str | SourceType | None = None, source_urls: Sequence[str] | None = None) -> Sequence[DocumentChunkMatch]:
+    async def nearest(
+        self,
+        embedding: Sequence[float],
+        max_results: int = 5,
+        *,
+        source_type: str | SourceType | None = None,
+        source_urls: Sequence[str] | None = None
+    ) -> Sequence[DocumentChunkMatch]:
+    
+        if len(embedding) != self._dim:
+            raise ValueError(f"Embedding dim mismatch: got {len(embedding)}, expected {self._dim}. Check model {embedding_settings.embedding_model!r} vs column vector({self._dim}).")
 
         pool = await self._ensure_open()
 
+
         async with pool.connection() as conn:
-            async with conn.transaction():
-                async with conn.cursor() as cur:
-                    if source_type is not None:
-                        if source_urls:
-                            await cur.execute(
-                                """
-                                SELECT source_url,source_type,chunk_index,content,metadata,
-                                    1 - (embedding <=> %s) AS score
-                                FROM documents
-                                WHERE source_type = %s AND source_url = ANY(%s)
-                                ORDER BY embedding <=> %s
-                                LIMIT %s
-                                """,
-                                (
-                                    Vector(list(embedding)),
-                                    source_type,
-                                    source_urls,
-                                    Vector(list(embedding)),
-                                    max_results
-                                )
-                            )
-                        else:
-                            await cur.execute(
-                                """
-                                SELECT source_url,source_type,chunk_index,content,metadata,
-                                    1 - (embedding <=> %s) AS score
-                                FROM documents
-                                WHERE source_type = %s
-                                ORDER BY embedding <=> %s
-                                LIMIT %s
-                                """,
-                                (
-                                    Vector(list(embedding)),
-                                    source_type,
-                                    Vector(list(embedding)),
-                                    max_results
-                                )
-                            )
-                    elif source_urls:
+            async with conn.cursor() as cur:
+                if source_type is not None:
+                    if source_urls:
                         await cur.execute(
                             """
-                            SELECT source_url,source_type,chunk_index,content,metadata,
-                                1 - (embedding <=> %s) AS score
-                            FROM documents
-                            WHERE source_url = ANY(%s)
-                            ORDER BY embedding <=> %s
+                            SELECT c.source_url,c.source_type,c.chunk_index,c.content,d.metadata,
+                                1 - (c.embedding <=> %s) AS score
+                            FROM documents_chunks c
+                            JOIN documents d ON d.source_url = c.source_url
+                            WHERE c.source_type = %s AND c.source_url = ANY(%s)
+                            ORDER BY c.embedding <=> %s
                             LIMIT %s
                             """,
                             (
                                 Vector(list(embedding)),
+                                source_type,
                                 source_urls,
                                 Vector(list(embedding)),
                                 max_results
@@ -163,30 +209,67 @@ class PgVectorStore(VectorStore):
                     else:
                         await cur.execute(
                             """
-                            SELECT source_url,source_type,chunk_index,content,metadata,
-                                1 - (embedding <=> %s) AS score
-                            FROM documents
-                            ORDER BY embedding <=> %s
+                            SELECT c.source_url,c.source_type,c.chunk_index,c.content,d.metadata,
+                                1 - (c.embedding <=> %s) AS score
+                            FROM documents_chunks c
+                            JOIN documents d ON c.source_url = d.source_url
+                            WHERE c.source_type = %s
+                            ORDER BY c.embedding <=> %s
                             LIMIT %s
                             """,
                             (
                                 Vector(list(embedding)),
+                                source_type,
                                 Vector(list(embedding)),
                                 max_results
                             )
                         )
-                    raw_results = await cur.fetchall()
-                    return [
-                        DocumentChunkMatch(
-                            source_url=r['source_url'], # type: ignore
-                            source_type=r['source_type'], # type: ignore
-                            chunk_index=r['chunk_index'], # type: ignore
-                            content=r['content'], # type: ignore
-                            metadata=r['metadata'], # type: ignore
-                            score=float(r['score']) # type: ignore
+                elif source_urls:
+                    await cur.execute(
+                        """
+                        SELECT c.source_url,c.source_type,c.chunk_index,c.content,d.metadata,
+                            1 - (c.embedding <=> %s) AS score
+                        FROM documents_chunks c
+                        JOIN documents d ON c.source_url = d.source_url
+                        WHERE c.source_url = ANY(%s)
+                        ORDER BY c.embedding <=> %s
+                        LIMIT %s
+                        """,
+                        (
+                            Vector(list(embedding)),
+                            source_urls,
+                            Vector(list(embedding)),
+                            max_results
                         )
-                        for r in raw_results
-                    ]
+                    )
+                else:
+                    await cur.execute(
+                        """
+                        SELECT c.source_url,c.source_type,c.chunk_index,c.content,d.metadata,
+                            1 - (c.embedding <=> %s) AS score
+                        FROM documents_chunks c
+                        JOIN documents d ON c.source_url = d.source_url
+                        ORDER BY c.embedding <=> %s
+                        LIMIT %s
+                        """,
+                        (
+                            Vector(list(embedding)),
+                            Vector(list(embedding)),
+                            max_results
+                        )
+                    )
+                raw_results = await cur.fetchall()
+                return [
+                    DocumentChunkMatch(
+                        source_url=r['source_url'], # type: ignore
+                        source_type=r['source_type'], # type: ignore
+                        chunk_index=r['chunk_index'], # type: ignore
+                        content=r['content'], # type: ignore
+                        metadata=r['metadata'], # type: ignore
+                        score=float(r['score']) # type: ignore
+                    )
+                    for r in raw_results
+                ]
 
     async def close(self) -> None:
         if self._opened:

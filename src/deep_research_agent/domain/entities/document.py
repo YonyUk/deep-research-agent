@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from types import MappingProxyType
-from typing import Any, Mapping, Sequence
 
 from ..value_objects.source_type import SourceType
 
@@ -32,4 +30,3 @@ class DocumentChunk:
     source_type:str
     chunk_index:int
     content:str
-    metadata:Mapping[str,Any]

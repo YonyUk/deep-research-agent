@@ -1,4 +1,6 @@
+import hashlib
 import asyncio
+import datetime
 from typing import Sequence
 
 from deep_research_agent.config.database import database_settings
@@ -6,7 +8,9 @@ from deep_research_agent.config.embeding import embedding_settings
 from deep_research_agent.infrastructure.vectore_store.pgvector_store import PgVectorStore
 from deep_research_agent.infrastructure.embedding.fastembed_local import LocalTextEmbedder
 from deep_research_agent.application.dtos.document_chunk_record import DocumentChunkRecord
+from deep_research_agent.application.dtos.replacement_outcome import ReplacementOutcome
 from deep_research_agent.application.dtos.document_chunk_match import DocumentChunkMatch
+from deep_research_agent.application.dtos.document_replacement import DocumentReplacement
 
 TEST_URLS = [
     "https://test.example/animals/cat",
@@ -50,26 +54,44 @@ async def main():
     
     print(f'Loading embedding model: {embedding_settings.embedding_model} ...')
     embedder = LocalTextEmbedder(embedding_settings.embedding_model)
-    
+
+    print('Cleaning data ...')
     await cleanup(store)
     
     print('Generating embeddings ...')
     embeddings = await embedder.embed([t[2] for t in TEST_RECORDS_DATA])
-    
-    chunk_records = [
-        DocumentChunkRecord(
+    print()
+    docs = [
+        DocumentReplacement(
             source_url=url,
+            content_hash=hashlib.sha256(text.encode('utf-8')).hexdigest(),
             source_type=source_type,
-            chunk_index=0,
-            content=text,
-            metadata=metadata,
-            embedding=vector
+            fetched_at=datetime.datetime.now(datetime.UTC).isoformat(),
+            metadata={**metadata},
+            records=[
+                DocumentChunkRecord(
+                    source_url=url,
+                    source_type=source_type,
+                    chunk_index=0,
+                    embedding=embeddings[i],
+                    content=text
+                )
+            ]
         )
-        for (url,source_type,text,metadata),vector in zip(TEST_RECORDS_DATA,embeddings)
+        for i,(url,source_type,text,metadata) in enumerate(TEST_RECORDS_DATA)
     ]
-    
-    n = await store.insert_bulk(chunk_records)
-    print(f'{n} chunks inserted with metadata')
+
+    jobs = [store.replace_document(doc) for doc in docs]
+    results = await asyncio.gather(*jobs,return_exceptions=True)
+    chunks_inserted = 0
+    for r in results:
+        if isinstance(r,Exception):
+            raise r
+        assert isinstance(r,ReplacementOutcome)
+        assert r.error is None, f'unexpected error: {r.error}'
+        assert r.changed, f'expected insertion for document {r.source_url}'
+        chunks_inserted += r.chunks_saved
+    print(f'{chunks_inserted} chunks inserted with metadata')
     
     query = 'que mascota felina es buena'
     print(f'Global query: "{query}"')
@@ -78,13 +100,22 @@ async def main():
     
     hits = await store.nearest(query_embedding,max_results=2)
     print_hits(hits)
-
+    print()
     print(f'Query filtered (source_type="tech"): "{query}"')
     hits = await store.nearest(query_embedding,max_results=2,source_type='tech')
     print_hits(hits)
 
-    n2 = await store.insert_bulk(chunk_records)
-    print(f"Reinsertion: {n2} chunks (upsert, without duplicated by UNIQUE)")
+    jobs = [store.replace_document(doc) for doc in docs]
+    results = await asyncio.gather(*jobs,return_exceptions=True)
+    chunks_inserted_2 = 0
+    for r in results:
+        if isinstance(r,Exception):
+            raise r
+        assert isinstance(r,ReplacementOutcome)
+        assert r.error is None, f'unexpected error: {r.error}'
+        assert not r.changed, f'expected no-op, got change=True for document {r.source_url}'
+        chunks_inserted_2 += r.chunks_saved
+    print(f"Reinsertion: {chunks_inserted_2} chunks (upsert, without duplicated by UNIQUE)")
 
     await cleanup(store)
     await store.close()
