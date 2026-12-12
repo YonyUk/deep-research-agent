@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from deep_research_agent.config.ingestor import IngestorSettings,ingestor_settings
+from deep_research_agent.config.ingestor import IngestorSettings
 
 from .ingestion_skip_reason import IngestionSkipReason
 
@@ -23,7 +23,7 @@ class DocumentIngestor:
             text_splitter:TextSplitter,
             store:VectorStore,
             *,
-            settings:IngestorSettings=ingestor_settings
+            settings:IngestorSettings
         ) -> None:
         self._embedder = text_embedder
         self._splitter = text_splitter
@@ -31,12 +31,32 @@ class DocumentIngestor:
         self._settings = settings
 
     async def ingest(self,doc:DocumentIngestion) -> IngestResult:
+        """
+        Ingests a document: validates, divides, embeddes and persists its chunks.
 
+        Fast-path: if the hash of the content matchs with the cached one,
+        no process is performed. The store re-verifies the hash in an atomic way,
+        so a race condition with another process returns DOCUMENT_CACHED instead of fail.
+
+        Args:
+            doc (DocumentIngestion):
+            
+        Returns:
+            IngestResult:
+
+        Raises:
+            RuntimeError: if the embedder returns a number of vectors distinct to the chunks,
+            or if the store reports an error.
+        """
         content = (doc.content or "").strip()
         if not content or len(content) < self._settings.document_min_content_length:
             logger.debug(
-                f"ingest skipped: {IngestionSkipReason.CONTENT_TOO_SHORT}",
-                extra={"source_url": doc.source_url, "length": len(content)},
+                "ingest skipped: content too short",
+                extra={
+                    "source_url": doc.source_url,
+                    "length": len(content),
+                    "reason": IngestionSkipReason.CONTENT_TOO_SHORT.value,
+                },
             )
             return IngestResult(chunks_saved=0,skipped_reason=IngestionSkipReason.CONTENT_TOO_SHORT)
         
@@ -44,8 +64,11 @@ class DocumentIngestor:
         content_hash = await self._store.get_content_hash(doc.source_url)
         if content_hash == doc.content_hash:
             logger.debug(
-                f'ingest skipped: {IngestionSkipReason.DOCUMENT_CACHED}',
-                extra={'source_url':doc.source_url}
+                "ingest skipped: document cached",
+                extra={
+                    "source_url": doc.source_url,
+                    "reason": IngestionSkipReason.DOCUMENT_CACHED.value,
+                },
             )
             return IngestResult(
                 chunks_saved=0,skipped_reason=IngestionSkipReason.DOCUMENT_CACHED
@@ -55,17 +78,13 @@ class DocumentIngestor:
         if not chunks:
             logger.debug(
                 'ingest skipped: splitter returned no chunks',
-                extra={'source_url':doc.source_url}
+                extra={'source_url':doc.source_url,'reason':IngestionSkipReason.NO_CHUNKS.value}
             )
             return IngestResult(chunks_saved=0,skipped_reason=IngestionSkipReason.NO_CHUNKS)
 
         embeddings = await self._embedder.embed(chunks)
 
         if len(embeddings) != len(chunks):
-            logger.error(
-                f"embedder returned {len(embeddings)} vectors for {len(chunks)} chunks "
-                f"(source_url={doc.source_url!r})"
-            )
             raise RuntimeError(
                 f"embedder returned {len(embeddings)} vectors for {len(chunks)} chunks "
                 f"(source_url={doc.source_url!r})"
@@ -92,12 +111,22 @@ class DocumentIngestor:
         )
 
         result = await self._store.replace_document(doc_replacement)
-        if not result.changed and result.error is not None:
-            logger.error(
-                'The ingestion was not successfully',
-                extra={'source_url':doc.source_url,'error':result.error}
+
+        if result.error is not None:
+            raise RuntimeError(
+                f"replace_document failed for {doc.source_url!r}: {result.error}"
             )
-            raise RuntimeError(f'The ingestion was not successfully by the following reason: "{result.error}"')
+
+        if not result.changed:
+            logger.debug(
+                "ingest skipped: document cached by concurrent writer",
+                extra={
+                    "source_url": doc.source_url,
+                    "reason": IngestionSkipReason.DOCUMENT_CACHED.value,
+                },
+            )
+            return IngestResult(chunks_saved=0,skipped_reason=IngestionSkipReason.DOCUMENT_CACHED)
+        
         logger.info(
             'ingest ok',
             extra={'source_url':doc.source_url,'chunks':result.chunks_saved}
