@@ -1,9 +1,16 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from .llm_response_error_type import LLMResponseErrorType
 
 @dataclass(frozen=True)
-class LLMResponseMetadata:
+class LLMResponseError:
+    type:LLMResponseErrorType
+    message:str
+    retryable:bool = False
+
+@dataclass(frozen=True)
+class LLMResponseUsageMetadata:
     latency_ms:float
     tokens_in:int
     tokens_out:int
@@ -12,4 +19,5 @@ class LLMResponseMetadata:
 @dataclass(frozen=True)
 class LLMResponse:
     content:str
-    metadata:LLMResponseMetadata
+    usage_metadata:LLMResponseUsageMetadata
+    error:LLMResponseError|None=None

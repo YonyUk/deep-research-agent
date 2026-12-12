@@ -9,3 +9,12 @@ class LLMModel(ABC):
 
     @abstractmethod
     async def invoke(self,request:LLMRequest) -> LLMResponse: ...
+
+    @abstractmethod
+    async def close(self) -> None: ...
+
+    async def __aenter__(self) -> LLMModel:
+        return self
+
+    async def __aexit__(self,*exc) -> None:
+        await self.close()

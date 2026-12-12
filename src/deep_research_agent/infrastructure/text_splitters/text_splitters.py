@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Callable, List, Sequence
+from typing import Callable, List
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from deep_research_agent.config.text_splitter import TextSplitterSettings
