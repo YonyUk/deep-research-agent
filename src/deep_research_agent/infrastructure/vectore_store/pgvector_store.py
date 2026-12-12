@@ -76,7 +76,8 @@ class PgVectorStore(VectorStore):
                             VALUES (%s,%s,%s,%s,%s)
                             ON CONFLICT (source_url) DO UPDATE SET
                                 content_hash = EXCLUDED.content_hash,
-                                fetched_at = EXCLUDED.fetched_at
+                                fetched_at = EXCLUDED.fetched_at,
+                                metadata = EXCLUDED.metadata
                             WHERE documents.content_hash IS DISTINCT FROM EXCLUDED.content_hash
                             RETURNING source_url
                             """,
