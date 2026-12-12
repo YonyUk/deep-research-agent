@@ -26,8 +26,6 @@ TEST_URLS = [
     "https://test.example/short/tiny",
 ]
 
-# Contenido largo (varios chunks), con suficiente texto para que el
-# splitter produzca >1 chunk si está configurado con chunk_size razonable.
 CAT_CONTENT = (
     "El gato doméstico es un animal de compañía muy popular. "
     "Los gatos duermen entre 12 y 16 horas al día. "
@@ -99,9 +97,6 @@ async def cleanup(store: PgVectorStore) -> None:
 
 
 async def main() -> None:
-    # ------------------------------------------------------------------
-    # 1. Composition root (lo que ya tenías)
-    # ------------------------------------------------------------------
     embedder = LocalTextEmbedder(embedding_model_name=embedding_settings.embedding_model)
     splitter = get_text_splitter(
         TextSplitterType.LANGCHAIN_RECURSIVE_CHARACTER_TEXT_SPLITTER,
@@ -119,9 +114,6 @@ async def main() -> None:
         print("Cleaning test data ...")
         await cleanup(store)
 
-        # --------------------------------------------------------------
-        # Caso 1: documento válido → ingesta exitosa
-        # --------------------------------------------------------------
         cat = make_ingestion(
             'Gatos domésticos',
             TEST_URLS[0],
@@ -130,24 +122,15 @@ async def main() -> None:
             {"title": "Gatos domésticos", "author": "equipo-mascotas", "lang": "es"},
         )
         result = await ingestor.ingest(cat)
-        print_result("caso 1: ingesta nueva", result)
-        assert result.skipped_reason is None, f"expected ingesta, got {result.skipped_reason}"
+        print_result("case 1: new ingest", result)
+        assert result.skipped_reason is None, f"expected ingest, got {result.skipped_reason}"
         assert result.chunks_saved > 0, "expected at least 1 chunk"
-        cat_chunks = result.chunks_saved
 
-        # --------------------------------------------------------------
-        # Caso 2: reingesta con MISMO hash → DOCUMENT_CACHED
-        # --------------------------------------------------------------
         result = await ingestor.ingest(cat)
-        print_result("caso 2: mismo hash", result)
+        print_result("case 2: same hash", result)
         assert result.skipped_reason == IngestionSkipReason.DOCUMENT_CACHED
         assert result.chunks_saved == 0
 
-        # --------------------------------------------------------------
-        # Caso 3: reingesta con contenido DISTINTO → replace exitoso
-        # El nuevo contenido produce menos chunks (si el splitter está
-        # configurado así). El replace debe dejar exactamente los nuevos.
-        # --------------------------------------------------------------
         cat_v2_content = (
             "El gato doméstico es un felino de compañía. "
             "Duerme muchas horas y es muy ágil."
@@ -160,23 +143,17 @@ async def main() -> None:
             {"title": "Gatos domésticos v2", "author": "equipo-mascotas", "lang": "es"},
         )
         result = await ingestor.ingest(cat_v2)
-        print_result("caso 3: contenido cambiado", result)
+        print_result("case 3: content changed", result)
         assert result.skipped_reason is None
         assert result.chunks_saved > 0
         cat_chunks_v2 = result.chunks_saved
 
-        # --------------------------------------------------------------
-        # Caso 4: contenido demasiado corto → CONTENT_TOO_SHORT
-        # --------------------------------------------------------------
         short = make_ingestion('no title',TEST_URLS[2], SourceType.TWITTER, SHORT_CONTENT)
         result = await ingestor.ingest(short)
-        print_result("caso 4: contenido corto", result)
+        print_result("case 4: content too short", result)
         assert result.skipped_reason == IngestionSkipReason.CONTENT_TOO_SHORT
         assert result.chunks_saved == 0
 
-        # --------------------------------------------------------------
-        # Caso 5: segundo documento (otro source_type) para probar filtros
-        # --------------------------------------------------------------
         quantum = make_ingestion(
             "Computación cuántica",
             TEST_URLS[1],
@@ -185,45 +162,34 @@ async def main() -> None:
             {"title": "Computación cuántica", "author": "equipo-tech", "lang": "es"},
         )
         result = await ingestor.ingest(quantum)
-        print_result("caso 5: segundo documento", result)
+        print_result("case 5: second document", result)
         assert result.skipped_reason is None
         quantum_chunks = result.chunks_saved
 
-        # --------------------------------------------------------------
-        # Verificación de estado en la DB
-        # --------------------------------------------------------------
-        print("\nVerificando estado en la DB ...")
-        # Tras el caso 3, el doc cat debe tener EXACTAMENTE cat_chunks_v2
-        # chunks, no los cat_chunks originales (no debe haber huérfanos).
+        print("\nVerifying DB state ...")
         query_embedding = (await embedder.embed(["mascota felina ágil"]))[0]
 
         all_hits = await store.nearest(query_embedding, max_results=50)
         cat_hits = [h for h in all_hits if h.source_url == TEST_URLS[0]]
-        print(f"  chunks en DB para {TEST_URLS[0]}: {len(cat_hits)} (esperado {cat_chunks_v2})")
+        print(f"  chunks in DB for {TEST_URLS[0]}: {len(cat_hits)} (expected {cat_chunks_v2})")
         assert len(cat_hits) == cat_chunks_v2, (
             f"orphan detection: expected {cat_chunks_v2}, got {len(cat_hits)}"
         )
 
-        # El título debe ser el de v2, no el de v1 (el replace actualizó metadata)
         assert all(h.metadata.get("title") == "Gatos domésticos v2" for h in cat_hits), (
             "metadata not replaced"
         )
 
-        # Filtro por source_type
         tech_hits = await store.nearest(query_embedding, max_results=50, source_type=SourceType.NEWS)
-        print(f"  hits con source_type='GOOGLE_NEWS': {len(tech_hits)}")
+        print(f"  hits with source_type='GOOGLE_NEWS': {len(tech_hits)}")
         assert all(h.source_type == SourceType.NEWS for h in tech_hits)
         assert len(tech_hits) == quantum_chunks
 
-        # Query con similitud
         print(f"\nGlobal query: 'mascota felina ágil'")
         print_hits(await store.nearest(query_embedding, max_results=3))
 
-        print("\n✅ Todos los casos pasaron")
+        print("\n✅ All test cases passed")
     finally:
-        # --------------------------------------------------------------
-        # Cleanup + close SIEMPRE, incluso si un assert falla
-        # --------------------------------------------------------------
         print("\nCleaning up ...")
         await cleanup(store)
         await store.close()
