@@ -34,7 +34,8 @@ class CustomKaggleHostedLLM(LLMModel):
         
         if settings.llm_max_tokens <= 0:
             raise ValueError('llm_max_tokens must greater than zero')
-        
+
+        self._model_name = settings.llm_model
         self._llm = ChatOpenAI(
             base_url=settings.llm_url,
             api_key=SecretStr(settings.llm_api_key),
@@ -83,7 +84,8 @@ class CustomKaggleHostedLLM(LLMModel):
             )
         return None
 
-    def _error(self,latency:float,error_type:LLMResponseErrorType,message:str,retryable:bool) -> LLMResponse:
+    def _error(self,t0:float,error_type:LLMResponseErrorType,message:str,retryable:bool) -> LLMResponse:
+        latency = (time.perf_counter() - t0) * 1000.0
         return LLMResponse(
             content='',
             error=LLMResponseError(
@@ -111,9 +113,7 @@ class CustomKaggleHostedLLM(LLMModel):
         return ''.join(parts)
 
     async def close(self) -> None:
-        client = self._llm.async_client
-        if client is not None:
-            await client.aclose()
+        await self._llm.root_async_client.close()
 
     async def invoke(self, request: LLMRequest) -> LLMResponse:
 
@@ -150,7 +150,7 @@ class CustomKaggleHostedLLM(LLMModel):
         except Exception as ex:
             logger.exception(
                 "llm invoke failed unexpectly",
-                extra={'model':self._llm.model}
+                extra={'model':self._model_name}
             )
             return self._error(t0,LLMResponseErrorType.UNKNOWN,str(ex),False)
 
