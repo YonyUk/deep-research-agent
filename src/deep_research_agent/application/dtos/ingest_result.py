@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from deep_research_agent.application.services.ingestion_skip_reason import IngestionSkipReason
+from deep_research_agent.application.services.ingestion.ingestion_skip_reason import IngestionSkipReason
 
 @dataclass(frozen=True)
 class IngestResult:

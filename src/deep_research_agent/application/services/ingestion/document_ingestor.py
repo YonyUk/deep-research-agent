@@ -5,13 +5,13 @@ from deep_research_agent.config.ingestor import IngestorSettings
 
 from .ingestion_skip_reason import IngestionSkipReason
 
-from ..ports.text_splitter import TextSplitter
-from ..ports.text_embeder import TextEmbedder
-from ..ports.vector_store import VectorStore
-from ..dtos.document_chunk_record import DocumentChunkRecord
-from ..dtos.ingest_result import IngestResult
-from ..dtos.document_ingestion import DocumentIngestion
-from ..dtos.document_replacement import DocumentReplacement
+from ...ports.text_splitter import TextSplitter
+from ...ports.text_embeder import TextEmbedder
+from ...ports.vector_store import VectorStore
+from ...dtos.document_chunk_record import DocumentChunkRecord
+from ...dtos.ingest_result import IngestResult
+from ...dtos.document_ingestion import DocumentIngestion
+from ...dtos.document_replacement import DocumentReplacement
 
 logger = logging.getLogger(__name__)
 

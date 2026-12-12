@@ -9,8 +9,8 @@ from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.application.dtos.document_ingestion import DocumentIngestion
 from deep_research_agent.application.dtos.document_chunk_match import DocumentChunkMatch
 from deep_research_agent.application.dtos.ingest_result import IngestResult
-from deep_research_agent.application.services.document_ingestor import DocumentIngestor
-from deep_research_agent.application.services.ingestion_skip_reason import IngestionSkipReason
+from deep_research_agent.application.services.ingestion.document_ingestor import DocumentIngestor
+from deep_research_agent.application.services.ingestion.ingestion_skip_reason import IngestionSkipReason
 from deep_research_agent.config.database import database_settings
 from deep_research_agent.config.embeding import embedding_settings
 from deep_research_agent.config.ingestor import ingestor_settings
