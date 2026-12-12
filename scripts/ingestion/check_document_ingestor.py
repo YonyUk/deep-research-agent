@@ -210,9 +210,9 @@ async def main() -> None:
         )
 
         # Filtro por source_type
-        tech_hits = await store.nearest(query_embedding, max_results=50, source_type="tech")
-        print(f"  hits con source_type='tech': {len(tech_hits)}")
-        assert all(h.source_type == "tech" for h in tech_hits)
+        tech_hits = await store.nearest(query_embedding, max_results=50, source_type=SourceType.NEWS)
+        print(f"  hits con source_type='GOOGLE_NEWS': {len(tech_hits)}")
+        assert all(h.source_type == SourceType.NEWS for h in tech_hits)
         assert len(tech_hits) == quantum_chunks
 
         # Query con similitud

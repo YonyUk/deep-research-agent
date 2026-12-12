@@ -178,6 +178,9 @@ class PgVectorStore(VectorStore):
         source_type: str | SourceType | None = None,
         source_urls: Sequence[str] | None = None
     ) -> Sequence[DocumentChunkMatch]:
+
+        if isinstance(source_type,str) and not source_type in SourceType:
+            raise ValueError(f'SourceType does not contain a member "{source_type}"')
     
         if len(embedding) != self._dim:
             raise ValueError(f"Embedding dim mismatch: got {len(embedding)}, expected {self._dim}. Check model {embedding_settings.embedding_model!r} vs column vector({self._dim}).")
