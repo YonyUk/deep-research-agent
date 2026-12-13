@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import hashlib
+from json import JSONDecodeError
 
 from redis.asyncio import Redis,ConnectionPool
 
@@ -35,11 +36,16 @@ class RedisDocumentCache(DocumentCache):
                 source_type=payload['source_type'],
                 content_hash=payload['content_hash']
             )
-        
+        except JSONDecodeError as err:
+            logger.error(
+                'Corrupted data',
+                extra={'url':url,'error_message':err.msg}
+            )
+            return None
         except Exception as ex:
             logger.exception(
                 'Unexpected exception getting a document from Redis cache',
-                extra={'url':url,'message':str(ex)}
+                extra={'url':url,'error_message':str(ex)}
             )
             return None
 
