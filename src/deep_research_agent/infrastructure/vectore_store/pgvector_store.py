@@ -1,4 +1,6 @@
 from __future__ import annotations
+
+import asyncio
 from typing import Sequence
 
 from pgvector import Vector
@@ -33,18 +35,26 @@ class PgVectorStore(VectorStore):
             open=False
         )
         self._opened = False
+        self._init_lock = asyncio.Lock()
 
     async def _ensure_open(self) -> AsyncConnectionPool[AsyncConnection[DictRow]]:
-        if not self._opened:
-            try:
-                await self._pool.open()
-                await self._pool.wait(timeout=self._connection_timeout)
-                self._opened = True
-            except PoolTimeout as ex:
-                raise RuntimeError(
-                    f"Postgres doesn't respond in {self._connection_timeout} seconds"
-                )
-        return self._pool
+        if self._opened:
+            return self._pool
+
+        async with self._init_lock:
+            if not self._opened:
+                try:
+                    await self._pool.open(wait=True,timeout=self._connection_timeout)
+                    self._opened = True
+                except PoolTimeout as ex:
+                    await self._pool.close()
+                    raise RuntimeError(
+                        f"Postgres doesn't respond in {self._connection_timeout} seconds"
+                    )
+                except Exception as ex:
+                    await self._pool.close()
+                    raise RuntimeError(f"Failed to initialize Postgres pool: {ex}") from ex
+            return self._pool
 
     async def get_content_hash(self, source_url: str) -> str | None:
         pool = await self._ensure_open()

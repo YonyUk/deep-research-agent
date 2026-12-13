@@ -3,6 +3,7 @@ import asyncio
 import datetime
 from typing import Sequence
 
+from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.config.database import database_settings
 from deep_research_agent.config.embeding import embedding_settings
 from deep_research_agent.infrastructure.vectore_store.pgvector_store import PgVectorStore
@@ -20,17 +21,17 @@ TEST_URLS = [
 
 TEST_RECORDS_DATA = [
     (
-        TEST_URLS[0], "animal",
+        TEST_URLS[0], SourceType.WEB,
         "El gato doméstico es un animal de compañía muy popular.",
         {"title": "Gatos domésticos", "author": "equipo-mascotas", "lang": "es"},
     ),
     (
-        TEST_URLS[1], "animal",
+        TEST_URLS[1], SourceType.WEB,
         "Los perros son conocidos por ser leales y guardianes.",
         {"title": "Perros guardianes", "author": "equipo-mascotas", "lang": "es"},
     ),
     (
-        TEST_URLS[2], "tech",
+        TEST_URLS[2], SourceType.YOUTUBE,
         "Los ordenadores cuánticos usan qubits para procesar datos.",
         {"title": "Computación cuántica", "author": "equipo-tech", "lang": "es"},
     ),
@@ -101,8 +102,8 @@ async def main():
     hits = await store.nearest(query_embedding,max_results=2)
     print_hits(hits)
     print()
-    print(f'Query filtered (source_type="tech"): "{query}"')
-    hits = await store.nearest(query_embedding,max_results=2,source_type='tech')
+    print(f'Query filtered (source_type="{SourceType.YOUTUBE}"): "{query}"')
+    hits = await store.nearest(query_embedding,max_results=2,source_type=SourceType.YOUTUBE)
     print_hits(hits)
 
     jobs = [store.replace_document(doc) for doc in docs]
