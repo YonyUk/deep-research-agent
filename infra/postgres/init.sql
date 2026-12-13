@@ -19,6 +19,12 @@ CREATE TABLE IF NOT EXISTS documents_chunks (
     UNIQUE (source_url, chunk_index)
 );
 
+CREATE TABLE IF NOT EXISTS users (
+    id                      UUID    PRIMARY KEY,
+    email                   TEXT    UNIQUE NOT NULL,
+    encrypted_refresh_token TEXT    NULL
+)
+
 CREATE INDEX IF NOT EXISTS idx_chunks_source_type ON documents_chunks (source_type);
 CREATE INDEX IF NOT EXISTS idx_chunks_source_url ON documents_chunks (source_url);
 CREATE INDEX IF NOT EXISTS idx_chunks_embedding ON documents_chunks USING hnsw (embedding vector_cosine_ops);

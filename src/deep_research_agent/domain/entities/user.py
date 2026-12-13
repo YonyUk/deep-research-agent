@@ -5,4 +5,5 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class User:
     id:str
-    refresh_token:str
+    email:str
+    refresh_token:str | None = None
