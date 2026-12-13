@@ -1,14 +1,12 @@
 from __future__ import annotations
 
-import asyncio
 from typing import Sequence
 
 from pgvector import Vector
-from pgvector.psycopg import register_vector_async
 from psycopg import AsyncConnection
-from psycopg.rows import DictRow, dict_row
+from psycopg.rows import DictRow
 from psycopg.types.json import Jsonb
-from psycopg_pool import AsyncConnectionPool, PoolTimeout
+from psycopg_pool import AsyncConnectionPool
 
 from deep_research_agent.application.dtos.document_chunk_match import DocumentChunkMatch
 from deep_research_agent.application.dtos.document_replacement import DocumentReplacement
@@ -17,9 +15,6 @@ from deep_research_agent.application.dtos.replacement_error import ReplacementEr
 from deep_research_agent.application.ports.vector_store import VectorStore
 from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.config.embeding import embedding_settings
-
-async def _configure(conn: AsyncConnection[DictRow]) -> None:
-    await register_vector_async(conn)
 
 class PgVectorStore(VectorStore):
 
