@@ -16,6 +16,19 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+  
+  redis:
+    image: redis:7-alpine
+    container_name: dra-redis
+    ports: ["6379:6379"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli","ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    command: redis-server --appendonly yes
 
   app:
     build:
@@ -26,6 +39,7 @@ services:
       - .env
     environment:
       POSTGRES_DSN: postgresql://dra:dra@postgres:5432/dra
+      REDIS_URL: redis://redis:6379/0
     depends_on:
       postgres:
         condition: service_healthy
@@ -41,3 +55,4 @@ services:
 volumes:
   pgdata:
   fastembed_cache:
+  redisdata:

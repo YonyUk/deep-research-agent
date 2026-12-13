@@ -21,7 +21,7 @@ class DocumentCache(ABC):
         ...
 
     @abstractmethod
-    async def put(self,document:Document,ttl_seconds:int=86400) -> None:
+    async def put(self,document:Document) -> None:
         """
         Save a document in cache
         """
