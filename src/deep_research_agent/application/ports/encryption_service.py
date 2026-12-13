@@ -15,3 +15,16 @@ class EncryptionService(ABC):
         Returns:
             str:
         """
+
+    @abstractmethod
+    def decrypt(self,text:str) -> str:
+        """
+        Decrypts the given text
+
+        Args:
+            text (str):
+        
+        Returns:
+            str:
+        """
+        ...

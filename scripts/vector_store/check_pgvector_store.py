@@ -3,6 +3,11 @@ import asyncio
 import datetime
 from typing import Sequence
 
+from pgvector.psycopg import register_vector_async
+from psycopg import AsyncConnection
+from psycopg.rows import DictRow,dict_row
+from psycopg_pool import AsyncConnectionPool, PoolTimeout
+
 from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.config.database import database_settings
 from deep_research_agent.config.embeding import embedding_settings
@@ -50,8 +55,34 @@ def print_hits(hits:Sequence[DocumentChunkMatch]) -> None:
         )
         print(f"\t{hit.content}")
 
+async def _configure(conn: AsyncConnection[DictRow]) -> None:
+    await register_vector_async(conn)
+
+async def create_connection_pool() -> AsyncConnectionPool[AsyncConnection[DictRow]]:
+    pool:AsyncConnectionPool[AsyncConnection[DictRow]] = AsyncConnectionPool(
+            conninfo=database_settings.postgres_dsn,
+            min_size=1,
+            max_size=5,
+            configure=_configure,
+            kwargs={'row_factory':dict_row},
+            open=False
+        )
+
+    try:
+        await pool.open(wait=True,timeout=database_settings.postgres_connection_timeout)
+        return pool
+    except PoolTimeout as ex:
+        await pool.close()
+        raise RuntimeError(
+            f"Postgres doesn't respond in {database_settings.postgres_connection_timeout} seconds"
+        )
+    except Exception as ex:
+        await pool.close()
+        raise RuntimeError(f"Failed to initialize Postgres pool: {ex}") from ex
+
 async def main():
-    store = PgVectorStore(database_settings.postgres_dsn,database_settings.embedding_dim)
+    pool = await create_connection_pool()
+    store = PgVectorStore(database_settings.embedding_dim,pool)
     
     print(f'Loading embedding model: {embedding_settings.embedding_model} ...')
     embedder = LocalTextEmbedder(embedding_settings.embedding_model)
@@ -119,7 +150,7 @@ async def main():
     print(f"Reinsertion: {chunks_inserted_2} chunks (upsert, without duplicated by UNIQUE)")
 
     await cleanup(store)
-    await store.close()
+    await pool.close()
     print('Database clean and connection closed')
 
 if __name__ == '__main__':

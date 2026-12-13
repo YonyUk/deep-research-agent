@@ -73,6 +73,3 @@ class VectorStore(ABC):
             Sequence[DocumentChunkMatch]: the nearest document chunks
         """
         ...
-
-    @abstractmethod
-    async def close(self) -> None: ...

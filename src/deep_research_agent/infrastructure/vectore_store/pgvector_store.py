@@ -23,42 +23,12 @@ async def _configure(conn: AsyncConnection[DictRow]) -> None:
 
 class PgVectorStore(VectorStore):
 
-    def __init__(self,dsn:str,dim:int,connection_timeout:int=10) -> None:
+    def __init__(self,dim:int,pool:AsyncConnectionPool[AsyncConnection[DictRow]]) -> None:
         self._dim = dim
-        self._connection_timeout = connection_timeout
-        self._pool:AsyncConnectionPool[AsyncConnection[DictRow]] = AsyncConnectionPool(
-            conninfo=dsn,
-            min_size=1,
-            max_size=5,
-            configure=_configure,
-            kwargs={'row_factory':dict_row},
-            open=False
-        )
-        self._opened = False
-        self._init_lock = asyncio.Lock()
-
-    async def _ensure_open(self) -> AsyncConnectionPool[AsyncConnection[DictRow]]:
-        if self._opened:
-            return self._pool
-
-        async with self._init_lock:
-            if not self._opened:
-                try:
-                    await self._pool.open(wait=True,timeout=self._connection_timeout)
-                    self._opened = True
-                except PoolTimeout as ex:
-                    await self._pool.close()
-                    raise RuntimeError(
-                        f"Postgres doesn't respond in {self._connection_timeout} seconds"
-                    )
-                except Exception as ex:
-                    await self._pool.close()
-                    raise RuntimeError(f"Failed to initialize Postgres pool: {ex}") from ex
-            return self._pool
+        self._pool = pool
 
     async def get_content_hash(self, source_url: str) -> str | None:
-        pool = await self._ensure_open()
-        async with pool.connection() as conn:
+        async with self._pool.connection() as conn:
             async with conn.cursor() as cur:
                 await cur.execute(
                     """
@@ -74,9 +44,7 @@ class PgVectorStore(VectorStore):
             self,
             document:DocumentReplacement
         ) -> ReplacementOutcome:
-            pool = await self._ensure_open()
-
-            async with pool.connection() as conn:
+            async with self._pool.connection() as conn:
                 async with conn.transaction():
                     async with conn.cursor() as cur:
                         await cur.execute(
@@ -154,10 +122,7 @@ class PgVectorStore(VectorStore):
                         )
 
     async def delete_by_source_url(self, url: str) -> int:
-
-        pool = await self._ensure_open()
-
-        async with pool.connection() as conn:
+        async with self._pool.connection() as conn:
             async with conn.transaction():
                 async with conn.cursor() as cur:
                     await cur.execute(
@@ -195,10 +160,7 @@ class PgVectorStore(VectorStore):
         if len(embedding) != self._dim:
             raise ValueError(f"Embedding dim mismatch: got {len(embedding)}, expected {self._dim}. Check model {embedding_settings.embedding_model!r} vs column vector({self._dim}).")
 
-        pool = await self._ensure_open()
-
-
-        async with pool.connection() as conn:
+        async with self._pool.connection() as conn:
             async with conn.cursor() as cur:
                 if source_type is not None:
                     if source_urls:
@@ -284,8 +246,3 @@ class PgVectorStore(VectorStore):
                     )
                     for r in raw_results
                 ]
-
-    async def close(self) -> None:
-        if self._opened:
-            await self._pool.close()
-            self._opened = False
