@@ -24,7 +24,7 @@ class PostgresResearchSessionRepository(ResearchSessionRepository):
                     INSERT INTO research_sessions
                         (session_id,user_id,session_status)
                     VALUES (%s,%s,%s)
-                    ON CONFLICT (session_id,user_id) DO UPDATE SET
+                    ON CONFLICT (session_id) DO UPDATE SET
                         session_status = EXCLUDED.session_status
                     WHERE research_sessions.session_status IS DISTINCT FROM EXCLUDED.session_status
                     """,
