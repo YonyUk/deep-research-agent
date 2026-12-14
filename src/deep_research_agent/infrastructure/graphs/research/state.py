@@ -28,6 +28,12 @@ class RetrievalError(TypedDict):
     sub_question_id:str
     message:str
 
+class LLMResponseError(TypedDict):
+    node:str
+    error:str
+    retryable:bool
+    error_type:str
+
 class NodeMetrics(TypedDict):
     latency_ms:float
     tokens_in:int
@@ -87,9 +93,10 @@ class ResearchState(TypedDict,total=False):
     max_iterations:int
     max_tokens:int
     errors:Annotated[List[RetrievalError],operator.add]
+    llm_errors:Annotated[List[LLMResponseError],operator.add]
     node_metrics:Annotated[Dict[str,NodeMetrics],operator.or_]
     total_tokens:Annotated[int,operator.add]
-    total_cost_usd:float
+    total_cost_usd:Annotated[float,operator.add]
 
 def make_evidence_handle(
     *,
@@ -114,3 +121,39 @@ def make_evidence_handle(
         chunk_index=chunk_index,
         language=document.metadata.get('language') or "en",
     )
+
+def build_initial_state(
+    *,
+    query: str,
+    depth_level: Literal['shallow','medium','deep'],
+    max_rounds: int = 2,
+    max_iterations: int = 5,
+    max_tokens: int = 8000,
+) -> ResearchState:
+    return {
+        "query": query,
+        "depth_level": depth_level,
+        "sub_questions": [],
+        "documents": [],
+        "cache_hits": [],
+        "cache_misses": [],
+        "syntheses": {},
+        "draft": "",
+        "critique_passed": False,
+        "critique_feedback": "",
+        "missing_branches": [],
+        "critique_rounds": 0,
+        "reformulations": [],
+        "final_report": "",
+        "google_drive_url": "",
+        "evidence_pool": [],
+        "iteration": 0,
+        "max_rounds": max_rounds,
+        "max_iterations": max_iterations,
+        "max_tokens": max_tokens,
+        "errors": [],
+        "node_metrics": {},
+        "total_tokens": 0,
+        "total_cost_usd": 0.0,
+        "llm_errors":[]
+    }

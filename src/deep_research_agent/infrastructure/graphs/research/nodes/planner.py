@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+import re
 import json
+from langgraph.runtime import Runtime
 
 from deep_research_agent.application.dtos.llm_request import LLMRequest
 
 from ..context import ResearchContext
-from ..state import NodeMetrics, ResearchState
+from ..state import LLMResponseError, NodeMetrics, ResearchState,SubQuestion
+
+NODE_NAME = 'Planner'
 
 _SUB_QUESTION_RANGE_PER_DEPTH: dict[str, tuple[int, int]] = {
     "shallow": (3, 5),
@@ -15,27 +19,23 @@ _SUB_QUESTION_RANGE_PER_DEPTH: dict[str, tuple[int, int]] = {
 
 _MAX_WORDS_PER_SUBQUESTION = 30
 
-_SYSTEM_PROMPT = f"""
+_SYSTEM_PROMPT = """
 You are an expert research planner. Break down the user's question into atomic, 
 independent sub-questions that can be verified with evidence.
 
 Rules:
 - Cover DISTINCT angles (definitions, state of the art, comparisons, risks, specific cases). No overlaps.
-- Each sub-question: MAXIMUM {_MAX_WORDS_PER_SUBQUESTION} words. No prefixes like "Sub-question 1:".
+- Each sub-question: MAXIMUM {max_words_per_subquestion} words. No prefixes like "Sub-question 1:".
 
 EXACT output format (no markdown, no quotation marks, no explanations,just json format):
-{
-"""
-{
+{{
     "q1":"sub-question 1",
     "q2":"sub-question 2",
     ... 
-}
-"""    
-}
+}}
 
 If the output format doesn't matchs the EXACT format specified, the answer is considered invalid
-"""
+""".format(max_words_per_subquestion=_MAX_WORDS_PER_SUBQUESTION)
 
 _USER_PROMT_TEMPLATE = (
     "Original question: {query}.\n"
@@ -43,15 +43,42 @@ _USER_PROMT_TEMPLATE = (
     "Generate between {min_n} and {max_n} sub-questions."
 )
 
-async def _invoke_planner(state:ResearchState,context:ResearchContext) -> dict:
+def _parse_sub_questions(raw:str) -> list[SubQuestion]:
+    cleaned = raw.strip()
+    cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
+    cleaned = re.sub(r"\s*```$", "", cleaned)
+    
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+    
+    if start != -1 and end != -1 and end > start:
+        cleaned = cleaned[start:end+1]
+    
+    try:
+        data = json.loads(cleaned)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Planner returned invalid JSON: {exc}") from exc
+    if isinstance(data, dict):
+        return [
+            SubQuestion(
+                id=f'q{i+1}',
+                status='pending',
+                text=v
+            )
+            for i,v in enumerate(data.values()) if str(v).strip()
+        ]
+    raise ValueError("Planner JSON must be an object")
+
+async def run(state:ResearchState,runtime:Runtime[ResearchContext]) -> ResearchState:
     query = (state.get('query') or "").strip()
 
     if not query:
         raise ValueError('ResearchState.query is empty')
 
     depth = state.get('depth_level','medium')
-    sub_questions_range = _SUB_QUESTION_RANGE_PER_DEPTH[depth]
-    min_n,max_n = sub_questions_range[0],sub_questions_range[1]
+    min_n, max_n = _SUB_QUESTION_RANGE_PER_DEPTH.get(
+        depth, _SUB_QUESTION_RANGE_PER_DEPTH["medium"]
+    )
 
     user_prompt = _USER_PROMT_TEMPLATE.format(
         query = query,
@@ -60,7 +87,7 @@ async def _invoke_planner(state:ResearchState,context:ResearchContext) -> dict:
         max_n=max_n
     )
 
-    response = await context.llm.invoke(
+    response = await runtime.context.llm.invoke(
         LLMRequest(
             system_message=_SYSTEM_PROMPT,
             human_message=user_prompt
@@ -69,15 +96,41 @@ async def _invoke_planner(state:ResearchState,context:ResearchContext) -> dict:
 
     if response.error is not None:
         return {
-            'error':response.error.message,
-            'retryable':response.error.retryable,
-            'error_type':response.error.type
+            'llm_errors':[
+                LLMResponseError(
+                    node=NODE_NAME,
+                    error=response.error.message,
+                    rertyable=response.error.retryable,
+                    error_type=response.error.type
+                ) # type: ignore
+            ]
         }
 
-    sub_questions = json.loads(response.content)
+    try:
+        sub_questions = _parse_sub_questions(response.content)
+    except ValueError as exc:
+        return {
+            'llm_errors':[
+                LLMResponseError(
+                    node=NODE_NAME,
+                    error=str(exc),
+                    retryable=True,
+                    error_type='INVALID_JSON'
+                )
+            ]
+        }
     usage_metadata = response.usage_metadata
     return {
         'sub_questions':sub_questions,
         'iteration':state.get('iteration',0) + 1,
-        'node_metrics':usage_metadata
+        'node_metrics':{
+            NODE_NAME: NodeMetrics(
+                latency_ms=usage_metadata.latency_ms,
+                tokens_in=usage_metadata.tokens_in,
+                tokens_out=usage_metadata.tokens_out,
+                cost_usd=usage_metadata.cost_usd
+            )
+        },
+        'total_tokens':usage_metadata.tokens_in + usage_metadata.tokens_out,
+        'total_cost_usd':usage_metadata.cost_usd
     }
