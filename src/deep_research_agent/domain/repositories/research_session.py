@@ -40,3 +40,12 @@ class ResearchSessionRepository(ABC):
             session_id (UUID):
             status (ResearchSessionStatus):
         """
+
+    @abstractmethod
+    async def delete_session(self,session_id:UUID) -> None:
+        """
+        Deletes a session
+
+        Args:
+            session_id (UUID):
+        """

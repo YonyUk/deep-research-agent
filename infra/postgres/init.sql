@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS research_sessions (
     session_id              UUID    PRIMARY KEY,
     user_id                 UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    session_status                  TEXT NOT NULL
+    session_status                  TEXT NOT NULL,
 );
 
 CREATE INDEX IF NOT EXISTS idx_chunks_source_type ON documents_chunks (source_type);
