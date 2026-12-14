@@ -15,6 +15,15 @@ class UserRepository(ABC):
             user (User):
         """
         ...
+    
+    @abstractmethod
+    async def delete(self,user_id:str) -> None:
+        """
+        Delets a user by its id
+
+        Args:
+            user_id (str):
+        """
 
     @abstractmethod
     async def get_by_id(self,user_id:str) -> User | None:

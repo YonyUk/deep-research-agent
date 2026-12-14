@@ -92,3 +92,14 @@ class PostgresUserRepository(UserRepository):
                             encrypted_refresh_token
                         )
                     )
+
+    async def delete(self, user_id: str) -> None:
+
+        async with self._pool.connection() as conn:
+            async with conn.cursor() as cur:
+                await cur.execute(
+                    """
+                    DELETE FROM users WHERE users.id = %s
+                    """,
+                    (user_id,)
+                )
