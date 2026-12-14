@@ -25,6 +25,12 @@ CREATE TABLE IF NOT EXISTS users (
     encrypted_refresh_token TEXT    NULL
 );
 
+CREATE TABLE IF NOT EXISTS research_sessions (
+    session_id              UUID    PRIMARY KEY,
+    user_id                 UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    status                  TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_chunks_source_type ON documents_chunks (source_type);
 CREATE INDEX IF NOT EXISTS idx_chunks_source_url ON documents_chunks (source_url);
 CREATE INDEX IF NOT EXISTS idx_chunks_embedding ON documents_chunks USING hnsw (embedding vector_cosine_ops);
@@ -32,7 +38,9 @@ CREATE INDEX IF NOT EXISTS idx_chunks_embedding ON documents_chunks USING hnsw (
 CREATE INDEX IF NOT EXISTS idx_source_url ON documents (source_url);
 
 CREATE INDEX IF NOT EXISTS idx_user_id ON users (id);
-CREATE INDEX IF NOT EXISTS id_user_email ON users (email);
+CREATE INDEX IF NOT EXISTS idx_user_email ON users (email);
+
+CREATE INDEX IF NOT EXISTS idx_session_id ON research_sessions (session_id);
 
 CREATE OR REPLACE FUNCTION sync_chunk_source_type()
 RETURNS TRIGGER AS $$
