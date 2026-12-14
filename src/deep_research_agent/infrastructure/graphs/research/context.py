@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from uuid import UUID
 
 from deep_research_agent.domain.repositories.research_session import ResearchSessionRepository
 from deep_research_agent.application.ports.llm_model import LLMModel
@@ -15,3 +16,5 @@ class ResearchContext:
     repository:ResearchSessionRepository
     vector_store:VectorStore
     document_cache:DocumentCache
+    session_id:UUID
+    user_id:UUID

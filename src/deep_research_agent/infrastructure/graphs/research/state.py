@@ -1,0 +1,116 @@
+from __future__ import annotations
+
+import operator
+from typing import Annotated, Dict, List, Literal,TypedDict
+
+from deep_research_agent.domain.entities.document import Document
+
+class SubQuestion(TypedDict):
+    """
+    A subquetion
+    """
+    id:str
+    text:str
+    status:Literal['pending','retrieved','synthesized','failed']
+
+class DocumentReference(TypedDict):
+    """
+    A reference to a document
+    """
+    source_url:str
+    source_type:str
+    title:str
+    sub_question_id:str
+    """The subquestion related with this document"""
+
+class RetrievalError(TypedDict):
+    node:str
+    sub_question_id:str
+    message:str
+
+class NodeMetrics(TypedDict):
+    latency_ms:float
+    tokens_in:int
+    tokens_out:int
+    cost_usd:float
+
+class Reformulation(TypedDict):
+    round:int
+    original_sub_question_id:str
+    reformulated_query:str
+    reason:str
+
+class EvidenceHandle(TypedDict):
+    handle:str
+    """Unique and stable identifier. e.g., [E1] """
+    verbatim_quote:str
+    """Textual cite extracted from the document"""
+    source_url:str
+    source_type:str
+    title:str
+    retrieved_at:str
+    sub_question_id:str
+    chunk_index:int
+    language:str
+
+class UnsupportedClaim(TypedDict):
+    claim_id:str
+    claim_text:str
+    status:Literal['GROUNDED','CONTRADICTED']
+    reason:str
+    cited_handle:str
+
+class ResearchState(TypedDict,total=False):
+    query:str
+    depth_level:Literal['shallow','medium','deep']
+    sub_questions:List[SubQuestion]
+    documents:Annotated[List[DocumentReference],operator.add]
+    cache_hits:Annotated[List[str],operator.add]
+    cache_misses:Annotated[List[str],operator.add]
+    syntheses:Annotated[Dict[str,str],operator.or_]
+    draft:str
+    critique_passed:bool
+    critique_feedback:str
+    missing_branches:List[str]
+    """IDs of sub-questions with insuficent coberture."""
+    critique_rounds:int
+    reformulations:Annotated[List[Reformulation],operator.add]
+    final_report:str
+    """Final markdown with enumerated cites."""
+    google_drive_url:str
+    evidence_pool:Annotated[List[EvidenceHandle],operator.add]
+
+    # CONTROL FIELDS
+
+    iteration:int
+    max_rounds:int
+    max_iterations:int
+    max_tokens:int
+    errors:Annotated[List[RetrievalError],operator.add]
+    node_metrics:Annotated[Dict[str,NodeMetrics],operator.or_]
+    total_tokens:Annotated[int,operator.add]
+    total_cost_usd:float
+
+def make_evidence_handle(
+    *,
+    handle: str,
+    verbatim_quote: str,
+    sub_question_id: str,
+    chunk_index: int,
+    document:Document,
+) -> EvidenceHandle:
+    if not verbatim_quote.strip():
+        raise ValueError(f"{handle}: verbatim_quote vacío")
+    if not handle.startswith("E"):
+        raise ValueError(f"{handle}: handle debe empezar por 'E'")
+    return EvidenceHandle(
+        handle=handle,
+        verbatim_quote=verbatim_quote.strip(),
+        source_url=document.source_url,
+        source_type=document.source_type,
+        title=document.title,
+        retrieved_at=document.fetched_at,
+        sub_question_id=sub_question_id,
+        chunk_index=chunk_index,
+        language=document.metadata.get('language') or "en",
+    )
