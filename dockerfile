@@ -1,6 +1,6 @@
 FROM ghcr.io/astral-sh/uv:python3.13-trixie@sha256:9c7b4de164e050fb3a4c49f2984123f68ef20b0c87dcffb30b53221466f0e885 AS builder
 
-RUN apt-get update && apt-get install -y --no-install-recommends libpq-dev gcc && rm -rf /var/lib/apt/lists/*
+RUN --mount=type=cache,target=/var/cache/apt --mount=type=cache,target=/var/lib/apt/lists apt-get update && apt-get install -y --no-install-recommends libpq-dev gcc
 
 ENV UV_NO_DEV=1
 ENV UV_COMPILE_BYTECODE=1
