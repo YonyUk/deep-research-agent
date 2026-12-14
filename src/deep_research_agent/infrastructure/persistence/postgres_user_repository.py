@@ -10,8 +10,11 @@ from deep_research_agent.domain.entities.user import User
 
 class PostgresUserRepository(UserRepository):
 
-    def __init__(self,pool:AsyncConnectionPool[AsyncConnection[DictRow]],encryption_service:EncryptionService,connection_timeout:int=10) -> None:
-        self._connection_timeout = connection_timeout
+    def __init__(
+        self,
+        pool:AsyncConnectionPool[AsyncConnection[DictRow]],
+        encryption_service:EncryptionService
+    ) -> None:
         self._encryption_service = encryption_service
         self._pool = pool
 
@@ -74,24 +77,22 @@ class PostgresUserRepository(UserRepository):
 
         async with self._pool.connection() as conn:
             async with conn.cursor() as cur:
-                if user.refresh_token:
-                    await cur.execute(
-                        """
-                        INSERT INTO users
-                            (id,email,encrypted_refresh_token)
-                        VALUES (%s,%s,%s)
-                        ON CONFLICT (id) DO UPDATE SET
-                            email = EXCLUDED.email,
-                            encrypted_refresh_token = EXCLUDED.encrypted_refresh_token
-                        WHERE users.email IS DISTICNT FROM EXCLUDED.email OR users.encrypted_refresh_token IS DISTINCT FROM EXCLUDED.encrypted_refresh_token
-                        RETURNING id
-                        """,
-                        (
-                            user.id,
-                            user.email,
-                            encrypted_refresh_token
-                        )
+                await cur.execute(
+                    """
+                    INSERT INTO users
+                        (id,email,encrypted_refresh_token)
+                    VALUES (%s,%s,%s)
+                    ON CONFLICT (id) DO UPDATE SET
+                        email = EXCLUDED.email,
+                        encrypted_refresh_token = EXCLUDED.encrypted_refresh_token
+                    WHERE users.email IS DISTINCT FROM EXCLUDED.email OR users.encrypted_refresh_token IS DISTINCT FROM EXCLUDED.encrypted_refresh_token
+                    """,
+                    (
+                        user.id,
+                        user.email,
+                        encrypted_refresh_token
                     )
+                )
 
     async def delete(self, user_id: str) -> None:
 
