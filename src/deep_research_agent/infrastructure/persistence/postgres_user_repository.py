@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from uuid import UUID
+
 from psycopg import AsyncConnection
 from psycopg.rows import DictRow
 from psycopg_pool import AsyncConnectionPool
@@ -31,7 +33,7 @@ class PostgresUserRepository(UserRepository):
             refresh_token=refresh_token
         )
 
-    async def get_by_id(self, user_id: str) -> User | None:
+    async def get_by_id(self, user_id: UUID) -> User | None:
 
         async with self._pool.connection() as conn:
             async with conn.cursor() as cur:
@@ -94,7 +96,7 @@ class PostgresUserRepository(UserRepository):
                     )
                 )
 
-    async def delete(self, user_id: str) -> None:
+    async def delete(self, user_id: UUID) -> None:
 
         async with self._pool.connection() as conn:
             async with conn.cursor() as cur:

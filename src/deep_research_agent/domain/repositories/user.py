@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from uuid import UUID
 from abc import ABC,abstractmethod
 
 from ..entities.user import User
@@ -17,7 +18,7 @@ class UserRepository(ABC):
         ...
     
     @abstractmethod
-    async def delete(self,user_id:str) -> None:
+    async def delete(self,user_id:UUID) -> None:
         """
         Delets a user by its id
 
@@ -26,7 +27,7 @@ class UserRepository(ABC):
         """
 
     @abstractmethod
-    async def get_by_id(self,user_id:str) -> User | None:
+    async def get_by_id(self,user_id:UUID) -> User | None:
         """
         Gets an user by its id, if no exists returns None
 
