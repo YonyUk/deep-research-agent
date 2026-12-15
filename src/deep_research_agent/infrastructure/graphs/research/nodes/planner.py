@@ -69,7 +69,7 @@ def _parse_sub_questions(raw:str) -> list[SubQuestion]:
         ]
     raise ValueError("Planner JSON must be an object")
 
-async def run(state:ResearchState,runtime:Runtime[ResearchContext]) -> ResearchState:
+async def run(state:ResearchState,runtime:Runtime[ResearchContext]) -> dict:
     query = (state.get('query') or "").strip()
 
     if not query:
@@ -100,9 +100,9 @@ async def run(state:ResearchState,runtime:Runtime[ResearchContext]) -> ResearchS
                 LLMResponseError(
                     node=NODE_NAME,
                     error=response.error.message,
-                    rertyable=response.error.retryable,
+                    retryable=response.error.retryable,
                     error_type=response.error.type
-                ) # type: ignore
+                )
             ]
         }
 
