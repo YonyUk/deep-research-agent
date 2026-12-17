@@ -5,6 +5,11 @@ import datetime
 import hashlib
 from typing import Sequence
 
+from pgvector.psycopg import register_vector_async
+from psycopg import AsyncConnection
+from psycopg.rows import DictRow, dict_row
+from psycopg_pool import AsyncConnectionPool, PoolTimeout
+
 from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.application.dtos.document_ingestion import DocumentIngestion
 from deep_research_agent.application.dtos.document_chunk_match import DocumentChunkMatch
@@ -18,7 +23,7 @@ from deep_research_agent.config.text_splitter import text_splitter_settings
 from deep_research_agent.infrastructure.embedding.fastembed_local import LocalTextEmbedder
 from deep_research_agent.infrastructure.text_splitters.TextSplitterType import TextSplitterType
 from deep_research_agent.infrastructure.text_splitters.text_splitters import get_text_splitter
-from deep_research_agent.infrastructure.vectore_store.pgvector_store import PgVectorStore
+from deep_research_agent.infrastructure.vector_store.pgvector_store import PgVectorStore
 
 TEST_URLS = [
     "https://test.example/animals/cat",
@@ -54,6 +59,34 @@ QUANTUM_CONTENT = (
 
 SHORT_CONTENT = "Gato."   # < document_min_content_length
 
+async def _configure(conn: AsyncConnection[DictRow]) -> None:
+    await register_vector_async(conn)
+
+async def create_connection_pool() -> AsyncConnectionPool[AsyncConnection[DictRow]]:
+    pool:AsyncConnectionPool[AsyncConnection[DictRow]] = AsyncConnectionPool(
+            conninfo=database_settings.postgres_dsn,
+            min_size=1,
+            max_size=5,
+            configure=_configure,
+            kwargs={
+                'autocommit':True,
+                'prepare_threshold': 0,
+                'row_factory':dict_row
+            },
+            open=False
+        )
+
+    try:
+        await pool.open(wait=True,timeout=database_settings.postgres_connection_timeout)
+        return pool
+    except PoolTimeout as ex:
+        await pool.close()
+        raise RuntimeError(
+            f"Postgres doesn't respond in {database_settings.postgres_connection_timeout} seconds"
+        )
+    except Exception as ex:
+        await pool.close()
+        raise RuntimeError(f"Failed to initialize Postgres pool: {ex}") from ex
 
 def make_ingestion(
     title:str,
@@ -102,7 +135,11 @@ async def main() -> None:
         TextSplitterType.LANGCHAIN_RECURSIVE_CHARACTER_TEXT_SPLITTER,
         text_splitter_settings,
     )
-    store = PgVectorStore(dsn=database_settings.postgres_dsn, dim=database_settings.embedding_dim)
+    pool = await create_connection_pool()
+    store = PgVectorStore(
+        dim=database_settings.embedding_dim,
+        pool=pool
+    )
     ingestor = DocumentIngestor(
         text_embedder=embedder,
         text_splitter=splitter,
@@ -192,7 +229,7 @@ async def main() -> None:
     finally:
         print("\nCleaning up ...")
         await cleanup(store)
-        await store.close()
+        await pool.close()
         print("Database clean and connection closed")
 
 

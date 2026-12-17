@@ -11,7 +11,7 @@ from psycopg_pool import AsyncConnectionPool, PoolTimeout
 from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.config.database import database_settings
 from deep_research_agent.config.embeding import embedding_settings
-from deep_research_agent.infrastructure.vectore_store.pgvector_store import PgVectorStore
+from deep_research_agent.infrastructure.vector_store.pgvector_store import PgVectorStore
 from deep_research_agent.infrastructure.embedding.fastembed_local import LocalTextEmbedder
 from deep_research_agent.application.dtos.document_chunk_record import DocumentChunkRecord
 from deep_research_agent.application.dtos.replacement_outcome import ReplacementOutcome

@@ -36,7 +36,7 @@ from deep_research_agent.infrastructure.encryption.multi_fernet import (
 from deep_research_agent.infrastructure.embedding.fastembed_local import LocalTextEmbedder
 from deep_research_agent.infrastructure.llms.llms import get_llm
 from deep_research_agent.infrastructure.llms.llm_type import LLMType
-from deep_research_agent.infrastructure.vectore_store.pgvector_store import PgVectorStore
+from deep_research_agent.infrastructure.vector_store.pgvector_store import PgVectorStore
 from deep_research_agent.infrastructure.document_cache.redis import RedisDocumentCache
 from deep_research_agent.infrastructure.persistence.postgres_research_session_repository import (
     PostgresResearchSessionRepository
