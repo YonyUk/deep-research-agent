@@ -79,6 +79,7 @@ src/deep_research_agent/
 | PostgreSQL driver | psycopg + psycopg-pool | ≥ 3.3.10 / ≥ 3.3.4 |
 | Configuration | pydantic-settings | ≥ 2.16.4 |
 | Environment variables | python-dotenv | ≥ 1.2.4 |
+| Testing | pytest | ≥ 9.2.0 |
 | Package manager | uv | Build system `uv_build` |
 | Containers | Docker / Docker Compose | — |
 
