@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ..value_objects.source_type import SourceType
+from ..value_objects.url import Url
+from ..value_objects.document_content import DocumentContent
 
 @dataclass(frozen=True)
 class Document:
@@ -10,23 +12,18 @@ class Document:
     title:str
     # source type of the document
     source_type:SourceType
-    content:str
+    content:DocumentContent
     fetched_at:str
     # url of the source
-    source_url:str
+    source_url:Url
     metadata:dict
     snippet:str | None = None
     description:str | None = None
-
-    def __post_init__(self):
-        if not self.content.strip():
-            raise ValueError("Document content can't be empty")
-        if not self.source_url.startswith(('https://','http://')):
-            raise ValueError(f'Invalid source_url: {self.source_url}')
+    ttl_hours:int | None = None
 
 @dataclass(frozen=True)
 class DocumentChunk:
-    source_url:str
+    source_url:Url
     source_type:str
     chunk_index:int
     content:str
