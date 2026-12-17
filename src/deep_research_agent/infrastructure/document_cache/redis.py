@@ -54,10 +54,10 @@ class RedisDocumentCache(DocumentCache):
             payload = json.dumps({
                 'content':document.content,
                 'source_type':str(document.source_type),
-                'content_hash':hashlib.sha256(document.content.encode('utf-8')).hexdigest()
+                'content_hash':hashlib.sha256(document.content.value.encode('utf-8')).hexdigest()
             })
             await self._database.setex(
-                name=document.source_url,
+                name=document.source_url.value,
                 time=self._settings.redis_cache_ttl_seconds,
                 value=payload
             )

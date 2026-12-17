@@ -8,6 +8,8 @@ from psycopg import AsyncConnection
 from psycopg.rows import DictRow,dict_row
 from psycopg_pool import AsyncConnectionPool, PoolTimeout
 
+from deep_research_agent.domain.value_objects.url import Url
+from deep_research_agent.domain.value_objects.document_content import DocumentContent
 from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.config.database import database_settings
 from deep_research_agent.config.embeding import embedding_settings
@@ -95,14 +97,14 @@ async def main():
     print()
     docs = [
         DocumentReplacement(
-            source_url=url,
+            source_url=Url(value=url),
             content_hash=hashlib.sha256(text.encode('utf-8')).hexdigest(),
             source_type=source_type,
             fetched_at=datetime.datetime.now(datetime.UTC).isoformat(),
             metadata={**metadata},
             records=[
                 DocumentChunkRecord(
-                    source_url=url,
+                    source_url=Url(value=url),
                     source_type=source_type,
                     chunk_index=0,
                     embedding=embeddings[i],

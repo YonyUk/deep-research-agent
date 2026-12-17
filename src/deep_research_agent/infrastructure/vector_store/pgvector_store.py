@@ -65,7 +65,7 @@ class PgVectorStore(VectorStore):
 
                         if await cur.fetchone() is None:
                             return ReplacementOutcome(
-                                source_url=document.source_url,
+                                source_url=document.source_url.value,
                                 changed=False,
                                 chunks_saved=0
                             )
@@ -79,7 +79,7 @@ class PgVectorStore(VectorStore):
 
                         if not document.records:
                             return ReplacementOutcome(
-                                source_url=document.source_url,
+                                source_url=document.source_url.value,
                                 changed=True,
                                 chunks_saved=0
                             )
@@ -87,7 +87,7 @@ class PgVectorStore(VectorStore):
                         for r in document.records:
                             if len(r.embedding) != self._dim:
                                 return ReplacementOutcome(
-                                    source_url=document.source_url,
+                                    source_url=document.source_url.value,
                                     changed=True,
                                     chunks_saved=0,
                                     error=ReplacementError.EMBEDDING_DIM_MISMATCH
@@ -111,7 +111,7 @@ class PgVectorStore(VectorStore):
                             ]
                         )
                         return ReplacementOutcome(
-                            source_url=document.source_url,
+                            source_url=document.source_url.value,
                             changed=True,
                             chunks_saved=len(document.records)
                         )

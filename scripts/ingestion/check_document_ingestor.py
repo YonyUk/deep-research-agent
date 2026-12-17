@@ -10,6 +10,8 @@ from psycopg import AsyncConnection
 from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool, PoolTimeout
 
+from deep_research_agent.domain.value_objects.url import Url
+from deep_research_agent.domain.value_objects.document_content import DocumentContent
 from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.application.dtos.document_ingestion import DocumentIngestion
 from deep_research_agent.application.dtos.document_chunk_match import DocumentChunkMatch
@@ -98,9 +100,9 @@ def make_ingestion(
     """Construye un DocumentIngestion con hash y fetched_at consistentes."""
     return DocumentIngestion(
         title=title,
-        source_url=source_url,
+        source_url=Url(value=source_url),
         source_type=source_type,
-        content=content,
+        content=DocumentContent(value=content),
         content_hash=hashlib.sha256(content.encode("utf-8")).hexdigest(),
         fetched_at=datetime.datetime.now(datetime.UTC).isoformat(),
         metadata=metadata or {},

@@ -8,6 +8,7 @@ from psycopg import AsyncConnection
 from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool, PoolTimeout
 
+from deep_research_agent.domain.value_objects.email import Email
 from deep_research_agent.config.database import database_settings
 from deep_research_agent.config.encryption import EncryptionSettings
 from deep_research_agent.domain.entities.user import User
@@ -55,7 +56,7 @@ async def main() -> None:
     try:
         
         print("\n--- Case 1: Save a new user without token ---")
-        user_v1 = User(id=test_user_id, email=test_email, refresh_token=None)
+        user_v1 = User(id=test_user_id, email=Email(value=test_email), refresh_token=None)
         await repo.save(user_v1)
         print("User saved.")
 
@@ -71,7 +72,7 @@ async def main() -> None:
         print("✅ User created and retrieved successfully (without token).")
 
         print("\n--- Case 2: Update user adding token ---")
-        user_v2 = User(id=test_user_id, email=test_email, refresh_token=test_token)
+        user_v2 = User(id=test_user_id, email=Email(value=test_email), refresh_token=test_token)
         await repo.save(user_v2)
         print("Token saved (encrypted to the DB).")
 
@@ -86,7 +87,7 @@ async def main() -> None:
         print("✅ Idempotency test passed.")
 
         print("\n--- Case 4: Update user deleting token ---")
-        user_v3 = User(id=test_user_id, email=test_email, refresh_token=None)
+        user_v3 = User(id=test_user_id, email=Email(value=test_email), refresh_token=None)
         await repo.save(user_v3)
         print("User saved without token (simulating disconnection).")
 

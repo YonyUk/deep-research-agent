@@ -4,6 +4,8 @@ import hashlib
 from dataclasses import dataclass
 
 from deep_research_agent.domain.entities.document import Document
+from deep_research_agent.domain.value_objects.url import Url
+from deep_research_agent.domain.value_objects.document_content import DocumentContent
 from deep_research_agent.domain.value_objects.source_type import SourceType
 
 @dataclass(frozen=True)
@@ -22,11 +24,11 @@ class DocumentIngestion(Document):
         metadata:dict
     ) -> DocumentIngestion:
         return cls(
-            source_url=source_url,
+            source_url=Url(value=source_url),
             title=title,
             source_type=SourceType[source_type],
             content_hash=hashlib.sha256(content.encode('utf-8')).hexdigest(),
             fetched_at=fetched_at,
-            content=content,
+            content=DocumentContent(value=content),
             metadata={**metadata}
         )

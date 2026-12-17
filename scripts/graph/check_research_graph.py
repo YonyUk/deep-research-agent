@@ -13,6 +13,7 @@ from redis.asyncio import ConnectionPool
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph.state import RunnableConfig
 
+from deep_research_agent.domain.value_objects.email import Email
 from deep_research_agent.config.database import database_settings
 from deep_research_agent.config.embeding import embedding_settings
 from deep_research_agent.config.llm import llm_settings
@@ -305,7 +306,7 @@ async def part2_agent_with_postgres() -> None:
     session_fail = uuid.uuid4()
     user = User(
         id=user_id,
-        email=f"check_graph_{user_id.hex[:8]}@example.com",
+        email=Email(value=f"check_graph_{user_id.hex[:8]}@example.com"),
         refresh_token=None,
     )
     running_status = ResearchSessionStatus.RUNNING

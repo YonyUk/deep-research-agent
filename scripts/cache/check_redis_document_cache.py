@@ -7,6 +7,8 @@ import datetime
 from redis.asyncio import ConnectionPool, Redis
 
 from deep_research_agent.config.redis import redis_settings
+from deep_research_agent.domain.value_objects.url import Url
+from deep_research_agent.domain.value_objects.document_content import DocumentContent
 from deep_research_agent.domain.entities.document import Document
 from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.infrastructure.document_cache.redis import RedisDocumentCache
@@ -34,9 +36,9 @@ async def main() -> None:
 
         print("\n--- Case 2: Put and Get (Cache Hit) ---")
         doc = Document(
-            source_url=TEST_URL,
+            source_url=Url(value=TEST_URL),
             source_type=TEST_SOURCE_TYPE,
-            content=TEST_CONTENT,
+            content=DocumentContent(value=TEST_CONTENT),
             title=TEST_TITLE,
             fetched_at=datetime.datetime.now(datetime.UTC).isoformat(),
             metadata={}
