@@ -18,7 +18,7 @@ class Document:
     snippet:str | None = None
     description:str | None = None
 
-    def __pos_init__(self):
+    def __post_init__(self):
         if not self.content.strip():
             raise ValueError("Document content can't be empty")
         if not self.source_url.startswith(('https://','http://')):
