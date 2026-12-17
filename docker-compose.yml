@@ -1,6 +1,8 @@
 services:
   postgres:
-    image: pgvector/pgvector:pg16
+    build: 
+      context: ./infra/postgres
+      dockerfile: dockerfile
     container_name: dra-postgres
     environment:
       POSTGRES_USER: dra
@@ -9,8 +11,7 @@ services:
     ports: ["5432:5432"]
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
-    command: ["postgres", "-c", "shared_preload_libraries=vector"]
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U dra -d dra"]
       interval: 5s
