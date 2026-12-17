@@ -66,7 +66,8 @@ src/deep_research_agent/
 ## Technology Stack
 
 | Component | Technology | Version |
-|---|---|---| | Language | Python | ≥ 3.13 |
+| :---: | :---: | :---: |
+| Language | Python | ≥ 3.13 |
 | Agent orchestration | LangGraph | ≥ 1.3.3 |
 | Vector database | PostgreSQL + pgvector | pg16 (Docker image) |
 | Cache | Redis | 7-alpine |
