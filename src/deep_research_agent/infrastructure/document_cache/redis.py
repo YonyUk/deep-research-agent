@@ -52,7 +52,7 @@ class RedisDocumentCache(DocumentCache):
     async def put(self, document: Document) -> None:
         try:
             payload = json.dumps({
-                'content':document.content,
+                'content':document.content.value,
                 'source_type':str(document.source_type),
                 'content_hash':hashlib.sha256(document.content.value.encode('utf-8')).hexdigest()
             })
@@ -64,5 +64,5 @@ class RedisDocumentCache(DocumentCache):
         except Exception as ex:
             logger.exception(
                 'Unexpected exception putting a document into Redis cache',
-                extra={'url':document.source_url,'message':str(ex)}
+                extra={'url':document.source_url,'error_message':str(ex)}
             )
