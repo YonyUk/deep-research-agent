@@ -4,6 +4,7 @@ from uuid import UUID
 from abc import ABC,abstractmethod
 
 from ..entities.user import User
+from ..value_objects.email import Email
 
 class UserRepository(ABC):
 
@@ -40,7 +41,7 @@ class UserRepository(ABC):
         ...
 
     @abstractmethod
-    async def get_by_email(self,email:str) -> User | None:
+    async def get_by_email(self,email:Email) -> User | None:
         """
         Gets an user by its email, if no exists returns None
 

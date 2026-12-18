@@ -63,10 +63,10 @@ async def main() -> None:
         fetched_by_id = await repo.get_by_id(test_user_id)
         assert fetched_by_id is not None, "❌ User not found by id"
         assert fetched_by_id.id == test_user_id
-        assert fetched_by_id.email == test_email
+        assert fetched_by_id.email.value == test_email
         assert fetched_by_id.refresh_token is None, "❌ The token should be None"
         
-        fetched_by_email = await repo.get_by_email(test_email)
+        fetched_by_email = await repo.get_by_email(Email(value=test_email))
         assert fetched_by_email is not None, "❌ User not found by email"
         assert fetched_by_email.id == test_user_id
         print("✅ User created and retrieved successfully (without token).")
@@ -99,7 +99,7 @@ async def main() -> None:
         print("\n--- Case 5: Faileds searchs ---")
         random_id = uuid.uuid4()
         assert await repo.get_by_id(random_id) is None, "❌ Should return None for non-existent id"
-        assert await repo.get_by_email("no_existe@example.com") is None, "❌ Should return None for non-existent email"
+        assert await repo.get_by_email(Email(value="no_existe@example.com")) is None, "❌ Should return None for non-existent email"
         print("✅ Test for non-existents users passed.")
 
         print("\n--- Case 6: Delete user ---")

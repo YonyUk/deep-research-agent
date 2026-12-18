@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-import asyncio
 import datetime
 import hashlib
-from typing import List, Sequence
+from typing import List
 
 from pgvector.psycopg import register_vector_async
 from psycopg import AsyncConnection
@@ -19,8 +18,6 @@ from deep_research_agent.domain.value_objects.url import Url
 from deep_research_agent.domain.value_objects.document_content import DocumentContent
 from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.application.dtos.document_ingestion import DocumentIngestion
-from deep_research_agent.application.dtos.document_chunk_match import DocumentChunkMatch
-from deep_research_agent.application.dtos.ingest_result import IngestResult
 from deep_research_agent.application.services.ingestion.document_ingestor import DocumentIngestor
 from deep_research_agent.application.services.ingestion.ingestion_skip_reason import IngestionSkipReason
 from deep_research_agent.config.database import database_settings

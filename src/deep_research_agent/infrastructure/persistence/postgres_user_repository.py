@@ -9,6 +9,7 @@ from psycopg_pool import AsyncConnectionPool
 from deep_research_agent.domain.repositories.user import UserRepository
 from deep_research_agent.application.ports.encryption_service import EncryptionService
 from deep_research_agent.domain.entities.user import User
+from deep_research_agent.domain.value_objects.email import Email
 
 class PostgresUserRepository(UserRepository):
 
@@ -29,7 +30,7 @@ class PostgresUserRepository(UserRepository):
         
         return User(
             id=row['id'],
-            email=row['email'],
+            email=Email(row['email']),
             refresh_token=refresh_token
         )
 
@@ -52,7 +53,7 @@ class PostgresUserRepository(UserRepository):
                 
                 return self._row_to_user(row)
 
-    async def get_by_email(self, email: str) -> User | None:
+    async def get_by_email(self, email: Email) -> User | None:
 
         async with self._pool.connection() as conn:
             async with conn.cursor() as cur:
@@ -62,7 +63,7 @@ class PostgresUserRepository(UserRepository):
                     FROM users
                     WHERE email = %s
                     """,
-                    (email,)
+                    (email.value,)
                 )
 
                 row = await cur.fetchone()
@@ -91,7 +92,7 @@ class PostgresUserRepository(UserRepository):
                     """,
                     (
                         user.id,
-                        user.email,
+                        user.email.value,
                         encrypted_refresh_token
                     )
                 )
