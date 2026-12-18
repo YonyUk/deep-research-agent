@@ -52,6 +52,7 @@ services:
       - ./scripts:/app/scripts
       - ./credentials:/app/credentials:ro
       - ./tests:/app/tests
+      - ./pytest.ini:/app/pytest.ini:ro
       - fastembed_cache:/app/.cache/fastembed
     # El comando lo define el Dockerfile, pero puedes sobreescribirlo aquí si es necesario.
     # command: ["uvicorn", "mi_app.main:app", "--host", "0.0.0.0", "--reload"]
