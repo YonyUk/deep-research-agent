@@ -535,6 +535,11 @@ dependencies = [
     { name = "validators" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "google-api-python-client-stubs" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "apify", specifier = ">=4.3.0" },
@@ -557,6 +562,9 @@ requires-dist = [
     { name = "ruff", specifier = ">=0.17.8" },
     { name = "validators", specifier = ">=0.36.0" },
 ]
+
+[package.metadata.requires-dev]
+dev = [{ name = "google-api-python-client-stubs", specifier = ">=1.40.0" }]
 
 [[package]]
 name = "distro"
@@ -667,6 +675,19 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/7c/e3/a1183f0ad986e18615ceab97436b00ad7ebef44465f02235733063dba448/google_api_python_client-2.204.1.tar.gz", hash = "sha256:3ceead4353da46a8f9ee8b72e8685a548e9def14ccb4bb98b53d5f869c2f2391", size = 16646705, upload-time = "2026-12-10T21:31:09.937Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ab/79/c666d78500986c50dea502d92495496711a32b3627371349a164aa0e07d1/google_api_python_client-2.204.1-py3-none-any.whl", hash = "sha256:26012074fbe9191b93f910d57083be17dfa9ba9a7da6382466058a3e175873a1", size = 17243455, upload-time = "2026-12-10T21:31:06.666Z" },
+]
+
+[[package]]
+name = "google-api-python-client-stubs"
+version = "1.40.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "google-api-python-client" },
+    { name = "types-httplib2" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b5/90/6cbfac1e3270b8a51cf81db89ce9a0f543bc6382ed7c99613761d548b77e/google_api_python_client_stubs-1.40.0.tar.gz", hash = "sha256:2a573b1ee80502e9d226fa4dcdad21765ef709264ea6c2f72ef1a88f920e295a", size = 2851868, upload-time = "2026-08-22T20:28:56.708Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/af/c3/f0d47e2ef666fd0c8804cd4e9bdcc873454ebec93ee893665cfbf9e76d2d/google_api_python_client_stubs-1.40.0-py3-none-any.whl", hash = "sha256:aa2b6cf8ea354970f1100e189ac176ae096d7d22846083a9a086d0f7f4a1858e", size = 3870340, upload-time = "2026-08-22T20:28:54.739Z" },
 ]
 
 [[package]]
@@ -2661,6 +2682,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/ee/9f/c5201d42a484c061e528825fc8e2d565f5abd50a4ced6fb7d29c4ec99b2b/truststore-0.10.5.tar.gz", hash = "sha256:30d36967ccaded5cbb38d602c433f53600036c79d502f4533a49b60a03bbefcd", size = 28091, upload-time = "2026-10-12T22:27:31.808Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/51/e9/3a7820be2bb0fe53b6bc9c3be26d3d1158004e4c3ab953aa6840b955b1e9/truststore-0.10.5-py3-none-any.whl", hash = "sha256:9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c", size = 19017, upload-time = "2026-10-12T22:27:30.377Z" },
+]
+
+[[package]]
+name = "types-httplib2"
+version = "0.32.1.20261216"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/b0/b6/a6b08c371cab9317c4726621371991eabab4355f4c3dd9a12df5c470e2c6/types_httplib2-0.32.1.20261216.tar.gz", hash = "sha256:7f8e6eee480570c6e92454714ad79afd7558f5442ead8f70470c812611e8f5ea", size = 12109, upload-time = "2026-12-16T12:57:37.701Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4f/49/32b74a6b2210dc8dbc0e1f644a69c1611df857c3b26a83097f4d4937b749/types_httplib2-0.32.1.20261216-py3-none-any.whl", hash = "sha256:6c950d334e84a332d2ffa1cb99f2f17713fb684134d0d120d39350a896e1e7e6", size = 11516, upload-time = "2026-12-16T12:57:37.035Z" },
 ]
 
 [[package]]

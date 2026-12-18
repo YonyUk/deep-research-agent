@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import time
 import logging
-from typing import Any, List
+from typing import Any, List, TypedDict
 from openai import (
     APITimeoutError,APIConnectionError,RateLimitError,
     AuthenticationError,BadRequestError
@@ -56,7 +56,7 @@ class CustomKaggleHostedLLM(LLMModel):
         return finish
 
     def _get_usage_metadata(self,latency:float,response:AIMessage) -> LLMResponseUsageMetadata:
-        usage_metadata = response.usage_metadata or {}
+        usage_metadata = response.usage_metadata or {} # type: ignore[var-annotated]
         return LLMResponseUsageMetadata(
             latency_ms=latency,
             tokens_in=usage_metadata.get('input_tokens',0),
