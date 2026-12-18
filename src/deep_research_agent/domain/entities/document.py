@@ -2,9 +2,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from ..value_objects.document_content import DocumentContent
 from ..value_objects.source_type import SourceType
 from ..value_objects.url import Url
-from ..value_objects.document_content import DocumentContent
+
 
 @dataclass(frozen=True)
 class Document:

@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 from uuid import UUID
-from abc import ABC,abstractmethod
 
 from ..entities.research_session import ResearchSession
 from ..value_objects.research_session_status import ResearchSessionStatus
+
 
 class ResearchSessionRepository(ABC):
 

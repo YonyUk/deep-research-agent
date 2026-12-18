@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from validators import url,ValidationError
+
+from validators import ValidationError, url
 
 from .base import Base
+
 
 @dataclass(frozen=True)
 class Url(Base):

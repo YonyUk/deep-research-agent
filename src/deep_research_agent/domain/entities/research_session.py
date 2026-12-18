@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from uuid import UUID
 from dataclasses import dataclass
+from uuid import UUID
 
 from ..value_objects.research_session_status import ResearchSessionStatus
+
 
 @dataclass(frozen=True)
 class ResearchSession:

@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 from uuid import UUID
-from abc import ABC,abstractmethod
 
 from ..entities.user import User
 from ..value_objects.email import Email
+
 
 class UserRepository(ABC):
 

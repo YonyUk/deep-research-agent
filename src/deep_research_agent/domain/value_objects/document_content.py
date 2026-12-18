@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from .base import Base
 
+
 @dataclass(frozen=True)
 class DocumentContent(Base):
     value:str

@@ -2,9 +2,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from email_validator import validate_email,EmailNotValidError
+from email_validator import EmailNotValidError, validate_email
 
 from .base import Base
+
 
 @dataclass(frozen=True)
 class Email(Base):
