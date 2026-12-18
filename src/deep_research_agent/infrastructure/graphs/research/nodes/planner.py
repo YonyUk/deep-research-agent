@@ -1,13 +1,14 @@
 from __future__ import annotations
 
-import re
 import json
+import re
+
 from langgraph.runtime import Runtime
 
 from deep_research_agent.application.dtos.llm_request import LLMRequest
 
 from ..context import ResearchContext
-from ..state import LLMResponseError, NodeMetrics, ResearchState,SubQuestion
+from ..state import LLMResponseError, NodeMetrics, ResearchState, SubQuestion
 
 NODE_NAME = 'Planner'
 
@@ -19,13 +20,13 @@ _SUB_QUESTION_RANGE_PER_DEPTH: dict[str, tuple[int, int]] = {
 
 _MAX_WORDS_PER_SUBQUESTION = 30
 
-_SYSTEM_PROMPT = """
+_SYSTEM_PROMPT = f"""
 You are an expert research planner. Break down the user's question into atomic, 
 independent sub-questions that can be verified with evidence.
 
 Rules:
 - Cover DISTINCT angles (definitions, state of the art, comparisons, risks, specific cases). No overlaps.
-- Each sub-question: MAXIMUM {max_words_per_subquestion} words. No prefixes like "Sub-question 1:".
+- Each sub-question: MAXIMUM {_MAX_WORDS_PER_SUBQUESTION} words. No prefixes like "Sub-question 1:".
 
 EXACT output format (no markdown, no quotation marks, no explanations,just json format):
 {{
@@ -35,7 +36,7 @@ EXACT output format (no markdown, no quotation marks, no explanations,just json 
 }}
 
 If the output format doesn't matchs the EXACT format specified, the answer is considered invalid
-""".format(max_words_per_subquestion=_MAX_WORDS_PER_SUBQUESTION)
+"""
 
 _USER_PROMT_TEMPLATE = (
     "Original question: {query}.\n"

@@ -10,6 +10,7 @@ async def main():
 
     results = await scraper.scrape(query,5)
     documents = await asyncio.gather(*[result.to_document(page_scraper) for result in results],return_exceptions=True)
+    
     for doc in documents:
         if isinstance(doc,Document):
             print(f'Title: {doc.title}')

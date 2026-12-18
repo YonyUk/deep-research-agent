@@ -1,25 +1,31 @@
 from __future__ import annotations
 
-import time
 import logging
-from typing import Any, List, TypedDict
+import time
+from typing import Any
+
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langchain_openai import ChatOpenAI
 from openai import (
-    APITimeoutError,APIConnectionError,RateLimitError,
-    AuthenticationError,BadRequestError
+    APIConnectionError,
+    APITimeoutError,
+    AuthenticationError,
+    BadRequestError,
+    RateLimitError,
 )
 from pydantic import SecretStr
-from langchain_openai import ChatOpenAI
-from langchain_core.messages import AIMessage, SystemMessage,HumanMessage
 
-from deep_research_agent.config.llm import LLMSettings
-from deep_research_agent.application.ports.llm_model import LLMModel
 from deep_research_agent.application.dtos.llm_request import LLMRequest
-from deep_research_agent.application.dtos.llm_response_error_type import LLMResponseErrorType
 from deep_research_agent.application.dtos.llm_response import (
     LLMResponse,
+    LLMResponseError,
     LLMResponseUsageMetadata,
-    LLMResponseError
 )
+from deep_research_agent.application.dtos.llm_response_error_type import (
+    LLMResponseErrorType,
+)
+from deep_research_agent.application.ports.llm_model import LLMModel
+from deep_research_agent.config.llm import LLMSettings
 
 from .llm_type import LLMType
 
@@ -101,10 +107,10 @@ class CustomKaggleHostedLLM(LLMModel):
             )
         )
 
-    def _extract_text(self,content:str | List[str | dict[Any,Any]]) -> str:
+    def _extract_text(self,content:str | list[str | dict[Any,Any]]) -> str:
         if isinstance(content,str):
             return content
-        parts:List[str] = []
+        parts:list[str] = []
         for block in content:
             if isinstance(block,str):
                 parts.append(block)

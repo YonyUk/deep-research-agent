@@ -6,10 +6,11 @@ from psycopg import AsyncConnection
 from psycopg.rows import DictRow
 from psycopg_pool import AsyncConnectionPool
 
-from deep_research_agent.domain.repositories.user import UserRepository
 from deep_research_agent.application.ports.encryption_service import EncryptionService
 from deep_research_agent.domain.entities.user import User
+from deep_research_agent.domain.repositories.user import UserRepository
 from deep_research_agent.domain.value_objects.email import Email
+
 
 class PostgresUserRepository(UserRepository):
 
@@ -36,41 +37,39 @@ class PostgresUserRepository(UserRepository):
 
     async def get_by_id(self, user_id: UUID) -> User | None:
 
-        async with self._pool.connection() as conn:
-            async with conn.cursor() as cur:
-                await cur.execute(
-                    """
+        async with self._pool.connection() as conn, conn.cursor() as cur:
+            await cur.execute(
+                """
                     SELECT id,email,encrypted_refresh_token
                     FROM users
                     WHERE id = %s
                     """,
-                    (user_id,)
-                )
+                (user_id,)
+            )
 
-                row = await cur.fetchone()
-                if row is None:
-                    return None
-                
-                return self._row_to_user(row)
+            row = await cur.fetchone()
+            if row is None:
+                return None
+            
+            return self._row_to_user(row)
 
     async def get_by_email(self, email: Email) -> User | None:
 
-        async with self._pool.connection() as conn:
-            async with conn.cursor() as cur:
-                await cur.execute(
-                    """
+        async with self._pool.connection() as conn, conn.cursor() as cur:
+            await cur.execute(
+                """
                     SELECT id,email,encrypted_refresh_token
                     FROM users
                     WHERE email = %s
                     """,
-                    (email.value,)
-                )
+                (email.value,)
+            )
 
-                row = await cur.fetchone()
-                if row is None:
-                    return None
+            row = await cur.fetchone()
+            if row is None:
+                return None
                
-                return self._row_to_user(row)
+            return self._row_to_user(row)
 
     async def save(self, user: User) -> None:
 
@@ -78,32 +77,30 @@ class PostgresUserRepository(UserRepository):
         if user.refresh_token:
             encrypted_refresh_token = self._encryption_service.encrypt(user.refresh_token)
 
-        async with self._pool.connection() as conn:
-            async with conn.cursor() as cur:
-                await cur.execute(
-                    """
-                    INSERT INTO users
-                        (id,email,encrypted_refresh_token)
-                    VALUES (%s,%s,%s)
-                    ON CONFLICT (id) DO UPDATE SET
-                        email = EXCLUDED.email,
-                        encrypted_refresh_token = EXCLUDED.encrypted_refresh_token
-                    WHERE users.email IS DISTINCT FROM EXCLUDED.email OR users.encrypted_refresh_token IS DISTINCT FROM EXCLUDED.encrypted_refresh_token
-                    """,
-                    (
-                        user.id,
-                        user.email.value,
-                        encrypted_refresh_token
-                    )
+        async with self._pool.connection() as conn, conn.cursor() as cur:
+            await cur.execute(
+                """
+                INSERT INTO users
+                    (id,email,encrypted_refresh_token)
+                VALUES (%s,%s,%s)
+                ON CONFLICT (id) DO UPDATE SET
+                    email = EXCLUDED.email,
+                    encrypted_refresh_token = EXCLUDED.encrypted_refresh_token
+                WHERE users.email IS DISTINCT FROM EXCLUDED.email OR users.encrypted_refresh_token IS DISTINCT FROM EXCLUDED.encrypted_refresh_token
+                """,
+                (
+                    user.id,
+                    user.email.value,
+                    encrypted_refresh_token
                 )
+            )
 
     async def delete(self, user_id: UUID) -> None:
 
-        async with self._pool.connection() as conn:
-            async with conn.cursor() as cur:
-                await cur.execute(
-                    """
+        async with self._pool.connection() as conn, conn.cursor() as cur:
+            await cur.execute(
+                """
                     DELETE FROM users WHERE users.id = %s
                     """,
-                    (user_id,)
-                )
+                (user_id,)
+            )

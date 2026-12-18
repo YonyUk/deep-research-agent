@@ -7,6 +7,7 @@ from psycopg_pool import AsyncConnectionPool, PoolTimeout
 
 from deep_research_agent.config.database import database_settings
 
+
 async def _configure(conn: AsyncConnection[DictRow]) -> None:
     await register_vector_async(conn)
 
@@ -27,7 +28,7 @@ async def create_connection_pool() -> AsyncConnectionPool[AsyncConnection[DictRo
     try:
         await pool.open(wait=True,timeout=database_settings.postgres_connection_timeout)
         return pool
-    except PoolTimeout as ex:
+    except PoolTimeout:
         await pool.close()
         raise RuntimeError(
             f"Postgres doesn't respond in {database_settings.postgres_connection_timeout} seconds"

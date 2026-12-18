@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import List, Sequence
+
 from apify_client import ApifyClientAsync
 
 from deep_research_agent.config.apify import apify_settings
@@ -11,12 +12,12 @@ from deep_research_agent.domain.value_objects.document_content import DocumentCo
 from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.domain.value_objects.url import Url
 
+from ...exceptions import ScrapingError
 from ..scraping_apify_result import ScrapingApifyResult
+from ..url_scraper import URLScraper
 from ..url_scraping_apify_result import UrlScrapingApifyResult
 from ..web_scraper import WebScraper
-from ..url_scraper import URLScraper
 
-from ...exceptions import ScrapingError
 
 @dataclass(frozen=True)
 class YoutubeScrapingApifyResult(ScrapingApifyResult):
@@ -28,14 +29,14 @@ class YoutubeScrapingApifyResult(ScrapingApifyResult):
     channel_url:str
     subscribers:int
     description:str
-    keywords:List[str]
+    keywords:list[str]
     comments:int
     fetched_at:str=datetime.datetime.now(datetime.UTC).isoformat()
 
 @dataclass(frozen=True)
 class YoutubeVideoDetailsScrapingApifyResult:
     title:str
-    keywords:List[str]
+    keywords:list[str]
     description:str
     views:int
     author:str
@@ -140,5 +141,5 @@ class UrlYoutubeScraper(URLScraper[YoutubeTrancriptScrapingApifyResult]):
         if run:
             dataset_id = run.default_dataset_id
             raw_results = self._client.dataset(dataset_id).iterate_items()
-            return [self._normalize(result) async for result in raw_results][0]
+            return [self._normalize(result) async for result in raw_results][0] # noqa: RUF015
         raise ScrapingError(f"Couldn't get result for url '{url}'")

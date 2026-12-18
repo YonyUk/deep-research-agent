@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import operator
-from typing import Annotated, Dict, List, Literal,TypedDict
+from typing import Annotated, Literal, TypedDict
 
 from deep_research_agent.domain.entities.document import Document
+
 
 class SubQuestion(TypedDict):
     """
@@ -69,22 +70,22 @@ class UnsupportedClaim(TypedDict):
 class ResearchState(TypedDict,total=False):
     query:str
     depth_level:Literal['shallow','medium','deep']
-    sub_questions:List[SubQuestion]
-    documents:Annotated[List[DocumentReference],operator.add]
-    cache_hits:Annotated[List[str],operator.add]
-    cache_misses:Annotated[List[str],operator.add]
-    syntheses:Annotated[Dict[str,str],operator.or_]
+    sub_questions:list[SubQuestion]
+    documents:Annotated[list[DocumentReference],operator.add]
+    cache_hits:Annotated[list[str],operator.add]
+    cache_misses:Annotated[list[str],operator.add]
+    syntheses:Annotated[dict[str,str],operator.or_]
     draft:str
     critique_passed:bool
     critique_feedback:str
-    missing_branches:List[str]
+    missing_branches:list[str]
     """IDs of sub-questions with insuficent coberture."""
     critique_rounds:int
-    reformulations:Annotated[List[Reformulation],operator.add]
+    reformulations:Annotated[list[Reformulation],operator.add]
     final_report:str
     """Final markdown with enumerated cites."""
     google_drive_url:str
-    evidence_pool:Annotated[List[EvidenceHandle],operator.add]
+    evidence_pool:Annotated[list[EvidenceHandle],operator.add]
 
     # CONTROL FIELDS
 
@@ -92,9 +93,9 @@ class ResearchState(TypedDict,total=False):
     max_rounds:int
     max_iterations:int
     max_tokens:int
-    errors:Annotated[List[RetrievalError],operator.add]
-    llm_errors:Annotated[List[LLMResponseError],operator.add]
-    node_metrics:Annotated[Dict[str,NodeMetrics],operator.or_]
+    errors:Annotated[list[RetrievalError],operator.add]
+    llm_errors:Annotated[list[LLMResponseError],operator.add]
+    node_metrics:Annotated[dict[str,NodeMetrics],operator.or_]
     total_tokens:Annotated[int,operator.add]
     total_cost_usd:Annotated[float,operator.add]
 

@@ -25,7 +25,7 @@ from deep_research_agent.config.embeding import embedding_settings
 from deep_research_agent.config.ingestor import ingestor_settings
 from deep_research_agent.config.text_splitter import text_splitter_settings
 from deep_research_agent.infrastructure.embedding.fastembed_local import LocalTextEmbedder
-from deep_research_agent.infrastructure.text_splitters.TextSplitterType import TextSplitterType
+from deep_research_agent.infrastructure.text_splitters.text_splitter_type import TextSplitterType
 from deep_research_agent.infrastructure.text_splitters.text_splitters import get_text_splitter
 from deep_research_agent.infrastructure.vector_store.pgvector_store import PgVectorStore
 

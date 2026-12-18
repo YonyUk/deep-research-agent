@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime
 from dataclasses import dataclass
+
 from apify_client import ApifyClientAsync
 
 from deep_research_agent.config.apify import apify_settings
@@ -10,10 +11,10 @@ from deep_research_agent.domain.value_objects.document_content import DocumentCo
 from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.domain.value_objects.url import Url
 
+from ..exceptions import ScrapingError
 from .url_scraper import URLScraper
 from .url_scraping_apify_result import UrlScrapingApifyResult
 
-from ..exceptions import ScrapingError
 
 @dataclass(frozen=True)
 class URLMetaDataScrapingApifyResult:

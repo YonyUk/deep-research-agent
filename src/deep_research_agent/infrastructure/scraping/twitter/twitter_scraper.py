@@ -1,21 +1,24 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Sequence
+
 from apify_client import ApifyClientAsync
 
-from deep_research_agent.application.ports.url_content_retriever import URLContentRetriever
+from deep_research_agent.application.ports.url_content_retriever import (
+    URLContentRetriever,
+)
 from deep_research_agent.config.apify import apify_settings
 from deep_research_agent.domain.entities.document import Document
 from deep_research_agent.domain.value_objects.document_content import DocumentContent
 from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.domain.value_objects.url import Url
 
+from ...exceptions import ScrapingError
 from ..scraping_apify_result import ScrapingApifyResult
 from ..web_scraper import WebScraper
 
-from ...exceptions import ScrapingError
 
 @dataclass(frozen=True)
 class TwitterUserScrapingApifyResult:

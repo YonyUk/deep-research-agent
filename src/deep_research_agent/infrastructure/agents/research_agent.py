@@ -2,13 +2,22 @@ from __future__ import annotations
 
 import logging
 from typing import Literal
-from langgraph.graph.state import CompiledStateGraph, RunnableConfig
 
-from deep_research_agent.domain.repositories.research_session import ResearchSessionRepository
-from deep_research_agent.domain.value_objects.research_session_status import ResearchSessionStatus
+from langchain_core.runnables.config import RunnableConfig
+from langgraph.graph.state import CompiledStateGraph
+
 from deep_research_agent.application.ports.agent import Agent
+from deep_research_agent.domain.repositories.research_session import (
+    ResearchSessionRepository,
+)
+from deep_research_agent.domain.value_objects.research_session_status import (
+    ResearchSessionStatus,
+)
 from deep_research_agent.infrastructure.graphs.research.context import ResearchContext
-from deep_research_agent.infrastructure.graphs.research.state import ResearchState, build_initial_state
+from deep_research_agent.infrastructure.graphs.research.state import (
+    ResearchState,
+    build_initial_state,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -48,7 +57,7 @@ class LangGraphResearchAgent(Agent):
                 ResearchSessionStatus.DONE
             )
         except Exception as ex:
-            logging.exception(
+            logger.exception(
                 'An unexpected exception has occurred',
                 extra={'error_message':str(ex)}
             )

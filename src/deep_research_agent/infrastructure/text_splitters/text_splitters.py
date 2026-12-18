@@ -1,12 +1,14 @@
 from __future__ import annotations
 
-from typing import Callable, List
+from collections.abc import Callable
+
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from deep_research_agent.config.text_splitter import TextSplitterSettings
 from deep_research_agent.application.ports.text_splitter import TextSplitter
+from deep_research_agent.config.text_splitter import TextSplitterSettings
 
-from .TextSplitterType import TextSplitterType
+from .text_splitter_type import TextSplitterType
+
 
 class LangChainRecursiveCharacterTextSplitter(TextSplitter):
     """
@@ -39,7 +41,7 @@ class LangChainRecursiveCharacterTextSplitter(TextSplitter):
                 length_function=length_function
             )
 
-    def split(self, text: str) -> List[str]:
+    def split(self, text: str) -> list[str]:
         return self._splitter.split_text(text)
 
 def get_text_splitter(splitter:TextSplitterType,settings:TextSplitterSettings) -> TextSplitter:

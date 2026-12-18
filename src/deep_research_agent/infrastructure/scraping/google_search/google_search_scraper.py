@@ -1,16 +1,19 @@
 from __future__ import annotations
 
-import datetime
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Sequence
+
 from apify_client import ApifyClientAsync
 
-from deep_research_agent.application.ports.url_content_retriever import URLContentRetriever
+from deep_research_agent.application.ports.url_content_retriever import (
+    URLContentRetriever,
+)
 from deep_research_agent.config.apify import apify_settings
 from deep_research_agent.domain.entities.document import Document
 
-from ..web_scraper import WebScraper,ScrapingApifyResult
 from ...exceptions import ScrapingError
+from ..web_scraper import ScrapingApifyResult, WebScraper
+
 
 @dataclass(frozen=True)
 class GoogleSearchScrapingApifyResult(ScrapingApifyResult):

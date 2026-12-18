@@ -1,22 +1,25 @@
 from __future__ import annotations
 
 import datetime
-from typing import Dict, List, Literal, Sequence
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Literal
 
 from apify_client import ApifyClientAsync
-from dataclasses import dataclass
 
+from deep_research_agent.application.ports.url_content_retriever import (
+    URLContentRetriever,
+)
 from deep_research_agent.config.apify import apify_settings
 from deep_research_agent.domain.entities.document import Document
 from deep_research_agent.domain.value_objects.document_content import DocumentContent
 from deep_research_agent.domain.value_objects.source_type import SourceType
-from deep_research_agent.application.ports.url_content_retriever import URLContentRetriever
 from deep_research_agent.domain.value_objects.url import Url
 
+from ...exceptions import ScrapingError
 from ..scraping_apify_result import ScrapingApifyResult
 from ..web_scraper import WebScraper
 
-from ...exceptions import ScrapingError
 
 @dataclass(frozen=True)
 class AtomicRedditScrapingApifyResult:
@@ -92,8 +95,8 @@ class RedditScraper(WebScraper[RedditScrapingApifyResult]):
         if run:
             dataset_id = run.default_dataset_id
             raw_results = self._client.dataset(dataset_id).iterate_items()
-            posts:Dict[str,RedditPostScrapingApifyResult] = {}
-            comments:Dict[str,List[RedditCommentScrapingApifyResult]] = {}
+            posts:dict[str,RedditPostScrapingApifyResult] = {}
+            comments:dict[str,list[RedditCommentScrapingApifyResult]] = {}
             async for raw_result in raw_results:
                 if raw_result['kind'] == 'post':
                     post_result = _normalize_post(raw_result)
@@ -104,17 +107,11 @@ class RedditScraper(WebScraper[RedditScrapingApifyResult]):
                         comments[comment_result.post_id] = []
                     comments[comment_result.post_id].append(comment_result)
 
-            return list(
-                map(
-                    lambda post_id:RedditScrapingApifyResult(
+            return [RedditScrapingApifyResult(
                         post=posts[post_id],
                         comments=comments.get(post_id,[]),
                         url=f"https://reddit.com/r/{posts[post_id].subreddit}/comments/{post_id}"
-                    )
-                    ,
-                    posts.keys()
-                )
-            )
+                    ) for post_id in posts]
         raise ScrapingError(f"Couldn't get results for query '{query}'")
 
 class UrlRedditScraper:
@@ -139,8 +136,8 @@ class UrlRedditScraper:
         if run:
             dataset_id = run.default_dataset_id
             raw_results = self._client.dataset(dataset_id).iterate_items()
-            posts:Dict[str,RedditPostScrapingApifyResult] = {}
-            comments:Dict[str,List[RedditCommentScrapingApifyResult]] = {}
+            posts:dict[str,RedditPostScrapingApifyResult] = {}
+            comments:dict[str,list[RedditCommentScrapingApifyResult]] = {}
             async for raw_result in raw_results:
                 if raw_result['kind'] == 'post':
                     post_result = _normalize_post(raw_result)
@@ -150,17 +147,11 @@ class UrlRedditScraper:
                     if not comment_result.post_id in comments:
                         comments[comment_result.post_id] = []
                     comments[comment_result.post_id].append(comment_result)
-            return list(
-                    map(
-                        lambda post_id:RedditScrapingApifyResult(
+            return next(RedditScrapingApifyResult(
                             post=posts[post_id],
                             comments=comments.get(post_id,[]),
                             url=f"https://reddit.com/r/{posts[post_id].subreddit}/comments/{post_id}"
-                        )
-                        ,
-                        posts.keys()
-                    )
-                )[0]
+                        ) for post_id in posts)
         raise ScrapingError(f"Couldn't get results for url '{url}'")
 
 def _normalize_comment(raw_data:dict) -> RedditCommentScrapingApifyResult:

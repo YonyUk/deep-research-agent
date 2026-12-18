@@ -1,11 +1,14 @@
 from __future__ import annotations
 
-from deep_research_agent.application.ports.url_content_retriever import URLContentRetriever
+from deep_research_agent.application.ports.url_content_retriever import (
+    URLContentRetriever,
+)
 from deep_research_agent.domain.entities.document import Document
 
+from .reddit.reddit_scraper import UrlRedditScraper
 from .web_page_scraper import WebPageScraper
 from .youtube.youtube_scraper import UrlYoutubeScraper
-from .reddit.reddit_scraper import UrlRedditScraper
+
 
 class BaseContentRetriever(URLContentRetriever):
 

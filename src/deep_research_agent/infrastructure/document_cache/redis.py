@@ -1,16 +1,15 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
-import hashlib
 from json import JSONDecodeError
 
-from redis.asyncio import Redis,ConnectionPool
+from redis.asyncio import ConnectionPool, Redis
 
-from deep_research_agent.config.redis import RedisSettings
-
-from deep_research_agent.application.ports.document_cache import DocumentCache
 from deep_research_agent.application.dtos.cached_document import CachedDocument
+from deep_research_agent.application.ports.document_cache import DocumentCache
+from deep_research_agent.config.redis import RedisSettings
 from deep_research_agent.domain.entities.document import Document
 
 logger = logging.getLogger(__name__)

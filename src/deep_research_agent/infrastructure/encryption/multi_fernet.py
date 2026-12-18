@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import logging
-from cryptography.fernet import Fernet,MultiFernet
 
-from deep_research_agent.config.encryption import EncryptionSettings
+from cryptography.fernet import Fernet, MultiFernet
+
 from deep_research_agent.application.ports.encryption_service import EncryptionService
+from deep_research_agent.config.encryption import EncryptionSettings
 
 logger = logging.getLogger(__name__)
 
