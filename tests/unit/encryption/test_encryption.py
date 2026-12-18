@@ -1,12 +1,14 @@
 from __future__ import annotations
 
-import sys
 import pytest
 from cryptography.fernet import Fernet
 
-from deep_research_agent.config.encryption import EncryptionSettings
 from deep_research_agent.application.ports.encryption_service import EncryptionService
-from deep_research_agent.infrastructure.encryption.multi_fernet import MultiFernetEncryptionService
+from deep_research_agent.config.encryption import EncryptionSettings
+from deep_research_agent.infrastructure.encryption.multi_fernet import (
+    MultiFernetEncryptionService,
+)
+
 
 class TestEncryption:
 

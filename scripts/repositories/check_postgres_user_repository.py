@@ -4,17 +4,21 @@ import asyncio
 import sys
 import uuid
 
+from cryptography.fernet import Fernet
 from psycopg import AsyncConnection
 from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool, PoolTimeout
 
-from deep_research_agent.domain.value_objects.email import Email
 from deep_research_agent.config.database import database_settings
 from deep_research_agent.config.encryption import EncryptionSettings
 from deep_research_agent.domain.entities.user import User
-from deep_research_agent.infrastructure.encryption.multi_fernet import MultiFernetEncryptionService
-from deep_research_agent.infrastructure.persistence.postgres_user_repository import PostgresUserRepository
-from cryptography.fernet import Fernet
+from deep_research_agent.domain.value_objects.email import Email
+from deep_research_agent.infrastructure.encryption.multi_fernet import (
+    MultiFernetEncryptionService,
+)
+from deep_research_agent.infrastructure.persistence.postgres_user_repository import (
+    PostgresUserRepository,
+)
 
 TEST_ENCRYPTION_KEY = Fernet.generate_key().decode()
 
@@ -30,7 +34,7 @@ async def create_connection_pool() -> AsyncConnectionPool[AsyncConnection[DictRo
     try:
         await pool.open(wait=True,timeout=database_settings.postgres_connection_timeout)
         return pool
-    except PoolTimeout as ex:
+    except PoolTimeout:
         await pool.close()
         raise RuntimeError(
             f"Postgres doesn't respond in {database_settings.postgres_connection_timeout} seconds"

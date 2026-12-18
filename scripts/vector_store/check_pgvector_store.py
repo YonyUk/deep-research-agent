@@ -1,24 +1,29 @@
-import hashlib
 import asyncio
 import datetime
-from typing import Sequence
+import hashlib
+from collections.abc import Sequence
 
 from pgvector.psycopg import register_vector_async
 from psycopg import AsyncConnection
-from psycopg.rows import DictRow,dict_row
+from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool, PoolTimeout
 
-from deep_research_agent.domain.value_objects.url import Url
-from deep_research_agent.domain.value_objects.document_content import DocumentContent
-from deep_research_agent.domain.value_objects.source_type import SourceType
+from deep_research_agent.application.dtos.document_chunk_match import DocumentChunkMatch
+from deep_research_agent.application.dtos.document_chunk_record import (
+    DocumentChunkRecord,
+)
+from deep_research_agent.application.dtos.document_replacement import (
+    DocumentReplacement,
+)
+from deep_research_agent.application.dtos.replacement_outcome import ReplacementOutcome
 from deep_research_agent.config.database import database_settings
 from deep_research_agent.config.embeding import embedding_settings
+from deep_research_agent.domain.value_objects.source_type import SourceType
+from deep_research_agent.domain.value_objects.url import Url
+from deep_research_agent.infrastructure.embedding.fastembed_local import (
+    LocalTextEmbedder,
+)
 from deep_research_agent.infrastructure.vector_store.pgvector_store import PgVectorStore
-from deep_research_agent.infrastructure.embedding.fastembed_local import LocalTextEmbedder
-from deep_research_agent.application.dtos.document_chunk_record import DocumentChunkRecord
-from deep_research_agent.application.dtos.replacement_outcome import ReplacementOutcome
-from deep_research_agent.application.dtos.document_chunk_match import DocumentChunkMatch
-from deep_research_agent.application.dtos.document_replacement import DocumentReplacement
 
 TEST_URLS = [
     "https://test.example/animals/cat",
@@ -73,7 +78,7 @@ async def create_connection_pool() -> AsyncConnectionPool[AsyncConnection[DictRo
     try:
         await pool.open(wait=True,timeout=database_settings.postgres_connection_timeout)
         return pool
-    except PoolTimeout as ex:
+    except PoolTimeout:
         await pool.close()
         raise RuntimeError(
             f"Postgres doesn't respond in {database_settings.postgres_connection_timeout} seconds"

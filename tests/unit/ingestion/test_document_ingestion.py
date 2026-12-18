@@ -2,23 +2,24 @@ from __future__ import annotations
 
 import datetime
 import hashlib
-from typing import Sequence, Tuple
+from collections.abc import Sequence
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from unittest.mock import AsyncMock,MagicMock
 
-
+from deep_research_agent.application.dtos.document_chunk_match import DocumentChunkMatch
+from deep_research_agent.application.dtos.document_ingestion import DocumentIngestion
+from deep_research_agent.application.dtos.ingest_result import IngestResult
 from deep_research_agent.application.ports.text_embeder import TextEmbedder
 from deep_research_agent.application.ports.text_splitter import TextSplitter
 from deep_research_agent.application.ports.vector_store import VectorStore
-from deep_research_agent.domain.value_objects.url import Url
+from deep_research_agent.application.services.ingestion.document_ingestor import (
+    DocumentIngestor,
+)
+from deep_research_agent.config.ingestor import ingestor_settings
 from deep_research_agent.domain.value_objects.document_content import DocumentContent
 from deep_research_agent.domain.value_objects.source_type import SourceType
-from deep_research_agent.application.dtos.document_ingestion import DocumentIngestion
-from deep_research_agent.application.dtos.document_chunk_match import DocumentChunkMatch
-from deep_research_agent.application.dtos.ingest_result import IngestResult
-from deep_research_agent.application.services.ingestion.document_ingestor import DocumentIngestor
-from deep_research_agent.config.ingestor import ingestor_settings
+from deep_research_agent.domain.value_objects.url import Url
 
 TEST_URLS = [
     "https://test.example/animals/cat",
@@ -94,7 +95,7 @@ class TestDocumentIngestion:
 
     @pytest.fixture(scope='function')
     @classmethod
-    def vector_store(cls) -> Tuple[VectorStore,AsyncMock,AsyncMock]:
+    def vector_store(cls) -> tuple[VectorStore,AsyncMock,AsyncMock]:
         """
         Returns:
             Tuple: VectorStore, mocked_get_content_hash, mocked_replace_document
@@ -111,7 +112,7 @@ class TestDocumentIngestion:
 
     @pytest.fixture(scope='function')
     @classmethod
-    def text_embedder(cls) -> Tuple[TextEmbedder,AsyncMock]:
+    def text_embedder(cls) -> tuple[TextEmbedder,AsyncMock]:
         """
         Returns:
             Tuple: TextEmbedder, mocked_embed
@@ -123,7 +124,7 @@ class TestDocumentIngestion:
 
     @pytest.fixture(scope='function')
     @classmethod
-    def text_splitter(cls) -> Tuple[TextSplitter,MagicMock]:
+    def text_splitter(cls) -> tuple[TextSplitter,MagicMock]:
         """
         Returns:
             Tuple: TextSplitter, mocked_split
@@ -136,9 +137,9 @@ class TestDocumentIngestion:
     @pytest.mark.asyncio
     async def test_new_ingest(
         self,
-        vector_store:Tuple[VectorStore,AsyncMock,AsyncMock],
-        text_embedder:Tuple[TextEmbedder,AsyncMock],
-        text_splitter:Tuple[TextSplitter,MagicMock]
+        vector_store:tuple[VectorStore,AsyncMock,AsyncMock],
+        text_embedder:tuple[TextEmbedder,AsyncMock],
+        text_splitter:tuple[TextSplitter,MagicMock]
     ):
         store,mocked_get_content_hash,mocked_replace_document = vector_store
         embedder,mocked_embed = text_embedder
@@ -168,9 +169,9 @@ class TestDocumentIngestion:
     @pytest.mark.asyncio
     async def test_cached_document(
         self,
-        vector_store:Tuple[VectorStore,AsyncMock,AsyncMock],
-        text_embedder:Tuple[TextEmbedder,AsyncMock],
-        text_splitter:Tuple[TextSplitter,MagicMock]
+        vector_store:tuple[VectorStore,AsyncMock,AsyncMock],
+        text_embedder:tuple[TextEmbedder,AsyncMock],
+        text_splitter:tuple[TextSplitter,MagicMock]
     ):
         store,mocked_get_content_hash,mocked_replace_document = vector_store
         embedder,mocked_embed = text_embedder
@@ -201,9 +202,9 @@ class TestDocumentIngestion:
     @pytest.mark.asyncio
     async def test_content_too_short(
         self,
-        vector_store:Tuple[VectorStore,AsyncMock,AsyncMock],
-        text_embedder:Tuple[TextEmbedder,AsyncMock],
-        text_splitter:Tuple[TextSplitter,MagicMock]
+        vector_store:tuple[VectorStore,AsyncMock,AsyncMock],
+        text_embedder:tuple[TextEmbedder,AsyncMock],
+        text_splitter:tuple[TextSplitter,MagicMock]
     ):
         store,mocked_get_content_hash,mocked_replace_document = vector_store
         embedder,mocked_embed = text_embedder

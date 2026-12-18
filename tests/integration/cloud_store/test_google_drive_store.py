@@ -1,12 +1,16 @@
 from __future__ import annotations
 
-import pytest
 import os
+
+import pytest
 
 from deep_research_agent.application.ports.cloud_store import CloudStore
 from deep_research_agent.config.google_drive import google_drive_settings
-from deep_research_agent.infrastructure.cloud_store.cloud_store_type import CloudStoreType
+from deep_research_agent.infrastructure.cloud_store.cloud_store_type import (
+    CloudStoreType,
+)
 from deep_research_agent.infrastructure.cloud_store.cloud_stores import get_cloud_store
+
 
 class TestGoogleDriveStore:
 

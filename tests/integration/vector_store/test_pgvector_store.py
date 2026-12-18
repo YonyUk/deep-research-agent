@@ -1,31 +1,34 @@
 from __future__ import annotations
 
-import logging
-import pytest
-import pytest_asyncio
-import hashlib
 import asyncio
 import datetime
-from typing import List, Tuple
+import hashlib
+import logging
 
+import pytest
+import pytest_asyncio
 from pgvector.psycopg import register_vector_async
 from psycopg import AsyncConnection
-from psycopg.rows import DictRow,dict_row
+from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool, PoolTimeout
 
+from deep_research_agent.application.dtos.document_chunk_record import (
+    DocumentChunkRecord,
+)
+from deep_research_agent.application.dtos.document_replacement import (
+    DocumentReplacement,
+)
+from deep_research_agent.application.dtos.replacement_outcome import ReplacementOutcome
 from deep_research_agent.application.ports.text_embeder import TextEmbedder
 from deep_research_agent.application.ports.vector_store import VectorStore
-from deep_research_agent.domain.value_objects.url import Url
-from deep_research_agent.domain.value_objects.document_content import DocumentContent
-from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.config.database import database_settings
 from deep_research_agent.config.embeding import embedding_settings
+from deep_research_agent.domain.value_objects.source_type import SourceType
+from deep_research_agent.domain.value_objects.url import Url
+from deep_research_agent.infrastructure.embedding.fastembed_local import (
+    LocalTextEmbedder,
+)
 from deep_research_agent.infrastructure.vector_store.pgvector_store import PgVectorStore
-from deep_research_agent.infrastructure.embedding.fastembed_local import LocalTextEmbedder
-from deep_research_agent.application.dtos.document_chunk_record import DocumentChunkRecord
-from deep_research_agent.application.dtos.replacement_outcome import ReplacementOutcome
-from deep_research_agent.application.dtos.document_chunk_match import DocumentChunkMatch
-from deep_research_agent.application.dtos.document_replacement import DocumentReplacement
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +40,7 @@ class TestPgVectorStore:
 
     @pytest.fixture(scope='class')
     @classmethod
-    def test_urls(cls) -> List[str]:
+    def test_urls(cls) -> list[str]:
         return [
             "https://test.example/animals/cat",
             "https://test.example/animals/dog",
@@ -46,7 +49,7 @@ class TestPgVectorStore:
 
     @pytest.fixture(scope='class')
     @classmethod
-    def test_records_data(cls,test_urls:List[str]) -> List[Tuple[str,SourceType,str,dict]]:
+    def test_records_data(cls,test_urls:list[str]) -> list[tuple[str,SourceType,str,dict]]:
         return [
             (
                 test_urls[0], SourceType.WEB,
@@ -79,7 +82,7 @@ class TestPgVectorStore:
 
         try:
             await pool.open(wait=True,timeout=database_settings.postgres_connection_timeout)
-        except PoolTimeout as ex:
+        except PoolTimeout:
             await pool.close()
             raise RuntimeError(
                 f"Postgres doesn't respond in {database_settings.postgres_connection_timeout} seconds"
@@ -95,12 +98,12 @@ class TestPgVectorStore:
 
     @pytest_asyncio.fixture(scope='class',loop_scope='class')
     @classmethod
-    async def store(cls,test_urls:List[str],pool:AsyncConnectionPool[AsyncConnection[DictRow]]):
+    async def store(cls,test_urls:list[str],pool:AsyncConnectionPool[AsyncConnection[DictRow]]):
         store = PgVectorStore(database_settings.embedding_dim,pool)
         for url in test_urls:
             try:
                 await store.delete_by_source_url(url)
-            except Exception as ex:
+            except Exception:
                 logger.exception('Failed to delete %s',url)
 
         try:
@@ -109,7 +112,7 @@ class TestPgVectorStore:
             for url in test_urls:
                 try:
                     await store.delete_by_source_url(url)
-                except Exception as ex:
+                except Exception:
                     logger.exception('Failed to delete %s',url)
 
     @pytest.fixture(scope='class')
@@ -120,7 +123,7 @@ class TestPgVectorStore:
     async def test_document_retrieval(
         self,
         embedder:TextEmbedder,
-        test_records_data:List[Tuple[str,SourceType,str,dict]],
+        test_records_data:list[tuple[str,SourceType,str,dict]],
         store:VectorStore
     ):
         embeddings = await embedder.embed([t[2] for t in test_records_data])

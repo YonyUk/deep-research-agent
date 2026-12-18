@@ -1,27 +1,36 @@
 from __future__ import annotations
 
 import logging
-import pytest
-import pytest_asyncio
 import uuid
 
+import pytest
+import pytest_asyncio
+from cryptography.fernet import Fernet
 from psycopg import AsyncConnection
 from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool, PoolTimeout
-from cryptography.fernet import Fernet
 
 from deep_research_agent.application.ports.encryption_service import EncryptionService
-from deep_research_agent.domain.entities.research_session import ResearchSession
-from deep_research_agent.domain.repositories.research_session import ResearchSessionRepository
-from deep_research_agent.domain.repositories.user import UserRepository
-from deep_research_agent.domain.value_objects.email import Email
 from deep_research_agent.config.database import database_settings
 from deep_research_agent.config.encryption import EncryptionSettings
+from deep_research_agent.domain.entities.research_session import ResearchSession
 from deep_research_agent.domain.entities.user import User
-from deep_research_agent.domain.value_objects.research_session_status import ResearchSessionStatus
-from deep_research_agent.infrastructure.encryption.multi_fernet import MultiFernetEncryptionService
-from deep_research_agent.infrastructure.persistence.postgres_research_session_repository import PostgresResearchSessionRepository
-from deep_research_agent.infrastructure.persistence.postgres_user_repository import PostgresUserRepository
+from deep_research_agent.domain.repositories.research_session import (
+    ResearchSessionRepository,
+)
+from deep_research_agent.domain.value_objects.email import Email
+from deep_research_agent.domain.value_objects.research_session_status import (
+    ResearchSessionStatus,
+)
+from deep_research_agent.infrastructure.encryption.multi_fernet import (
+    MultiFernetEncryptionService,
+)
+from deep_research_agent.infrastructure.persistence.postgres_research_session_repository import (
+    PostgresResearchSessionRepository,
+)
+from deep_research_agent.infrastructure.persistence.postgres_user_repository import (
+    PostgresUserRepository,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -46,7 +55,7 @@ class TestPostgresResearchSessionRepository:
 
         try:
             await pool.open(wait=True,timeout=database_settings.postgres_connection_timeout)
-        except PoolTimeout as ex:
+        except PoolTimeout:
             raise RuntimeError(
                 f"Postgres doesn't respond in {database_settings.postgres_connection_timeout} seconds"
             )

@@ -1,18 +1,20 @@
 from __future__ import annotations
 
+import asyncio
+import datetime
+import hashlib
+
 import pytest
 import pytest_asyncio
-import asyncio
-import hashlib
-import datetime
 from redis.asyncio import ConnectionPool, Redis
 
 from deep_research_agent.config.redis import redis_settings
-from deep_research_agent.domain.value_objects.url import Url
-from deep_research_agent.domain.value_objects.document_content import DocumentContent
 from deep_research_agent.domain.entities.document import Document
+from deep_research_agent.domain.value_objects.document_content import DocumentContent
 from deep_research_agent.domain.value_objects.source_type import SourceType
+from deep_research_agent.domain.value_objects.url import Url
 from deep_research_agent.infrastructure.document_cache.redis import RedisDocumentCache
+
 
 @pytest.mark.asyncio(loop_scope='class')
 class TestRedisDocumentCache:

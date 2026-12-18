@@ -1,8 +1,11 @@
-import asyncio
 
 import pytest
-from deep_research_agent.infrastructure.embedding.fastembed_local import LocalTextEmbedder
+
 from deep_research_agent.config.embeding import embedding_settings
+from deep_research_agent.infrastructure.embedding.fastembed_local import (
+    LocalTextEmbedder,
+)
+
 
 class TestFastEmbedLocal:
 

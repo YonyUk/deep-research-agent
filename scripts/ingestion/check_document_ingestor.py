@@ -3,28 +3,38 @@ from __future__ import annotations
 import asyncio
 import datetime
 import hashlib
-from typing import Sequence
+from collections.abc import Sequence
 
 from pgvector.psycopg import register_vector_async
 from psycopg import AsyncConnection
 from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool, PoolTimeout
 
-from deep_research_agent.domain.value_objects.url import Url
-from deep_research_agent.domain.value_objects.document_content import DocumentContent
-from deep_research_agent.domain.value_objects.source_type import SourceType
-from deep_research_agent.application.dtos.document_ingestion import DocumentIngestion
 from deep_research_agent.application.dtos.document_chunk_match import DocumentChunkMatch
+from deep_research_agent.application.dtos.document_ingestion import DocumentIngestion
 from deep_research_agent.application.dtos.ingest_result import IngestResult
-from deep_research_agent.application.services.ingestion.document_ingestor import DocumentIngestor
-from deep_research_agent.application.services.ingestion.ingestion_skip_reason import IngestionSkipReason
+from deep_research_agent.application.services.ingestion.document_ingestor import (
+    DocumentIngestor,
+)
+from deep_research_agent.application.services.ingestion.ingestion_skip_reason import (
+    IngestionSkipReason,
+)
 from deep_research_agent.config.database import database_settings
 from deep_research_agent.config.embeding import embedding_settings
 from deep_research_agent.config.ingestor import ingestor_settings
 from deep_research_agent.config.text_splitter import text_splitter_settings
-from deep_research_agent.infrastructure.embedding.fastembed_local import LocalTextEmbedder
-from deep_research_agent.infrastructure.text_splitters.TextSplitterType import TextSplitterType
-from deep_research_agent.infrastructure.text_splitters.text_splitters import get_text_splitter
+from deep_research_agent.domain.value_objects.document_content import DocumentContent
+from deep_research_agent.domain.value_objects.source_type import SourceType
+from deep_research_agent.domain.value_objects.url import Url
+from deep_research_agent.infrastructure.embedding.fastembed_local import (
+    LocalTextEmbedder,
+)
+from deep_research_agent.infrastructure.text_splitters.text_splitter_type import (
+    TextSplitterType,
+)
+from deep_research_agent.infrastructure.text_splitters.text_splitters import (
+    get_text_splitter,
+)
 from deep_research_agent.infrastructure.vector_store.pgvector_store import PgVectorStore
 
 TEST_URLS = [
@@ -81,7 +91,7 @@ async def create_connection_pool() -> AsyncConnectionPool[AsyncConnection[DictRo
     try:
         await pool.open(wait=True,timeout=database_settings.postgres_connection_timeout)
         return pool
-    except PoolTimeout as ex:
+    except PoolTimeout:
         await pool.close()
         raise RuntimeError(
             f"Postgres doesn't respond in {database_settings.postgres_connection_timeout} seconds"
@@ -224,7 +234,7 @@ async def main() -> None:
         assert all(h.source_type == SourceType.NEWS for h in tech_hits)
         assert len(tech_hits) == quantum_chunks
 
-        print(f"\nGlobal query: 'mascota felina ágil'")
+        print("\nGlobal query: 'mascota felina ágil'")
         print_hits(await store.nearest(query_embedding, max_results=3))
 
         print("\n✅ All test cases passed")

@@ -5,60 +5,65 @@ import json
 import sys
 import uuid
 
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph.state import RunnableConfig
 from pgvector.psycopg import register_vector_async
 from psycopg import AsyncConnection
 from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool, PoolTimeout
 from redis.asyncio import ConnectionPool
-from langgraph.checkpoint.memory import InMemorySaver
-from langgraph.graph.state import RunnableConfig
 
-from deep_research_agent.domain.value_objects.email import Email
-from deep_research_agent.config.database import database_settings
-from deep_research_agent.config.embeding import embedding_settings
-from deep_research_agent.config.llm import llm_settings
-from deep_research_agent.config.redis import redis_settings
-from deep_research_agent.config.encryption import encryption_settings
-from deep_research_agent.application.ports.llm_model import LLMModel
 from deep_research_agent.application.dtos.llm_request import LLMRequest
 from deep_research_agent.application.dtos.llm_response import (
     LLMResponse,
     LLMResponseError,
     LLMResponseUsageMetadata,
 )
-from deep_research_agent.application.dtos.llm_response_error_type import LLMResponseErrorType
+from deep_research_agent.application.dtos.llm_response_error_type import (
+    LLMResponseErrorType,
+)
+from deep_research_agent.application.ports.llm_model import LLMModel
+from deep_research_agent.config.database import database_settings
+from deep_research_agent.config.embeding import embedding_settings
+from deep_research_agent.config.encryption import encryption_settings
+from deep_research_agent.config.llm import llm_settings
+from deep_research_agent.config.redis import redis_settings
 from deep_research_agent.domain.entities.research_session import ResearchSession
 from deep_research_agent.domain.entities.user import User
-from deep_research_agent.domain.repositories.research_session import ResearchSessionRepository
-from deep_research_agent.domain.value_objects.research_session_status import ResearchSessionStatus
+from deep_research_agent.domain.repositories.research_session import (
+    ResearchSessionRepository,
+)
+from deep_research_agent.domain.value_objects.email import Email
+from deep_research_agent.domain.value_objects.research_session_status import (
+    ResearchSessionStatus,
+)
+from deep_research_agent.infrastructure.agents.research_agent import (
+    LangGraphResearchAgent,
+)
+from deep_research_agent.infrastructure.document_cache.redis import RedisDocumentCache
+from deep_research_agent.infrastructure.embedding.fastembed_local import (
+    LocalTextEmbedder,
+)
 from deep_research_agent.infrastructure.encryption.multi_fernet import (
     MultiFernetEncryptionService,
 )
-from deep_research_agent.infrastructure.embedding.fastembed_local import LocalTextEmbedder
-from deep_research_agent.infrastructure.llms.llms import get_llm
-from deep_research_agent.infrastructure.llms.llm_type import LLMType
-from deep_research_agent.infrastructure.vector_store.pgvector_store import PgVectorStore
-from deep_research_agent.infrastructure.document_cache.redis import RedisDocumentCache
-from deep_research_agent.infrastructure.persistence.postgres_research_session_repository import (
-    PostgresResearchSessionRepository
+from deep_research_agent.infrastructure.graphs.research.builder import (
+    build_research_graph,
 )
-from deep_research_agent.infrastructure.persistence.postgres_user_repository import (
-    PostgresUserRepository
-)
-from deep_research_agent.infrastructure.agents.research_agent import LangGraphResearchAgent
-from deep_research_agent.infrastructure.graphs.research.checkpointer import create_postgres_checkpointer
-from deep_research_agent.infrastructure.graphs.research.builder import build_research_graph
 from deep_research_agent.infrastructure.graphs.research.checkpointer import (
     create_postgres_checkpointer,
 )
 from deep_research_agent.infrastructure.graphs.research.context import ResearchContext
 from deep_research_agent.infrastructure.graphs.research.state import build_initial_state
+from deep_research_agent.infrastructure.llms.llm_type import LLMType
+from deep_research_agent.infrastructure.llms.llms import get_llm
 from deep_research_agent.infrastructure.persistence.postgres_research_session_repository import (
     PostgresResearchSessionRepository,
 )
 from deep_research_agent.infrastructure.persistence.postgres_user_repository import (
     PostgresUserRepository,
 )
+from deep_research_agent.infrastructure.vector_store.pgvector_store import PgVectorStore
 
 VALID_SUBQUESTIONS = json.dumps({
     "q1": "¿Qué es la computación cuántica?",
@@ -135,7 +140,7 @@ async def create_connection_pool() -> AsyncConnectionPool[AsyncConnection[DictRo
     try:
         await pool.open(wait=True,timeout=database_settings.postgres_connection_timeout)
         return pool
-    except PoolTimeout as ex:
+    except PoolTimeout:
         await pool.close()
         raise RuntimeError(
             f"Postgres doesn't respond in {database_settings.postgres_connection_timeout} seconds"

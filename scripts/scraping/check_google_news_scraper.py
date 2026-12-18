@@ -1,7 +1,13 @@
 import asyncio
+
 from deep_research_agent.domain.entities.document import Document
-from deep_research_agent.infrastructure.scraping.google_news.google_news_scraper import GoogleNewsScraper
-from deep_research_agent.infrastructure.scraping.url_content_retrievers import BaseContentRetriever
+from deep_research_agent.infrastructure.scraping.google_news.google_news_scraper import (
+    GoogleNewsScraper,
+)
+from deep_research_agent.infrastructure.scraping.url_content_retrievers import (
+    BaseContentRetriever,
+)
+
 
 async def main():
     query = 'Artificial Intelligence'

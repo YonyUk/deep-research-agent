@@ -1,9 +1,11 @@
 import asyncio
+
 from deep_research_agent.infrastructure.scraping.reddit.reddit_scraper import (
-    RedditScraper,
+    RedditCommentScrapingApifyResult,
     RedditPostScrapingApifyResult,
-    RedditCommentScrapingApifyResult
+    RedditScraper,
 )
+
 
 async def main():
     query = 'AI advances'

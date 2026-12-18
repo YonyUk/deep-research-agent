@@ -1,5 +1,9 @@
 import asyncio
-from deep_research_agent.infrastructure.scraping.twitter.twitter_scraper import TwitterScraper
+
+from deep_research_agent.infrastructure.scraping.twitter.twitter_scraper import (
+    TwitterScraper,
+)
+
 
 async def main():
     query = 'Artificial Intelligence'

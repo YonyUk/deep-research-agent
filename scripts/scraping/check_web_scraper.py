@@ -1,5 +1,7 @@
 import asyncio
+
 from deep_research_agent.infrastructure.scraping.web_page_scraper import WebPageScraper
+
 
 async def main():
     url = 'https://pypistats.com/packages/pylgen-core'

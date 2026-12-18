@@ -6,7 +6,9 @@ import sys
 from typing import Final
 
 from deep_research_agent.config.google_drive import google_drive_settings
-from deep_research_agent.infrastructure.cloud_store.cloud_store_type import CloudStoreType
+from deep_research_agent.infrastructure.cloud_store.cloud_store_type import (
+    CloudStoreType,
+)
 from deep_research_agent.infrastructure.cloud_store.cloud_stores import get_cloud_store
 
 REFRESH_TOKEN: Final[str] = os.getenv("TEST_GOOGLE_DRIVE_REFRESH_TOKEN", '')

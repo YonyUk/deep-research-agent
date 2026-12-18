@@ -2,32 +2,42 @@ from __future__ import annotations
 
 import datetime
 import hashlib
-from typing import List
 
+import pytest
+import pytest_asyncio
 from pgvector.psycopg import register_vector_async
 from psycopg import AsyncConnection
 from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool, PoolTimeout
-import pytest
-import pytest_asyncio
 
+from deep_research_agent.application.dtos.document_ingestion import DocumentIngestion
 from deep_research_agent.application.ports.text_embeder import TextEmbedder
 from deep_research_agent.application.ports.text_splitter import TextSplitter
 from deep_research_agent.application.ports.vector_store import VectorStore
-from deep_research_agent.domain.value_objects.url import Url
-from deep_research_agent.domain.value_objects.document_content import DocumentContent
-from deep_research_agent.domain.value_objects.source_type import SourceType
-from deep_research_agent.application.dtos.document_ingestion import DocumentIngestion
-from deep_research_agent.application.services.ingestion.document_ingestor import DocumentIngestor
-from deep_research_agent.application.services.ingestion.ingestion_skip_reason import IngestionSkipReason
+from deep_research_agent.application.services.ingestion.document_ingestor import (
+    DocumentIngestor,
+)
+from deep_research_agent.application.services.ingestion.ingestion_skip_reason import (
+    IngestionSkipReason,
+)
 from deep_research_agent.config.database import database_settings
 from deep_research_agent.config.embeding import embedding_settings
 from deep_research_agent.config.ingestor import ingestor_settings
 from deep_research_agent.config.text_splitter import text_splitter_settings
-from deep_research_agent.infrastructure.embedding.fastembed_local import LocalTextEmbedder
-from deep_research_agent.infrastructure.text_splitters.text_splitter_type import TextSplitterType
-from deep_research_agent.infrastructure.text_splitters.text_splitters import get_text_splitter
+from deep_research_agent.domain.value_objects.document_content import DocumentContent
+from deep_research_agent.domain.value_objects.source_type import SourceType
+from deep_research_agent.domain.value_objects.url import Url
+from deep_research_agent.infrastructure.embedding.fastembed_local import (
+    LocalTextEmbedder,
+)
+from deep_research_agent.infrastructure.text_splitters.text_splitter_type import (
+    TextSplitterType,
+)
+from deep_research_agent.infrastructure.text_splitters.text_splitters import (
+    get_text_splitter,
+)
 from deep_research_agent.infrastructure.vector_store.pgvector_store import PgVectorStore
+
 
 def make_ingestion(
     title:str,
@@ -55,7 +65,7 @@ class TestIngestion:
 
     @pytest.fixture(scope='class')
     @classmethod
-    def test_urls(cls) -> List[str]:
+    def test_urls(cls) -> list[str]:
         return [
             "https://test.example/animals/cat",
             "https://test.example/tech/quantum",
@@ -116,7 +126,7 @@ class TestIngestion:
         )
         try:
             await pool.open(wait=True,timeout=database_settings.postgres_connection_timeout)
-        except PoolTimeout as ex:
+        except PoolTimeout:
             await pool.close()
             raise RuntimeError(
                 f"Postgres doesn't respond in {database_settings.postgres_connection_timeout} seconds"
@@ -132,7 +142,7 @@ class TestIngestion:
 
     @pytest_asyncio.fixture(scope='class',loop_scope='class')
     @classmethod
-    async def store(cls,test_urls:List[str],pool:AsyncConnectionPool[AsyncConnection[DictRow]]):
+    async def store(cls,test_urls:list[str],pool:AsyncConnectionPool[AsyncConnection[DictRow]]):
         store = PgVectorStore(
             dim=database_settings.embedding_dim,
             pool=pool
@@ -167,7 +177,7 @@ class TestIngestion:
 
     async def test_ingestion(
         self,
-        test_urls:List[str],
+        test_urls:list[str],
         cat_content:str,
         quantum_content:str,
         ingestor:DocumentIngestor,
@@ -246,7 +256,7 @@ class TestIngestion:
 
     async def test_content_too_short(
         self,
-        test_urls:List[str],
+        test_urls:list[str],
         ingestor:DocumentIngestor,
         short_content:str
     ):

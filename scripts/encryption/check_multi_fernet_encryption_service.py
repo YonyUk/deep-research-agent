@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import sys
+
 from cryptography.fernet import Fernet
 
 from deep_research_agent.config.encryption import EncryptionSettings
-from deep_research_agent.infrastructure.encryption.multi_fernet import MultiFernetEncryptionService
+from deep_research_agent.infrastructure.encryption.multi_fernet import (
+    MultiFernetEncryptionService,
+)
 
 KEY_CURRENT = Fernet.generate_key().decode()
 KEY_OLD = Fernet.generate_key().decode()
