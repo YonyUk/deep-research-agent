@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
-from typing import List, Self
-from pydantic import model_validator
 from dataclasses import dataclass
+from pathlib import Path
+from typing import Self
+
+from pydantic import Field, model_validator
 
 from .base import AppBaseSettings
+
 
 @dataclass(frozen=True)
 class GoogleDriveCredentials:
@@ -26,8 +28,8 @@ class GoogleDriveCredentials:
 
 class GoogleDriveSettings(AppBaseSettings):
     google_drive_api_credentials_file:str = ""
-    google_drive_api_scopes:List[str] = []
-    google_drive_output_parents:List[str] = []
+    google_drive_api_scopes:list[str] = Field(default_factory=list)
+    google_drive_output_parents:list[str] = Field(default_factory=list)
     credentials: GoogleDriveCredentials | None = None
 
     @model_validator(mode='after')

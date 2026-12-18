@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-from typing import List
+from pydantic import Field
 
 from .base import AppBaseSettings
 
+
 class EncryptionSettings(AppBaseSettings):
 
-    secret_keys:List[str] = []
+    secret_keys:list[str] = Field(default_factory=list)
 
 encryption_settings = EncryptionSettings()

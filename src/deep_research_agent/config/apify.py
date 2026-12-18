@@ -1,5 +1,6 @@
 from .base import AppBaseSettings
 
+
 class ApifySettings(AppBaseSettings):
 
     apify_api_token:str = ''

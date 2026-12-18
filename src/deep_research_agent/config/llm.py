@@ -1,5 +1,6 @@
 from .base import AppBaseSettings
 
+
 class LLMSettings(AppBaseSettings):
     llm_url:str = ''
     llm_api_key:str = ''
