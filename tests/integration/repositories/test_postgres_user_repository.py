@@ -21,6 +21,7 @@ from cryptography.fernet import Fernet
 
 logger = logging.getLogger(__name__)
 
+@pytest.mark.asyncio(loop_scope='class')
 class TestPostgresUserRepository:
 
     @pytest.fixture(scope='class')
@@ -95,7 +96,6 @@ class TestPostgresUserRepository:
     def test_token(cls) -> str:
         return "1//0gYHer_MCFyTHq7mLdL4U_G-google-refresh-token"
 
-    @pytest.mark.asyncio
     async def test_save_new_user(
         self,
         test_user_id:uuid.UUID,
@@ -115,7 +115,6 @@ class TestPostgresUserRepository:
         assert fetched_by_email is not None, "❌ User not found by email"
         assert fetched_by_email.id == test_user_id
 
-    @pytest.mark.asyncio
     async def test_update_user_refresh_token(
         self,
         test_user_id:uuid.UUID,
@@ -131,7 +130,6 @@ class TestPostgresUserRepository:
         assert fetched_with_token.refresh_token == test_token, "❌ The decrypted token doesn't matchs"
 
 
-    @pytest.mark.asyncio
     async def test_update_user_deleting_token(
         self,
         test_user_id:uuid.UUID,
@@ -147,7 +145,6 @@ class TestPostgresUserRepository:
         assert fetched_without_token is not None
         assert fetched_without_token.refresh_token is None, "❌ The token wasn't deleted"
 
-    @pytest.mark.asyncio
     async def test_failed_searchs(
         self,
         repo:UserRepository
@@ -156,7 +153,6 @@ class TestPostgresUserRepository:
         assert await repo.get_by_id(random_id) is None, "❌ Should return None for non-existent id"
         assert await repo.get_by_email(Email(value="no_existe@example.com")) is None, "❌ Should return None for non-existent email"
 
-    @pytest.mark.asyncio
     async def test_delete_user(
         self,
         test_user_id:uuid.UUID,

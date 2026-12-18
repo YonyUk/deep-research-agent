@@ -25,6 +25,7 @@ from deep_research_agent.infrastructure.persistence.postgres_user_repository imp
 
 logger = logging.getLogger(__name__)
 
+@pytest.mark.asyncio
 class TestPostgresResearchSessionRepository:
 
     @pytest.fixture(scope='class')
@@ -108,7 +109,6 @@ class TestPostgresResearchSessionRepository:
     def test_email(cls,test_user_id:uuid.UUID) -> str:
         return f"test_{test_user_id.hex[:8]}@example.com"
     
-    @pytest.mark.asyncio
     async def test_save_new_session(
         self,
         test_session_id:uuid.UUID,
@@ -128,7 +128,6 @@ class TestPostgresResearchSessionRepository:
         assert retrieved_session.user_id == test_user_id, "❌ The session was saved with a different user_id"
         assert retrieved_session.status == ResearchSessionStatus.RUNNING, "❌ The session was saved with a different status"
 
-    @pytest.mark.asyncio
     async def test_update_session_status(
         self,
         test_session_id:uuid.UUID,
@@ -158,7 +157,6 @@ class TestPostgresResearchSessionRepository:
         assert retrieved_session is not None
         assert retrieved_session.status == ResearchSessionStatus.RUNNING, "❌ The session status wasn't changed to the expected value"
 
-    @pytest.mark.asyncio
     async def test_update_on_conflict(
         self,
         test_session_id:uuid.UUID,
@@ -209,7 +207,6 @@ class TestPostgresResearchSessionRepository:
         assert retrieved_session is not None
         assert retrieved_session.status == ResearchSessionStatus.RUNNING, "❌ The session status wasn't changed to the expected value"
         
-    @pytest.mark.asyncio
     async def test_failed_searchs(
         self,
         session_repo:ResearchSessionRepository
@@ -217,7 +214,6 @@ class TestPostgresResearchSessionRepository:
         random_id = uuid.uuid4()
         assert await session_repo.get_session(random_id) is None, "❌ Should return None for non-existent id"
 
-    @pytest.mark.asyncio
     async def test_delete_session(
         self,
         test_session_id:uuid.UUID,

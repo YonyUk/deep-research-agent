@@ -14,6 +14,7 @@ from deep_research_agent.domain.entities.document import Document
 from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.infrastructure.document_cache.redis import RedisDocumentCache
 
+@pytest.mark.asyncio(loop_scope='class')
 class TestRedisDocumentCache:
 
     @pytest.fixture(scope='class')
@@ -54,16 +55,18 @@ class TestRedisDocumentCache:
             metadata={}
         )
 
-    @pytest_asyncio.fixture
-    async def pool(self):
+    @pytest_asyncio.fixture(scope='class',loop_scope='class')
+    @classmethod
+    async def pool(cls):
         connection_pool = ConnectionPool.from_url(redis_settings.redis_url, decode_responses=True)
         try:
             yield connection_pool
         finally:
             await connection_pool.disconnect()
 
-    @pytest_asyncio.fixture
-    async def redis_client(self,test_url:str,pool:ConnectionPool):
+    @pytest_asyncio.fixture(scope='class',loop_scope='class')
+    @classmethod
+    async def redis_client(cls,test_url:str,pool:ConnectionPool):
         client = Redis(connection_pool=pool)
         try:
             yield client
@@ -71,7 +74,6 @@ class TestRedisDocumentCache:
             await client.delete(test_url)
             await client.aclose()
 
-    @pytest.mark.asyncio
     async def test_cache_miss(self,test_url:str,redis_client:Redis,pool:ConnectionPool):
         cache = RedisDocumentCache(pool=pool,settings=redis_settings)
 
@@ -80,7 +82,6 @@ class TestRedisDocumentCache:
         result = await cache.get(test_url)
         assert result is None,"❌ Error: Expected None for a Cache Miss"
 
-    @pytest.mark.asyncio
     async def test_cache_hit(
         self,
         doc:Document,
@@ -98,7 +99,6 @@ class TestRedisDocumentCache:
         expected_hash = hashlib.sha256(doc.content.value.encode('utf-8')).hexdigest()
         assert cached_doc.content_hash == expected_hash, "❌ Error: The content_hash doesn't match"
 
-    @pytest.mark.asyncio
     async def test_sliding_window(
         self,
         doc:Document,
@@ -130,7 +130,6 @@ class TestRedisDocumentCache:
         # restore the original ttl
         redis_settings.redis_cache_ttl_seconds = original_ttl
 
-    @pytest.mark.asyncio
     async def test_real_expiration(
         self,
         doc:Document,
@@ -151,7 +150,6 @@ class TestRedisDocumentCache:
         # restore the original ttl
         redis_settings.redis_cache_ttl_seconds = original_ttl
 
-    @pytest.mark.asyncio
     async def test_fail_tollerancy(
         self,
         test_url:str,

@@ -50,6 +50,7 @@ def make_ingestion(
 async def _configure(conn: AsyncConnection[DictRow]) -> None:
     await register_vector_async(conn)
 
+@pytest.mark.asyncio(loop_scope='class')
 class TestIngestion:
 
     @pytest.fixture(scope='class')
@@ -98,8 +99,9 @@ class TestIngestion:
     def short_content(cls) -> str:
         return 'Gato.'
 
-    @pytest_asyncio.fixture
-    async def pool(self):
+    @pytest_asyncio.fixture(scope='class',loop_scope='class')
+    @classmethod
+    async def pool(cls):
         pool:AsyncConnectionPool[AsyncConnection[DictRow]] = AsyncConnectionPool(
             conninfo=database_settings.postgres_dsn,
             min_size=1,
@@ -114,7 +116,6 @@ class TestIngestion:
         )
         try:
             await pool.open(wait=True,timeout=database_settings.postgres_connection_timeout)
-            yield pool
         except PoolTimeout as ex:
             await pool.close()
             raise RuntimeError(
@@ -123,10 +124,14 @@ class TestIngestion:
         except Exception as ex:
             await pool.close()
             raise RuntimeError(f"Failed to initialize Postgres pool: {ex}") from ex
+
+        try:
+            yield pool
         finally:
             await pool.close()
 
-    @pytest_asyncio.fixture
+    @pytest_asyncio.fixture(scope='class',loop_scope='class')
+    @classmethod
     async def store(cls,test_urls:List[str],pool:AsyncConnectionPool[AsyncConnection[DictRow]]):
         store = PgVectorStore(
             dim=database_settings.embedding_dim,
@@ -160,7 +165,6 @@ class TestIngestion:
             settings=ingestor_settings,
         )
 
-    @pytest.mark.asyncio
     async def test_ingestion(
         self,
         test_urls:List[str],
@@ -240,7 +244,6 @@ class TestIngestion:
         assert all(h.source_type == SourceType.NEWS for h in tech_hits)
         assert len(tech_hits) == quantum_chunks        
 
-    @pytest.mark.asyncio
     async def test_content_too_short(
         self,
         test_urls:List[str],
