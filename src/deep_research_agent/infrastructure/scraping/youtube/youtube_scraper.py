@@ -7,7 +7,9 @@ from apify_client import ApifyClientAsync
 
 from deep_research_agent.config.apify import apify_settings
 from deep_research_agent.domain.entities.document import Document
+from deep_research_agent.domain.value_objects.document_content import DocumentContent
 from deep_research_agent.domain.value_objects.source_type import SourceType
+from deep_research_agent.domain.value_objects.url import Url
 
 from ..scraping_apify_result import ScrapingApifyResult
 from ..url_scraping_apify_result import UrlScrapingApifyResult
@@ -50,9 +52,9 @@ class YoutubeTrancriptScrapingApifyResult(UrlScrapingApifyResult):
         return Document(
             title=self.details.title,
             source_type=SourceType.YOUTUBE,
-            content=self.text,
+            content=DocumentContent(value=self.text),
             fetched_at=self.fetched_at,
-            source_url=self.url,
+            source_url=Url(value=self.url),
             description=self.details.description,
             metadata={
                 'keywords':self.details.keywords,

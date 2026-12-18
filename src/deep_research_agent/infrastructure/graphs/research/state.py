@@ -113,7 +113,7 @@ def make_evidence_handle(
     return EvidenceHandle(
         handle=handle,
         verbatim_quote=verbatim_quote.strip(),
-        source_url=document.source_url,
+        source_url=document.source_url.value,
         source_type=document.source_type,
         title=document.title,
         retrieved_at=document.fetched_at,

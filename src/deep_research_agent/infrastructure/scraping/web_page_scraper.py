@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import datetime
 from dataclasses import dataclass
-from typing import Sequence
 from apify_client import ApifyClientAsync
 
 from deep_research_agent.config.apify import apify_settings
 from deep_research_agent.domain.entities.document import Document
+from deep_research_agent.domain.value_objects.document_content import DocumentContent
 from deep_research_agent.domain.value_objects.source_type import SourceType
+from deep_research_agent.domain.value_objects.url import Url
 
 from .url_scraper import URLScraper
 from .url_scraping_apify_result import UrlScrapingApifyResult
@@ -34,9 +35,9 @@ class PageScrapingApifyResult(UrlScrapingApifyResult):
         return Document(
             title=self.metadata.title or '',
             source_type=SourceType.WEB,
-            source_url=self.url,
+            source_url=Url(value=self.url),
             description=self.metadata.description,
-            content=self.markdown,
+            content=DocumentContent(value=self.markdown),
             fetched_at=self.fetched_at,
             metadata={
                 'author':self.metadata.author,

@@ -8,8 +8,10 @@ from dataclasses import dataclass
 
 from deep_research_agent.config.apify import apify_settings
 from deep_research_agent.domain.entities.document import Document
+from deep_research_agent.domain.value_objects.document_content import DocumentContent
 from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.application.ports.url_content_retriever import URLContentRetriever
+from deep_research_agent.domain.value_objects.url import Url
 
 from ..scraping_apify_result import ScrapingApifyResult
 from ..web_scraper import WebScraper
@@ -55,8 +57,8 @@ class RedditScrapingApifyResult(ScrapingApifyResult):
         return Document(
             title=self.post.title,
             source_type=SourceType.REDDIT,
-            source_url=self.url,
-            content=self.post.body,
+            source_url=Url(value=self.url),
+            content=DocumentContent(value=self.post.body),
             fetched_at=self.fetched_at,
             metadata={
                 'author':self.post.author,
