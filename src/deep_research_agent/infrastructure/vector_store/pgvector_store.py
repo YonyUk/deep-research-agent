@@ -55,7 +55,7 @@ class PgVectorStore(VectorStore):
                             RETURNING source_url
                             """,
                             (
-                                document.source_url,
+                                document.source_url.value,
                                 document.content_hash,
                                 document.source_type,
                                 document.fetched_at,
@@ -74,7 +74,7 @@ class PgVectorStore(VectorStore):
                             """
                             DELETE FROM documents_chunks WHERE source_url = %s
                             """,
-                            (document.source_url,)
+                            (document.source_url.value,)
                         )
 
                         if not document.records:
@@ -101,7 +101,7 @@ class PgVectorStore(VectorStore):
                             """,
                             [
                                 (
-                                    document.source_url,
+                                    document.source_url.value,
                                     document.source_type,
                                     i,
                                     record.content,
