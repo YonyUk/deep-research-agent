@@ -4,3 +4,4 @@ class ResearchSessionStatus(StrEnum):
     RUNNING = 'RUNNING'
     DONE = 'DONE'
     FAILED = 'FAILED'
+    PAUSED = 'PAUSED'

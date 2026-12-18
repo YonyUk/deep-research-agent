@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import pytest
 import pytest_asyncio
 import uuid
@@ -18,6 +19,8 @@ from deep_research_agent.infrastructure.encryption.multi_fernet import MultiFern
 from deep_research_agent.infrastructure.persistence.postgres_user_repository import PostgresUserRepository
 from cryptography.fernet import Fernet
 
+logger = logging.getLogger(__name__)
+
 class TestPostgresUserRepository:
 
     @pytest.fixture(scope='class')
@@ -25,8 +28,9 @@ class TestPostgresUserRepository:
     def test_encryption_key(cls) -> str:
         return Fernet.generate_key().decode()
 
-    @pytest_asyncio.fixture
-    async def pool(self):
+    @pytest_asyncio.fixture(scope='class',loop_scope='class')
+    @classmethod
+    async def pool(cls):
         pool:AsyncConnectionPool[AsyncConnection[DictRow]] = AsyncConnectionPool(
                 conninfo=database_settings.postgres_dsn,
                 min_size=1,
@@ -37,7 +41,6 @@ class TestPostgresUserRepository:
     
         try:
             await pool.open(wait=True,timeout=database_settings.postgres_connection_timeout)
-            yield pool
         except PoolTimeout as ex:
             await pool.close()
             raise RuntimeError(
@@ -46,6 +49,9 @@ class TestPostgresUserRepository:
         except Exception as ex:
             await pool.close()
             raise RuntimeError(f"Failed to initialize Postgres pool: {ex}") from ex
+
+        try:
+            yield pool
         finally:
             await pool.close()
 
@@ -55,9 +61,10 @@ class TestPostgresUserRepository:
         encryption_settings = EncryptionSettings(secret_keys=[test_encryption_key])
         return MultiFernetEncryptionService(settings=encryption_settings)
 
-    @pytest_asyncio.fixture
+    @pytest_asyncio.fixture(scope='class',loop_scope='class')
+    @classmethod
     async def repo(
-        self,
+        cls,
         pool:AsyncConnectionPool[AsyncConnection[DictRow]],
         encryption_service:EncryptionService,
         test_user_id:uuid.UUID
@@ -66,7 +73,12 @@ class TestPostgresUserRepository:
         try:
             yield repo 
         finally:
-            await repo.delete(test_user_id)
+            try:
+                await repo.delete(test_user_id)
+            except Exception:
+                logger.exception(
+                    "Failed to clean up test user %s", test_user_id
+                )
 
     @pytest.fixture(scope='class')
     @classmethod
