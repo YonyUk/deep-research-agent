@@ -48,7 +48,7 @@ class DocumentIngestor:
             RuntimeError: if the embedder returns a number of vectors distinct to the chunks,
             or if the store reports an error.
         """
-        content = (doc.content or "").strip()
+        content = (doc.content.value or "").strip()
         if not content or len(content) < self._settings.document_min_content_length:
             logger.debug(
                 "ingest skipped: content too short",
@@ -61,7 +61,7 @@ class DocumentIngestor:
             return IngestResult(chunks_saved=0,skipped_reason=IngestionSkipReason.CONTENT_TOO_SHORT)
         
         
-        content_hash = await self._store.get_content_hash(doc.source_url)
+        content_hash = await self._store.get_content_hash(doc.source_url.value)
         if content_hash == doc.content_hash:
             logger.debug(
                 "ingest skipped: document cached",
