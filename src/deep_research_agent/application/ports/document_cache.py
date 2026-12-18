@@ -1,9 +1,11 @@
 from __future__ import annotations
 
-from abc import ABC,abstractmethod
+from abc import ABC, abstractmethod
 
 from deep_research_agent.domain.entities.document import Document
+
 from ..dtos.cached_document import CachedDocument
+
 
 class DocumentCache(ABC):
 

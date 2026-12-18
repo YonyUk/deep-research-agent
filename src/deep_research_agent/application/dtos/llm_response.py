@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+
 from .llm_response_error_type import LLMResponseErrorType
+
 
 @dataclass(frozen=True)
 class LLMResponseError:

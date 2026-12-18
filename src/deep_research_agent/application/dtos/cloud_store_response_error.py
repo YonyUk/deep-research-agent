@@ -1,5 +1,6 @@
 from enum import StrEnum
 
+
 class CloudStoreResponseError(StrEnum):
     UNKNOWN = 'UNKNOWN'
     UNAUTHORIZED = 'UNAUTHORIZED'

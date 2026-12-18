@@ -1,10 +1,10 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from types import MappingProxyType
-from typing import Any, Mapping, Sequence
 
 from deep_research_agent.domain.entities.document import DocumentChunk
+
 
 @dataclass(frozen=True)
 class DocumentChunkRecord(DocumentChunk):

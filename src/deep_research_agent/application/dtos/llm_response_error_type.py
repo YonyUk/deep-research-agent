@@ -1,5 +1,6 @@
 from enum import StrEnum
 
+
 class LLMResponseErrorType(StrEnum):
     TRUNCATED = 'TRUNCATED'
     CONTENT_FILTER = 'CONTENT_FILTER'

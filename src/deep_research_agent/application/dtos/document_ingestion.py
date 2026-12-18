@@ -4,9 +4,10 @@ import hashlib
 from dataclasses import dataclass
 
 from deep_research_agent.domain.entities.document import Document
-from deep_research_agent.domain.value_objects.url import Url
 from deep_research_agent.domain.value_objects.document_content import DocumentContent
 from deep_research_agent.domain.value_objects.source_type import SourceType
+from deep_research_agent.domain.value_objects.url import Url
+
 
 @dataclass(frozen=True)
 class DocumentIngestion(Document):

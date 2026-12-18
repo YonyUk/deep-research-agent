@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from abc import ABC,abstractmethod
-from typing import List
+from abc import ABC, abstractmethod
+
 
 class TextSplitter(ABC):
 
     @abstractmethod
-    def split(self,text:str) -> List[str]: ...
+    def split(self,text:str) -> list[str]: ...

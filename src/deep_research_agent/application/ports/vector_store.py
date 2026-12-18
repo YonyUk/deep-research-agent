@@ -1,14 +1,14 @@
 from __future__ import annotations
 
-from abc import ABC,abstractmethod
-from typing import Sequence
+from abc import ABC, abstractmethod
+from collections.abc import Sequence
 
-from deep_research_agent.application.dtos.document_chunk_record import DocumentChunkRecord
 from deep_research_agent.application.dtos.document_chunk_match import DocumentChunkMatch
 from deep_research_agent.domain.value_objects.source_type import SourceType
 
 from ..dtos.document_replacement import DocumentReplacement
 from ..dtos.replacement_outcome import ReplacementOutcome
+
 
 class VectorStore(ABC):
 
