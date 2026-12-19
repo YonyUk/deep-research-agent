@@ -4,6 +4,5 @@ from abc import ABC, abstractmethod
 
 
 class TextEmbedder(ABC):
-
     @abstractmethod
-    async def embed(self,texts:list[str]) -> list[list[float]]: ...
+    async def embed(self, texts: list[str]) -> list[list[float]]: ...

@@ -10,12 +10,12 @@ from .state import ResearchState
 
 
 def build_research_graph(
-    checkpointer:BaseCheckpointSaver
-) -> CompiledStateGraph[ResearchState,ResearchContext]:
-    builder = StateGraph(ResearchState,context_schema=ResearchContext)
+    checkpointer: BaseCheckpointSaver,
+) -> CompiledStateGraph[ResearchState, ResearchContext]:
+    builder = StateGraph(ResearchState, context_schema=ResearchContext)
 
-    builder.add_node(planner.NODE_NAME,planner.run)
+    builder.add_node(planner.NODE_NAME, planner.run)
 
-    builder.add_edge(START,planner.NODE_NAME)
-    builder.add_edge(planner.NODE_NAME,END)
+    builder.add_edge(START, planner.NODE_NAME)
+    builder.add_edge(planner.NODE_NAME, END)
     return builder.compile(checkpointer=checkpointer)

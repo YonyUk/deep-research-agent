@@ -10,12 +10,12 @@ from deep_research_agent.application.dtos.llm_request import LLMRequest
 from ..context import ResearchContext
 from ..state import LLMResponseError, NodeMetrics, ResearchState, SubQuestion
 
-NODE_NAME = 'Planner'
+NODE_NAME = "Planner"
 
 _SUB_QUESTION_RANGE_PER_DEPTH: dict[str, tuple[int, int]] = {
     "shallow": (3, 5),
-    "medium":  (6, 8),
-    "deep":    (9, 11),
+    "medium": (6, 8),
+    "deep": (9, 11),
 }
 
 _MAX_WORDS_PER_SUBQUESTION = 30
@@ -44,65 +44,58 @@ _USER_PROMT_TEMPLATE = (
     "Generate between {min_n} and {max_n} sub-questions."
 )
 
-def _parse_sub_questions(raw:str) -> list[SubQuestion]:
+
+def _parse_sub_questions(raw: str) -> list[SubQuestion]:
     cleaned = raw.strip()
     cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
     cleaned = re.sub(r"\s*```$", "", cleaned)
-    
+
     start = cleaned.find("{")
     end = cleaned.rfind("}")
-    
+
     if start != -1 and end != -1 and end > start:
-        cleaned = cleaned[start:end+1]
-    
+        cleaned = cleaned[start : end + 1]
+
     try:
         data = json.loads(cleaned)
     except json.JSONDecodeError as exc:
         raise ValueError(f"Planner returned invalid JSON: {exc}") from exc
     if isinstance(data, dict):
         return [
-            SubQuestion(
-                id=f'q{i+1}',
-                status='pending',
-                text=v
-            )
-            for i,v in enumerate(data.values()) if str(v).strip()
+            SubQuestion(id=f"q{i + 1}", status="pending", text=v)
+            for i, v in enumerate(data.values())
+            if str(v).strip()
         ]
     raise ValueError("Planner JSON must be an object")
 
-async def run(state:ResearchState,runtime:Runtime[ResearchContext]) -> dict:
-    query = (state.get('query') or "").strip()
+
+async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
+    query = (state.get("query") or "").strip()
 
     if not query:
-        raise ValueError('ResearchState.query is empty')
+        raise ValueError("ResearchState.query is empty")
 
-    depth = state.get('depth_level','medium')
+    depth = state.get("depth_level", "medium")
     min_n, max_n = _SUB_QUESTION_RANGE_PER_DEPTH.get(
         depth, _SUB_QUESTION_RANGE_PER_DEPTH["medium"]
     )
 
     user_prompt = _USER_PROMT_TEMPLATE.format(
-        query = query,
-        depth=depth,
-        min_n=min_n,
-        max_n=max_n
+        query=query, depth=depth, min_n=min_n, max_n=max_n
     )
 
     response = await runtime.context.llm.invoke(
-        LLMRequest(
-            system_message=_SYSTEM_PROMPT,
-            human_message=user_prompt
-        )
+        LLMRequest(system_message=_SYSTEM_PROMPT, human_message=user_prompt)
     )
 
     if response.error is not None:
         return {
-            'llm_errors':[
+            "llm_errors": [
                 LLMResponseError(
                     node=NODE_NAME,
                     error=response.error.message,
                     retryable=response.error.retryable,
-                    error_type=response.error.type
+                    error_type=response.error.type,
                 )
             ]
         }
@@ -111,27 +104,27 @@ async def run(state:ResearchState,runtime:Runtime[ResearchContext]) -> dict:
         sub_questions = _parse_sub_questions(response.content)
     except ValueError as exc:
         return {
-            'llm_errors':[
+            "llm_errors": [
                 LLMResponseError(
                     node=NODE_NAME,
                     error=str(exc),
                     retryable=True,
-                    error_type='INVALID_JSON'
+                    error_type="INVALID_JSON",
                 )
             ]
         }
     usage_metadata = response.usage_metadata
     return {
-        'sub_questions':sub_questions,
-        'iteration':state.get('iteration',0) + 1,
-        'node_metrics':{
+        "sub_questions": sub_questions,
+        "iteration": state.get("iteration", 0) + 1,
+        "node_metrics": {
             NODE_NAME: NodeMetrics(
                 latency_ms=usage_metadata.latency_ms,
                 tokens_in=usage_metadata.tokens_in,
                 tokens_out=usage_metadata.tokens_out,
-                cost_usd=usage_metadata.cost_usd
+                cost_usd=usage_metadata.cost_usd,
             )
         },
-        'total_tokens':usage_metadata.tokens_in + usage_metadata.tokens_out,
-        'total_cost_usd':usage_metadata.cost_usd
+        "total_tokens": usage_metadata.tokens_in + usage_metadata.tokens_out,
+        "total_cost_usd": usage_metadata.cost_usd,
     }

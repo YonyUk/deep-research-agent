@@ -15,22 +15,22 @@ from .ingestion_skip_reason import IngestionSkipReason
 
 logger = logging.getLogger(__name__)
 
-class DocumentIngestor:
 
+class DocumentIngestor:
     def __init__(
-            self,
-            text_embedder:TextEmbedder,
-            text_splitter:TextSplitter,
-            store:VectorStore,
-            *,
-            settings:IngestorSettings
-        ) -> None:
+        self,
+        text_embedder: TextEmbedder,
+        text_splitter: TextSplitter,
+        store: VectorStore,
+        *,
+        settings: IngestorSettings,
+    ) -> None:
         self._embedder = text_embedder
         self._splitter = text_splitter
         self._store = store
         self._settings = settings
 
-    async def ingest(self,doc:DocumentIngestion) -> IngestResult:
+    async def ingest(self, doc: DocumentIngestion) -> IngestResult:
         """
         Ingests a document: validates, divides, embeddes and persists its chunks.
 
@@ -40,7 +40,7 @@ class DocumentIngestor:
 
         Args:
             doc (DocumentIngestion):
-            
+
         Returns:
             IngestResult:
 
@@ -58,9 +58,10 @@ class DocumentIngestor:
                     "reason": IngestionSkipReason.CONTENT_TOO_SHORT.value,
                 },
             )
-            return IngestResult(chunks_saved=0,skipped_reason=IngestionSkipReason.CONTENT_TOO_SHORT)
-        
-        
+            return IngestResult(
+                chunks_saved=0, skipped_reason=IngestionSkipReason.CONTENT_TOO_SHORT
+            )
+
         content_hash = await self._store.get_content_hash(doc.source_url.value)
         if content_hash == doc.content_hash:
             logger.debug(
@@ -71,16 +72,21 @@ class DocumentIngestor:
                 },
             )
             return IngestResult(
-                chunks_saved=0,skipped_reason=IngestionSkipReason.DOCUMENT_CACHED
+                chunks_saved=0, skipped_reason=IngestionSkipReason.DOCUMENT_CACHED
             )
-        
+
         chunks = self._splitter.split(content)
         if not chunks:
             logger.debug(
-                'ingest skipped: splitter returned no chunks',
-                extra={'source_url':doc.source_url,'reason':IngestionSkipReason.NO_CHUNKS.value}
+                "ingest skipped: splitter returned no chunks",
+                extra={
+                    "source_url": doc.source_url,
+                    "reason": IngestionSkipReason.NO_CHUNKS.value,
+                },
             )
-            return IngestResult(chunks_saved=0,skipped_reason=IngestionSkipReason.NO_CHUNKS)
+            return IngestResult(
+                chunks_saved=0, skipped_reason=IngestionSkipReason.NO_CHUNKS
+            )
 
         embeddings = await self._embedder.embed(chunks)
 
@@ -96,9 +102,11 @@ class DocumentIngestor:
                 source_type=doc.source_type,
                 chunk_index=i,
                 content=chunk_text,
-                embedding=vector
+                embedding=vector,
             )
-            for i,(chunk_text,vector) in enumerate(zip(chunks,embeddings,strict=True))
+            for i, (chunk_text, vector) in enumerate(
+                zip(chunks, embeddings, strict=True)
+            )
         ]
 
         doc_replacement = DocumentReplacement(
@@ -107,7 +115,7 @@ class DocumentIngestor:
             source_type=doc.source_type,
             fetched_at=doc.fetched_at,
             metadata={**doc.metadata},
-            records=records
+            records=records,
         )
 
         result = await self._store.replace_document(doc_replacement)
@@ -125,10 +133,12 @@ class DocumentIngestor:
                     "reason": IngestionSkipReason.DOCUMENT_CACHED.value,
                 },
             )
-            return IngestResult(chunks_saved=0,skipped_reason=IngestionSkipReason.DOCUMENT_CACHED)
-        
+            return IngestResult(
+                chunks_saved=0, skipped_reason=IngestionSkipReason.DOCUMENT_CACHED
+            )
+
         logger.info(
-            'ingest ok',
-            extra={'source_url':doc.source_url,'chunks':result.chunks_saved}
+            "ingest ok",
+            extra={"source_url": doc.source_url, "chunks": result.chunks_saved},
         )
         return IngestResult(chunks_saved=result.chunks_saved)

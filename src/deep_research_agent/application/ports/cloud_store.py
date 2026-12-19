@@ -6,9 +6,10 @@ from ..dtos.cloud_store_response import CloudStoreResponse
 
 
 class CloudStore(ABC):
-
     @abstractmethod
-    async def store(self,filename:str,content:bytes,mime_type:str) -> CloudStoreResponse:
+    async def store(
+        self, filename: str, content: bytes, mime_type: str
+    ) -> CloudStoreResponse:
         """
         Stores a file in a cloud store environment
 
@@ -16,7 +17,7 @@ class CloudStore(ABC):
             filename (str):
             content (bytes):
             mime_type (str):
-        
+
         Returns:
             CloudStoreResponse:
         """

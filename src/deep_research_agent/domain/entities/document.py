@@ -10,21 +10,22 @@ from ..value_objects.url import Url
 @dataclass(frozen=True)
 class Document:
     # title of the document
-    title:str
+    title: str
     # source type of the document
-    source_type:SourceType
-    content:DocumentContent
-    fetched_at:str
+    source_type: SourceType
+    content: DocumentContent
+    fetched_at: str
     # url of the source
-    source_url:Url
-    metadata:dict
-    snippet:str | None = None
-    description:str | None = None
-    ttl_hours:int | None = None
+    source_url: Url
+    metadata: dict
+    snippet: str | None = None
+    description: str | None = None
+    ttl_hours: int | None = None
+
 
 @dataclass(frozen=True)
 class DocumentChunk:
-    source_url:Url
-    source_type:str
-    chunk_index:int
-    content:str
+    source_url: Url
+    source_type: str
+    chunk_index: int
+    content: str

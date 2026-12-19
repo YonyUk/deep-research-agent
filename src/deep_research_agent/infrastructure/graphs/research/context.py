@@ -15,9 +15,9 @@ from deep_research_agent.domain.repositories.research_session import (
 @dataclass(frozen=True)
 class ResearchContext:
     llm: LLMModel
-    text_embedder:TextEmbedder
-    repository:ResearchSessionRepository
-    vector_store:VectorStore
-    document_cache:DocumentCache
-    session_id:UUID
-    user_id:UUID
+    text_embedder: TextEmbedder
+    repository: ResearchSessionRepository
+    vector_store: VectorStore
+    document_cache: DocumentCache
+    session_id: UUID
+    user_id: UUID

@@ -4,9 +4,8 @@ from abc import ABC, abstractmethod
 
 
 class Agent(ABC):
-
     @abstractmethod
-    async def invoke(self,query:str) -> None:
+    async def invoke(self, query: str) -> None:
         """
         Starts a session
 

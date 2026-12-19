@@ -10,94 +10,105 @@ class SubQuestion(TypedDict):
     """
     A subquetion
     """
-    id:str
-    text:str
-    status:Literal['pending','retrieved','synthesized','failed']
+
+    id: str
+    text: str
+    status: Literal["pending", "retrieved", "synthesized", "failed"]
+
 
 class DocumentReference(TypedDict):
     """
     A reference to a document
     """
-    source_url:str
-    source_type:str
-    title:str
-    sub_question_id:str
+
+    source_url: str
+    source_type: str
+    title: str
+    sub_question_id: str
     """The subquestion related with this document"""
 
+
 class RetrievalError(TypedDict):
-    node:str
-    sub_question_id:str
-    message:str
+    node: str
+    sub_question_id: str
+    message: str
+
 
 class LLMResponseError(TypedDict):
-    node:str
-    error:str
-    retryable:bool
-    error_type:str
+    node: str
+    error: str
+    retryable: bool
+    error_type: str
+
 
 class NodeMetrics(TypedDict):
-    latency_ms:float
-    tokens_in:int
-    tokens_out:int
-    cost_usd:float
+    latency_ms: float
+    tokens_in: int
+    tokens_out: int
+    cost_usd: float
+
 
 class Reformulation(TypedDict):
-    round:int
-    original_sub_question_id:str
-    reformulated_query:str
-    reason:str
+    round: int
+    original_sub_question_id: str
+    reformulated_query: str
+    reason: str
+
 
 class EvidenceHandle(TypedDict):
-    handle:str
+    handle: str
     """Unique and stable identifier. e.g., [E1] """
-    verbatim_quote:str
+    verbatim_quote: str
     """Textual cite extracted from the document"""
-    source_url:str
-    source_type:str
-    title:str
-    retrieved_at:str
-    sub_question_id:str
-    chunk_index:int
-    language:str
+    source_url: str
+    source_type: str
+    title: str
+    retrieved_at: str
+    sub_question_id: str
+    chunk_index: int
+    language: str
+
 
 class UnsupportedClaim(TypedDict):
-    claim_id:str
-    claim_text:str
-    status:Literal['GROUNDED','CONTRADICTED']
-    reason:str
-    cited_handle:str
+    claim_id: str
+    claim_text: str
+    status: Literal["GROUNDED", "CONTRADICTED"]
+    reason: str
+    cited_handle: str
 
-class ResearchState(TypedDict,total=False):
-    query:str
-    depth_level:Literal['shallow','medium','deep']
-    sub_questions:list[SubQuestion]
-    documents:Annotated[list[DocumentReference],operator.add]
-    cache_hits:Annotated[list[str],operator.add]
-    cache_misses:Annotated[list[str],operator.add]
-    syntheses:Annotated[dict[str,str],operator.or_]
-    draft:str
-    critique_passed:bool
-    critique_feedback:str
-    missing_branches:list[str]
+
+class ResearchState(TypedDict, total=False):
+    query: str
+    depth_level: Literal["shallow", "medium", "deep"]
+    sub_questions: list[SubQuestion]
+    documents: Annotated[list[DocumentReference], operator.add]
+    cache_hits: Annotated[list[str], operator.add]
+    cache_misses: Annotated[list[str], operator.add]
+    syntheses: Annotated[dict[str, str], operator.or_]
+    draft: str
+    critique_passed: bool
+    critique_feedback: str
+    missing_branches: list[str]
     """IDs of sub-questions with insuficent coberture."""
-    critique_rounds:int
-    reformulations:Annotated[list[Reformulation],operator.add]
-    final_report:str
+    critique_rounds: int
+    reformulations: Annotated[list[Reformulation], operator.add]
+    final_report: str
     """Final markdown with enumerated cites."""
-    google_drive_url:str
-    evidence_pool:Annotated[list[EvidenceHandle],operator.add]
+    google_drive_url: str
+    evidence_pool: Annotated[list[EvidenceHandle], operator.add]
 
     # CONTROL FIELDS
 
-    iteration:int
-    max_rounds:int
-    max_iterations:int
-    max_tokens:int
-    errors:Annotated[list[RetrievalError],operator.add]
-    llm_errors:Annotated[list[LLMResponseError],operator.add]
-    node_metrics:Annotated[dict[str,NodeMetrics],operator.or_]
-    total_tokens:Annotated[int,operator.add]
-    total_cost_usd:Annotated[float,operator.add]
+    iteration: int
+    max_rounds: int
+    max_iterations: int
+    max_tokens: int
+    errors: Annotated[list[RetrievalError], operator.add]
+    llm_errors: Annotated[list[LLMResponseError], operator.add]
+    node_metrics: Annotated[dict[str, NodeMetrics], operator.or_]
+    total_tokens: Annotated[int, operator.add]
+    total_cost_usd: Annotated[float, operator.add]
+
 
 def make_evidence_handle(
     *,
@@ -105,7 +116,7 @@ def make_evidence_handle(
     verbatim_quote: str,
     sub_question_id: str,
     chunk_index: int,
-    document:Document,
+    document: Document,
 ) -> EvidenceHandle:
     if not verbatim_quote.strip():
         raise ValueError(f"{handle}: verbatim_quote vacío")
@@ -120,13 +131,14 @@ def make_evidence_handle(
         retrieved_at=document.fetched_at,
         sub_question_id=sub_question_id,
         chunk_index=chunk_index,
-        language=document.metadata.get('language') or "en",
+        language=document.metadata.get("language") or "en",
     )
+
 
 def build_initial_state(
     *,
     query: str,
-    depth_level: Literal['shallow','medium','deep'],
+    depth_level: Literal["shallow", "medium", "deep"],
     max_rounds: int = 2,
     max_iterations: int = 5,
     max_tokens: int = 8000,
@@ -156,5 +168,5 @@ def build_initial_state(
         "node_metrics": {},
         "total_tokens": 0,
         "total_cost_usd": 0.0,
-        "llm_errors":[]
+        "llm_errors": [],
     }

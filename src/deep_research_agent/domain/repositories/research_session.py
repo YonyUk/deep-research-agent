@@ -8,9 +8,8 @@ from ..value_objects.research_session_status import ResearchSessionStatus
 
 
 class ResearchSessionRepository(ABC):
-
     @abstractmethod
-    async def save(self,session:ResearchSession) -> None:
+    async def save(self, session: ResearchSession) -> None:
         """
         Save a session
 
@@ -20,7 +19,7 @@ class ResearchSessionRepository(ABC):
         ...
 
     @abstractmethod
-    async def get_session(self,session_id:UUID) -> ResearchSession | None:
+    async def get_session(self, session_id: UUID) -> ResearchSession | None:
         """
         Gets a session by its id
 
@@ -33,7 +32,9 @@ class ResearchSessionRepository(ABC):
         ...
 
     @abstractmethod
-    async def update_session_status(self,session_id:UUID,status:ResearchSessionStatus) -> None:
+    async def update_session_status(
+        self, session_id: UUID, status: ResearchSessionStatus
+    ) -> None:
         """
         Updates the status of the session
 
@@ -43,7 +44,7 @@ class ResearchSessionRepository(ABC):
         """
 
     @abstractmethod
-    async def delete_session(self,session_id:UUID) -> None:
+    async def delete_session(self, session_id: UUID) -> None:
         """
         Deletes a session
 

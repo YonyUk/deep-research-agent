@@ -16,8 +16,7 @@ from deep_research_agent.domain.value_objects.research_session_status import (
 
 
 class PostgresResearchSessionRepository(ResearchSessionRepository):
-
-    def __init__(self,pool:AsyncConnectionPool[AsyncConnection[DictRow]]) -> None:
+    def __init__(self, pool: AsyncConnectionPool[AsyncConnection[DictRow]]) -> None:
         self._pool = pool
 
     async def save(self, session: ResearchSession) -> None:
@@ -32,11 +31,7 @@ class PostgresResearchSessionRepository(ResearchSessionRepository):
                     session_status = EXCLUDED.session_status
                 WHERE research_sessions.session_status IS DISTINCT FROM EXCLUDED.session_status
                 """,
-                (
-                    session.session_id,
-                    session.user_id,
-                    session.status
-                )
+                (session.session_id, session.user_id, session.status),
             )
 
     async def get_session(self, session_id: UUID) -> ResearchSession | None:
@@ -47,30 +42,32 @@ class PostgresResearchSessionRepository(ResearchSessionRepository):
                     SELECT session_id,user_id,session_status FROM research_sessions
                     WHERE session_id = %s
                     """,
-                (session_id,)
+                (session_id,),
             )
 
             row = await cur.fetchone()
             if not row:
                 return None
             return ResearchSession(
-                session_id=row['session_id'],
-                user_id=row['user_id'],
-                status=ResearchSessionStatus[row['session_status']]
+                session_id=row["session_id"],
+                user_id=row["user_id"],
+                status=ResearchSessionStatus[row["session_status"]],
             )
 
     async def delete_session(self, session_id: UUID) -> None:
-        
+
         async with self._pool.connection() as conn, conn.cursor() as cur:
             await cur.execute(
                 """
                     DELETE FROM research_sessions
                     WHERE research_sessions.session_id = %s
                     """,
-                (session_id,)
+                (session_id,),
             )
 
-    async def update_session_status(self, session_id: UUID, status: ResearchSessionStatus) -> None:
+    async def update_session_status(
+        self, session_id: UUID, status: ResearchSessionStatus
+    ) -> None:
 
         async with self._pool.connection() as conn, conn.cursor() as cur:
             await cur.execute(
@@ -79,8 +76,5 @@ class PostgresResearchSessionRepository(ResearchSessionRepository):
                         session_status = %s
                     WHERE research_sessions.session_id = %s
                     """,
-                (
-                    status,
-                    session_id
-                )
+                (status, session_id),
             )

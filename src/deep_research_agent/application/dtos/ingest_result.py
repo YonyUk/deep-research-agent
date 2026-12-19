@@ -9,5 +9,5 @@ from deep_research_agent.application.services.ingestion.ingestion_skip_reason im
 
 @dataclass(frozen=True)
 class IngestResult:
-    chunks_saved:int
-    skipped_reason:IngestionSkipReason|None = None
+    chunks_saved: int
+    skipped_reason: IngestionSkipReason | None = None

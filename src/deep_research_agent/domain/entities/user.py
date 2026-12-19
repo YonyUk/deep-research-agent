@@ -8,6 +8,6 @@ from ..value_objects.email import Email
 
 @dataclass(frozen=True)
 class User:
-    id:UUID
-    email:Email
-    refresh_token:str | None = None
+    id: UUID
+    email: Email
+    refresh_token: str | None = None

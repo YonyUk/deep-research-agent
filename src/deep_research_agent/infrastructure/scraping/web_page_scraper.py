@@ -18,67 +18,67 @@ from .url_scraping_apify_result import UrlScrapingApifyResult
 
 @dataclass(frozen=True)
 class URLMetaDataScrapingApifyResult:
-    title:str | None
-    description:str | None
-    author:str | None
-    keywords:str | None
-    language:str | None
+    title: str | None
+    description: str | None
+    author: str | None
+    keywords: str | None
+    language: str | None
+
 
 @dataclass(frozen=True)
 class PageScrapingApifyResult(UrlScrapingApifyResult):
-    url:str
-    metadata:URLMetaDataScrapingApifyResult
-    markdown:str
-    fetched_at:str=datetime.datetime.now(datetime.UTC).isoformat()
-
+    url: str
+    metadata: URLMetaDataScrapingApifyResult
+    markdown: str
+    fetched_at: str = datetime.datetime.now(datetime.UTC).isoformat()
 
     def to_document(self) -> Document:
         return Document(
-            title=self.metadata.title or '',
+            title=self.metadata.title or "",
             source_type=SourceType.WEB,
             source_url=Url(value=self.url),
             description=self.metadata.description,
             content=DocumentContent(value=self.markdown),
             fetched_at=self.fetched_at,
             metadata={
-                'author':self.metadata.author,
-                'keywords':self.metadata.keywords
-            }
+                "author": self.metadata.author,
+                "keywords": self.metadata.keywords,
+            },
         )
 
-class WebPageScraper(URLScraper[PageScrapingApifyResult]):
 
+class WebPageScraper(URLScraper[PageScrapingApifyResult]):
     def __init__(self) -> None:
         self._client = ApifyClientAsync(apify_settings.apify_api_token)
         self._actor_id = apify_settings.web_fetcher_apify_actor_id
 
-    def _normalize_metadata(self,raw_data:dict) -> URLMetaDataScrapingApifyResult:
+    def _normalize_metadata(self, raw_data: dict) -> URLMetaDataScrapingApifyResult:
         return URLMetaDataScrapingApifyResult(
-            title=raw_data.get('title'),
-            description=raw_data.get('description'),
-            author=raw_data.get('author'),
-            keywords=raw_data.get('keywords'),
-            language=raw_data.get('languageCode')
+            title=raw_data.get("title"),
+            description=raw_data.get("description"),
+            author=raw_data.get("author"),
+            keywords=raw_data.get("keywords"),
+            language=raw_data.get("languageCode"),
         )
 
-    def _normalize(self,raw_data:dict) -> PageScrapingApifyResult:
+    def _normalize(self, raw_data: dict) -> PageScrapingApifyResult:
         return PageScrapingApifyResult(
-            url=raw_data.get('url',''),
-            metadata=self._normalize_metadata(raw_data.get('metadata',{})),
-            markdown=raw_data.get('markdown','')
+            url=raw_data.get("url", ""),
+            metadata=self._normalize_metadata(raw_data.get("metadata", {})),
+            markdown=raw_data.get("markdown", ""),
         )
-    
-    async def scrape(self,url:str) -> PageScrapingApifyResult:
 
-        run_input = {
-            'formats':['markdown'],
-            'url':url
-        }
+    async def scrape(self, url: str) -> PageScrapingApifyResult:
+
+        run_input = {"formats": ["markdown"], "url": url}
 
         run = await self._client.actor(self._actor_id).call(run_input=run_input)
         if run:
             dataset_id = run.default_dataset_id
-            results = [result async for result in self._client.dataset(dataset_id).iterate_items()]
+            results = [
+                result
+                async for result in self._client.dataset(dataset_id).iterate_items()
+            ]
             return self._normalize(results[0])
 
         raise ScrapingError(f"Couldn't get content from {url}")

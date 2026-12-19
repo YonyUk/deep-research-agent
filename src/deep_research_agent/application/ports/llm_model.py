@@ -8,9 +8,8 @@ from ..dtos.llm_response import LLMResponse
 
 
 class LLMModel(ABC):
-
     @abstractmethod
-    async def invoke(self,request:LLMRequest) -> LLMResponse: ...
+    async def invoke(self, request: LLMRequest) -> LLMResponse: ...
 
     @abstractmethod
     async def close(self) -> None: ...
@@ -18,5 +17,5 @@ class LLMModel(ABC):
     async def __aenter__(self) -> Self:
         return self
 
-    async def __aexit__(self,*exc) -> None:
+    async def __aexit__(self, *exc) -> None:
         await self.close()

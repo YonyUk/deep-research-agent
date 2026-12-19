@@ -18,13 +18,15 @@ from ..web_scraper import ScrapingApifyResult, WebScraper
 
 @dataclass(frozen=True)
 class GoogleNewsScrapingApifyResult(ScrapingApifyResult):
-    title:str
-    source:str # name of the source eg., The New York Times
-    url:str # real url for this result
-    published_at:str
-    fetched_at:str=datetime.datetime.now(datetime.UTC).isoformat()
+    title: str
+    source: str  # name of the source eg., The New York Times
+    url: str  # real url for this result
+    published_at: str
+    fetched_at: str = datetime.datetime.now(datetime.UTC).isoformat()
 
-    async def to_document(self,retriever:URLContentRetriever | None = None) -> Document:
+    async def to_document(
+        self, retriever: URLContentRetriever | None = None
+    ) -> Document:
         doc = await super().to_document(retriever)
         return Document(
             title=doc.title,
@@ -33,36 +35,38 @@ class GoogleNewsScrapingApifyResult(ScrapingApifyResult):
             source_url=doc.source_url,
             description=doc.description,
             fetched_at=doc.fetched_at,
-            metadata={
-                'source':self.source
-            }
+            metadata={"source": self.source},
         )
 
-class GoogleNewsScraper(WebScraper[GoogleNewsScrapingApifyResult]):
 
+class GoogleNewsScraper(WebScraper[GoogleNewsScrapingApifyResult]):
     def __init__(self):
         self._client = ApifyClientAsync(apify_settings.apify_api_token)
         self._actor_id = apify_settings.google_news_apify_actor_id
 
-    def _normalize(self,raw_data:dict) -> GoogleNewsScrapingApifyResult:
+    def _normalize(self, raw_data: dict) -> GoogleNewsScrapingApifyResult:
         return GoogleNewsScrapingApifyResult(
-            title=raw_data.get('title',''),
-            source=raw_data.get('source',''),
-            url=raw_data.get('link',raw_data.get('loadedUrl',raw_data.get('rssLink',''))),
-            published_at=raw_data.get('publishedAt',''),
+            title=raw_data.get("title", ""),
+            source=raw_data.get("source", ""),
+            url=raw_data.get(
+                "link", raw_data.get("loadedUrl", raw_data.get("rssLink", ""))
+            ),
+            published_at=raw_data.get("publishedAt", ""),
         )
 
-    async def scrape(self, query: str, max_results: int = 100) -> Sequence[GoogleNewsScrapingApifyResult]:
+    async def scrape(
+        self, query: str, max_results: int = 100
+    ) -> Sequence[GoogleNewsScrapingApifyResult]:
 
         run_input = {
-          "fetchArticleDetails": True,
-          "fetchArticlePage": True,
-          "language": "US:en",
-          "maxItems": max_results,
-          "openEndedDateRange": "1y",
-          "query": query,
-          "topics": [],
-          "topicsHashed": []
+            "fetchArticleDetails": True,
+            "fetchArticlePage": True,
+            "language": "US:en",
+            "maxItems": max_results,
+            "openEndedDateRange": "1y",
+            "query": query,
+            "topics": [],
+            "topicsHashed": [],
         }
 
         run = await self._client.actor(self._actor_id).call(run_input=run_input)

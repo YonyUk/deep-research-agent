@@ -20,8 +20,9 @@ from deep_research_agent.domain.value_objects.source_type import SourceType
 
 
 class PgVectorStore(VectorStore):
-
-    def __init__(self,dim:int,pool:AsyncConnectionPool[AsyncConnection[DictRow]]) -> None:
+    def __init__(
+        self, dim: int, pool: AsyncConnectionPool[AsyncConnection[DictRow]]
+    ) -> None:
         self._dim = dim
         self._pool = pool
 
@@ -30,20 +31,24 @@ class PgVectorStore(VectorStore):
             await cur.execute(
                 """
                     SELECT content_hash FROM documents WHERE source_url = %s
-                    """,(source_url,)
+                    """,
+                (source_url,),
             )
             row = await cur.fetchone()
             if row is None:
                 return None
-            return row['content_hash']
+            return row["content_hash"]
 
     async def replace_document(
-            self,
-            document:DocumentReplacement
-        ) -> ReplacementOutcome:
-            async with self._pool.connection() as conn,conn.transaction(),conn.cursor() as cur:
-                await cur.execute(
-                    """
+        self, document: DocumentReplacement
+    ) -> ReplacementOutcome:
+        async with (
+            self._pool.connection() as conn,
+            conn.transaction(),
+            conn.cursor() as cur,
+        ):
+            await cur.execute(
+                """
                     INSERT INTO documents
                         (source_url,content_hash,source_type,fetched_at,metadata)
                     VALUES (%s,%s,%s,%s,%s)
@@ -54,79 +59,77 @@ class PgVectorStore(VectorStore):
                     WHERE documents.content_hash IS DISTINCT FROM EXCLUDED.content_hash
                     RETURNING source_url
                     """,
-                    (
-                        document.source_url.value,
-                        document.content_hash,
-                        document.source_type,
-                        document.fetched_at,
-                        Jsonb(document.metadata)
-                    )
+                (
+                    document.source_url.value,
+                    document.content_hash,
+                    document.source_type,
+                    document.fetched_at,
+                    Jsonb(document.metadata),
+                ),
+            )
+
+            if await cur.fetchone() is None:
+                return ReplacementOutcome(
+                    source_url=document.source_url.value, changed=False, chunks_saved=0
                 )
 
-                if await cur.fetchone() is None:
-                    return ReplacementOutcome(
-                        source_url=document.source_url.value,
-                        changed=False,
-                        chunks_saved=0
-                    )
-
-                await cur.execute(
-                    """
+            await cur.execute(
+                """
                     DELETE FROM documents_chunks WHERE source_url = %s
                     """,
-                    (document.source_url.value,)
+                (document.source_url.value,),
+            )
+
+            if not document.records:
+                return ReplacementOutcome(
+                    source_url=document.source_url.value, changed=True, chunks_saved=0
                 )
 
-                if not document.records:
+            for r in document.records:
+                if len(r.embedding) != self._dim:
                     return ReplacementOutcome(
                         source_url=document.source_url.value,
                         changed=True,
-                        chunks_saved=0
+                        chunks_saved=0,
+                        error=ReplacementError.EMBEDDING_DIM_MISMATCH,
                     )
 
-                for r in document.records:
-                    if len(r.embedding) != self._dim:
-                        return ReplacementOutcome(
-                            source_url=document.source_url.value,
-                            changed=True,
-                            chunks_saved=0,
-                            error=ReplacementError.EMBEDDING_DIM_MISMATCH
-                        )
-
-                await cur.executemany(
-                    """
+            await cur.executemany(
+                """
                     INSERT INTO documents_chunks
                         (source_url,source_type,chunk_index,content,embedding)
                     VALUES (%s,%s,%s,%s,%s)
                     """,
-                    [
-                        (
-                            document.source_url.value,
-                            document.source_type,
-                            i,
-                            record.content,
-                            Vector(list(record.embedding))
-                        )
-                        for i,record in enumerate(document.records)
-                    ]
-                )
-                return ReplacementOutcome(
-                    source_url=document.source_url.value,
-                    changed=True,
-                    chunks_saved=len(document.records)
-                )
+                [
+                    (
+                        document.source_url.value,
+                        document.source_type,
+                        i,
+                        record.content,
+                        Vector(list(record.embedding)),
+                    )
+                    for i, record in enumerate(document.records)
+                ],
+            )
+            return ReplacementOutcome(
+                source_url=document.source_url.value,
+                changed=True,
+                chunks_saved=len(document.records),
+            )
 
     async def delete_by_source_url(self, url: str) -> int:
-        async with self._pool.connection() as conn, conn.transaction(), conn.cursor() as cur:
+        async with (
+            self._pool.connection() as conn,
+            conn.transaction(),
+            conn.cursor() as cur,
+        ):
             await cur.execute(
                 """
                     DELETE FROM documents
                     WHERE
                         source_url = %s
                     """,
-                (
-                    url,
-                )
+                (url,),
             )
             await cur.execute(
                 """
@@ -134,7 +137,7 @@ class PgVectorStore(VectorStore):
                     WHERE
                         source_url = %s
                     """,
-                (url,)
+                (url,),
             )
             return cur.rowcount or 0
 
@@ -144,16 +147,18 @@ class PgVectorStore(VectorStore):
         max_results: int = 5,
         *,
         source_type: str | SourceType | None = None,
-        source_urls: Sequence[str] | None = None
+        source_urls: Sequence[str] | None = None,
     ) -> Sequence[DocumentChunkMatch]:
 
-        if isinstance(source_type,str) and not source_type in SourceType:
+        if isinstance(source_type, str) and not source_type in SourceType:
             raise ValueError(f'SourceType does not contain a member "{source_type}"')
-    
-        if len(embedding) != self._dim:
-            raise ValueError(f"Embedding dim mismatch: got {len(embedding)}, expected {self._dim}. Check model {embedding_settings.embedding_model!r} vs column vector({self._dim}).")
 
-        async with self._pool.connection() as conn,conn.cursor() as cur:
+        if len(embedding) != self._dim:
+            raise ValueError(
+                f"Embedding dim mismatch: got {len(embedding)}, expected {self._dim}. Check model {embedding_settings.embedding_model!r} vs column vector({self._dim})."
+            )
+
+        async with self._pool.connection() as conn, conn.cursor() as cur:
             if source_type is not None:
                 if source_urls:
                     await cur.execute(
@@ -171,8 +176,8 @@ class PgVectorStore(VectorStore):
                             source_type,
                             source_urls,
                             Vector(list(embedding)),
-                            max_results
-                        )
+                            max_results,
+                        ),
                     )
                 else:
                     await cur.execute(
@@ -189,8 +194,8 @@ class PgVectorStore(VectorStore):
                             Vector(list(embedding)),
                             source_type,
                             Vector(list(embedding)),
-                            max_results
-                        )
+                            max_results,
+                        ),
                     )
             elif source_urls:
                 await cur.execute(
@@ -207,8 +212,8 @@ class PgVectorStore(VectorStore):
                         Vector(list(embedding)),
                         source_urls,
                         Vector(list(embedding)),
-                        max_results
-                    )
+                        max_results,
+                    ),
                 )
             else:
                 await cur.execute(
@@ -220,21 +225,17 @@ class PgVectorStore(VectorStore):
                     ORDER BY c.embedding <=> %s
                     LIMIT %s
                     """,
-                    (
-                        Vector(list(embedding)),
-                        Vector(list(embedding)),
-                        max_results
-                    )
+                    (Vector(list(embedding)), Vector(list(embedding)), max_results),
                 )
             raw_results = await cur.fetchall()
             return [
                 DocumentChunkMatch(
-                    source_url=r['source_url'], # type: ignore
-                    source_type=r['source_type'], # type: ignore
-                    chunk_index=r['chunk_index'], # type: ignore
-                    content=r['content'], # type: ignore
-                    metadata=r['metadata'], # type: ignore
-                    score=float(r['score']) # type: ignore
+                    source_url=r["source_url"],  # type: ignore
+                    source_type=r["source_type"],  # type: ignore
+                    chunk_index=r["chunk_index"],  # type: ignore
+                    content=r["content"],  # type: ignore
+                    metadata=r["metadata"],  # type: ignore
+                    score=float(r["score"]),  # type: ignore
                 )
                 for r in raw_results
             ]

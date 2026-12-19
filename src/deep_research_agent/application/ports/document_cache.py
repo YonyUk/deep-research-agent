@@ -8,22 +8,21 @@ from ..dtos.cached_document import CachedDocument
 
 
 class DocumentCache(ABC):
-
     @abstractmethod
-    async def get(self,url:str) -> CachedDocument | None:
+    async def get(self, url: str) -> CachedDocument | None:
         """
         Returns a document in the cache or None if no exists
 
         Args:
             url (str):
-        
+
         Returns:
             CachedDocument | None:
         """
         ...
 
     @abstractmethod
-    async def put(self,document:Document) -> None:
+    async def put(self, document: Document) -> None:
         """
         Save a document in cache
         """
