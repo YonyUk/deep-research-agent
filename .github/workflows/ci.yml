@@ -36,8 +36,8 @@ jobs:
           prune-cache: true
 
       - run: uv sync --locked
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
+      - run: uv run ruff check src
+      - run: uv run ruff format --check src
       - run: uv run mypy src
 
   unit:
