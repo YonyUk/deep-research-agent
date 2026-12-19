@@ -36,29 +36,38 @@ src/deep_research_agent/
 │   ├── dtos/
 │   ├── ports/
 │   └── services/
-│       └── ingestion/    # Document ingestion service
-├── config/               # Application configuration
-│   ├── apify.py          # Apify configuration
-│   ├── base.py           # Base configuration
-│   ├── database.py       # PostgreSQL configuration
-│   ├── embeding.py       # Embeddings configuration
-│   ├── encryption.py     # Encryption configuration
-│   ├── google_drive.py   # Google Drive configuration
-│   ├── ingestor.py       # Ingestor configuration
-│   └── llm.py            # LLM configuration
-├── domain/               # Entities, repositories, and value objects
-│   ├── entities/         # Domain entities (ResearchSession, etc.)
-│   ├── repositories/     # Repository interfaces
-│   └── value_objects/    # Value objects
-└── infrastructure/       # Concrete implementations
-├── agents/           # Research agents (research_agent.py)
-├── cloud_store/      # Google Drive storage
-├── document_cache/   # Document cache using Redis
-├── embedding/        # Embeddings implementation using FastEmbed
-├── encryption/       # MultiFernet encryption service
-├── graphs/           # Research graph (LangGraph)
-├── llms/             # LLM integration (LangChain OpenAI)
-└── persistence/      # PostgreSQL repositories
+│       └── ingestion/      # Document ingestion service
+├── config/                 # Application configuration
+│   ├── apify.py            # Apify configuration
+│   ├── base.py             # Base configuration
+|   ├── cache.py            # Cache configuration
+│   ├── database.py         # PostgreSQL configuration
+│   ├── embeding.py         # Embeddings configuration
+│   ├── encryption.py       # Encryption configuration
+│   ├── google_drive.py     # Google Drive configuration
+│   ├── ingestor.py         # Ingestor configuration
+|   ├── llm.py              # LLM configuration
+|   ├── redis.py            # Redis configuration
+|   ├── research_agent.py   # Research agent workflow configuration
+│   └── text_splitter.py    # TextSplitter configuration
+├── domain/                 # Entities, repositories, and value objects
+│   ├── entities/           # Domain entities (ResearchSession, etc.)
+│   ├── repositories/       # Repository interfaces
+│   └── value_objects/      # Value objects
+└── infrastructure/         # Concrete implementations
+    ├── agents/             # Research agents (research_agent.py)
+    ├── cloud_store/        # Google Drive storage
+    ├── data_retriever/     # Web data retriever implementation
+    ├── document_cache/     # Document cache using Redis
+    ├── embedding/          # Embeddings implementation using FastEmbed
+    ├── encryption/         # MultiFernet encryption service
+    ├── graphs/             # Research graph (LangGraph)
+    ├── llms/               # LLM integration (LangChain OpenAI)
+    ├── persistence/        # PostgreSQL repositories
+    ├── scraping/           # Scrapers for differents source of data
+    ├── text_splitters/     # Adapters for TextSplitter
+    ├── vector_store/       # Adapters for VectorStore
+    └── exceptions.py       # Common exceptions for the infrastructure layer
 ```
 
 ---
