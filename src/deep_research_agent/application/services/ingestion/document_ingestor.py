@@ -116,7 +116,7 @@ class DocumentIngestor:
             fetched_at=doc.fetched_at,
             metadata={**doc.metadata},
             records=records,
-            ttl_hours=doc.ttl_hours
+            ttl_hours=doc.ttl_hours,
         )
 
         result = await self._store.replace_document(doc_replacement)

@@ -7,6 +7,7 @@ from ..value_objects.source_type import SourceType
 from ..value_objects.ttl_hours import TTLHours
 from ..value_objects.url import Url
 
+
 @dataclass(frozen=True)
 class Document:
     # title of the document

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from deep_research_agent.domain.entities.document import Document
 from deep_research_agent.domain.value_objects.document_content import DocumentContent
 from deep_research_agent.domain.value_objects.source_type import SourceType
+from deep_research_agent.domain.value_objects.ttl_hours import TTLHours
 from deep_research_agent.domain.value_objects.url import Url
 
 
@@ -23,7 +24,7 @@ class DocumentIngestion(Document):
         content: str,
         fetched_at: str,
         metadata: dict,
-        ttl_hours: int
+        ttl_hours: TTLHours,
     ) -> DocumentIngestion:
         return cls(
             source_url=Url(value=source_url),
@@ -33,5 +34,5 @@ class DocumentIngestion(Document):
             fetched_at=fetched_at,
             content=DocumentContent(value=content),
             metadata={**metadata},
-            ttl_hours=ttl_hours
+            ttl_hours=ttl_hours,
         )

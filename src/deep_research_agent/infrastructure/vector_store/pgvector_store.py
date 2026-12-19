@@ -69,7 +69,7 @@ class PgVectorStore(VectorStore):
                     document.source_type,
                     document.fetched_at,
                     Jsonb(document.metadata),
-                    ttl
+                    ttl,
                 ),
             )
 
