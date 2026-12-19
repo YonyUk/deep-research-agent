@@ -2,6 +2,10 @@ name: ci
 
 on:
   pull_request:
+    branches: [master]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
   push:
     branches: [master]
     paths-ignore:
@@ -9,8 +13,8 @@ on:
       - "docs/**"
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -21,35 +25,45 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
           cache-dependency-glob: "uv.lock"
+          prune-cache: true
+
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy src
-      - if: always()
-        run: uv cache prune --ci
 
   unit:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
           cache-dependency-glob: "uv.lock"
+          prune-cache: true
+
       - run: uv sync --locked
       - run: uv run pytest tests/unit -q --cov=deep_research_agent --cov-report=xml
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: coverage
+          name: coverage-unit
           path: coverage.xml
-      - if: always()
-        run: uv cache prune --ci
+          if-no-files-found: ignore
 
   integration:
     runs-on: ubuntu-latest
@@ -63,8 +77,6 @@ jobs:
           POSTGRES_DB: dra
         ports:
           - 5432:5432
-        volumes:
-          - ./infra/postgres/init-ci.sql:/docker-entrypoint-initdb.d/init.sql:ro
         options: >-
           --health-cmd "pg_isready -U dra -d dra"
           --health-interval 5s
@@ -85,16 +97,27 @@ jobs:
       FASTEMBED_CACHE_PATH: ${{ github.workspace }}/.cache/fastembed
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
           cache-dependency-glob: "uv.lock"
+          prune-cache: true
+
       - uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/.cache/fastembed
-          key: fastembed-${{ runner.os }}-${{ hashFiles('uv.lock') }}
+          key: fastembed-${{ runner.os }}-${{ hashFiles('uv.lock', 'pyproject.toml') }}
           restore-keys: fastembed-${{ runner.os }}-
+
       - run: uv sync --locked
+
+      - name: Init Postgres schema
+        run: |
+          sudo apt-get update && sudo apt-get install -y postgresql-client
+          PGPASSWORD=dra psql -h localhost -U dra -d dra -v ON_ERROR_STOP=1 -f infra/postgres/init-ci.sql
+
       - run: uv run pytest tests/integration -q --timeout=120
-      - if: always()
-        run: uv cache prune --ci
