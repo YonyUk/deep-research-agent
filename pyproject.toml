@@ -39,5 +39,6 @@ dev = [
     "google-api-python-client-stubs>=1.40.0",
     "mypy>=2.5.0",
     "pytest-cov>=7.1.0",
+    "pytest-timeout>=2.4.0",
     "ruff>=0.17.8",
 ]
