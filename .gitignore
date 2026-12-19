@@ -12,3 +12,4 @@ wheels/
 .env
 credentials/
 .mypy_cache/
+.ruff_cache/
