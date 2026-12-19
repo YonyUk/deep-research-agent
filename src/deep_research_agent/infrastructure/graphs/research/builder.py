@@ -5,7 +5,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
 from .context import ResearchContext
-from .nodes import planner
+from .nodes import planner, retriever
 from .state import ResearchState
 
 
@@ -15,7 +15,9 @@ def build_research_graph(
     builder = StateGraph(ResearchState, context_schema=ResearchContext)
 
     builder.add_node(planner.NODE_NAME, planner.run)
+    builder.add_node(retriever.NODE_NAME, retriever.run)
 
     builder.add_edge(START, planner.NODE_NAME)
-    builder.add_edge(planner.NODE_NAME, END)
+    builder.add_edge(planner.NODE_NAME, retriever.NODE_NAME)
+    builder.add_edge(retriever.NODE_NAME, END)
     return builder.compile(checkpointer=checkpointer)

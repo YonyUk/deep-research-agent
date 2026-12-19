@@ -29,8 +29,12 @@ class DocumentReference(TypedDict):
 
 
 class RetrievalError(TypedDict):
-    node: str
     sub_question_id: str
+    message: str
+
+
+class IngestionError(TypedDict):
+    source_url: str
     message: str
 
 
@@ -103,7 +107,8 @@ class ResearchState(TypedDict, total=False):
     max_rounds: int
     max_iterations: int
     max_tokens: int
-    errors: Annotated[list[RetrievalError], operator.add]
+    retrieval_errors: Annotated[list[RetrievalError], operator.add]
+    ingestion_errors: Annotated[list[IngestionError], operator.add]
     llm_errors: Annotated[list[LLMResponseError], operator.add]
     node_metrics: Annotated[dict[str, NodeMetrics], operator.or_]
     total_tokens: Annotated[int, operator.add]
@@ -164,7 +169,8 @@ def build_initial_state(
         "max_rounds": max_rounds,
         "max_iterations": max_iterations,
         "max_tokens": max_tokens,
-        "errors": [],
+        "retrieval_errors": [],
+        "ingestion_errors": [],
         "node_metrics": {},
         "total_tokens": 0,
         "total_cost_usd": 0.0,

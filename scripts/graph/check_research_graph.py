@@ -28,6 +28,10 @@ from deep_research_agent.config.embeding import embedding_settings
 from deep_research_agent.config.encryption import encryption_settings
 from deep_research_agent.config.llm import llm_settings
 from deep_research_agent.config.redis import redis_settings
+from deep_research_agent.config.text_splitter import text_splitter_settings
+from deep_research_agent.config.research_agent import research_agent_settings
+from deep_research_agent.config.cache import cache_settings
+from deep_research_agent.config.ingestor import ingestor_settings
 from deep_research_agent.domain.entities.research_session import ResearchSession
 from deep_research_agent.domain.entities.user import User
 from deep_research_agent.domain.repositories.research_session import (
@@ -40,6 +44,7 @@ from deep_research_agent.domain.value_objects.research_session_status import (
 from deep_research_agent.infrastructure.agents.research_agent import (
     LangGraphResearchAgent,
 )
+from deep_research_agent.infrastructure.data_retriever.web_data_retriever import WebDataRetriever
 from deep_research_agent.infrastructure.document_cache.redis import RedisDocumentCache
 from deep_research_agent.infrastructure.embedding.fastembed_local import (
     LocalTextEmbedder,
@@ -63,7 +68,16 @@ from deep_research_agent.infrastructure.persistence.postgres_research_session_re
 from deep_research_agent.infrastructure.persistence.postgres_user_repository import (
     PostgresUserRepository,
 )
+from deep_research_agent.infrastructure.scraping.google_news.google_news_scraper import GoogleNewsScraper
+from deep_research_agent.infrastructure.scraping.google_search.google_search_scraper import GoogleSearchScraper
+from deep_research_agent.infrastructure.scraping.reddit.reddit_scraper import RedditScraper
+from deep_research_agent.infrastructure.scraping.twitter.twitter_scraper import TwitterScraper
+from deep_research_agent.infrastructure.scraping.url_content_retrievers import BaseContentRetriever
+from deep_research_agent.infrastructure.scraping.youtube.youtube_scraper import YoutubeScraper
+from deep_research_agent.infrastructure.text_splitters.text_splitter_type import TextSplitterType
 from deep_research_agent.infrastructure.vector_store.pgvector_store import PgVectorStore
+from deep_research_agent.infrastructure.text_splitters.text_splitters import get_text_splitter
+from deep_research_agent.application.ports.data_retriever import DataRetriever
 
 VALID_SUBQUESTIONS = json.dumps({
     "q1": "¿Qué es la computación cuántica?",
@@ -151,6 +165,7 @@ async def create_connection_pool() -> AsyncConnectionPool[AsyncConnection[DictRo
 
 def make_context(
     *,
+    data_retriever:DataRetriever,
     session_id: uuid.UUID | None = None,
     user_id: uuid.UUID | None = None,
     llm:LLMModel | None = None,
@@ -171,6 +186,14 @@ def make_context(
         ),
         session_id=session_id or uuid.uuid4(),
         user_id=user_id or uuid.uuid4(),
+        text_splitter=get_text_splitter(
+            splitter=TextSplitterType.LANGCHAIN_RECURSIVE_CHARACTER_TEXT_SPLITTER,
+            settings=text_splitter_settings
+        ),
+        settings=research_agent_settings,
+        data_retriever=data_retriever,
+        cache_settings=cache_settings,
+        ingestor_settings=ingestor_settings
     )
 
 async def part1_graph_with_fake_llm() -> None:
@@ -181,11 +204,21 @@ async def part1_graph_with_fake_llm() -> None:
     connection_pool = await create_connection_pool()
 
     graph = build_research_graph(checkpointer=InMemorySaver())
+    data_retriever = WebDataRetriever(
+        web_scrapers=[
+            (5,YoutubeScraper()),
+            (5,GoogleSearchScraper()),
+            (5,GoogleNewsScraper()),
+            (5,RedditScraper()),
+            (5,TwitterScraper())
+        ],
+        url_scraper=BaseContentRetriever()
+    )
 
     # --- Case 1: happy path ---
     print("\n--- Case 1.1: planner OK (valid JSON) ---")
     llm = FakeLLM(content=VALID_SUBQUESTIONS)
-    context = make_context(pool=connection_pool,llm=llm)
+    context = make_context(data_retriever=data_retriever,pool=connection_pool,llm=llm)
     config:RunnableConfig = {"configurable": {"thread_id": str(uuid.uuid4())}}
     initial = build_initial_state(query=TEST_QUERY, depth_level="shallow")
 
@@ -222,7 +255,7 @@ async def part1_graph_with_fake_llm() -> None:
     # --- Case 1.2: invalid JSON ---
     print("\n--- Case 1.2: planner invalid JSON ---")
     llm_bad = FakeLLM(content="this isn't json")
-    context_bad = make_context(pool=connection_pool,llm=llm_bad)
+    context_bad = make_context(data_retriever=data_retriever,pool=connection_pool,llm=llm_bad)
     config_bad:RunnableConfig = {"configurable": {"thread_id": str(uuid.uuid4())}}
     initial_bad = build_initial_state(query=TEST_QUERY, depth_level="shallow")
 
@@ -250,7 +283,7 @@ async def part1_graph_with_fake_llm() -> None:
             retryable=True,
         )
     )
-    context_err = make_context(llm=llm_err,pool=connection_pool)
+    context_err = make_context(data_retriever=data_retriever,llm=llm_err,pool=connection_pool)
     config_err:RunnableConfig = {"configurable": {"thread_id": str(uuid.uuid4())}}
     initial_err = build_initial_state(query=TEST_QUERY, depth_level="shallow")
 
@@ -273,7 +306,7 @@ async def part1_graph_with_fake_llm() -> None:
     # --- Case 1.4: LLM exception (it must be propagate) ---
     print("\n--- Case 1.4: planner LLM exception (it must be propagated) ---")
     llm_raise = FakeLLM(raises=RuntimeError("llm down"))
-    context_raise = make_context(llm=llm_raise,pool=connection_pool)
+    context_raise = make_context(data_retriever=data_retriever,llm=llm_raise,pool=connection_pool)
     config_raise:RunnableConfig = {"configurable": {"thread_id": str(uuid.uuid4())}}
     initial_raise = build_initial_state(query=TEST_QUERY, depth_level="shallow")
 
@@ -297,7 +330,16 @@ async def part2_agent_with_postgres() -> None:
     
     pool = await create_connection_pool()
     checkpointer = await create_postgres_checkpointer(pool)
-
+    data_retriever = WebDataRetriever(
+        web_scrapers=[
+            (5,YoutubeScraper()),
+            (5,GoogleSearchScraper()),
+            (5,GoogleNewsScraper()),
+            (5,RedditScraper()),
+            (5,TwitterScraper())
+        ],
+        url_scraper=BaseContentRetriever()
+    )
     graph = build_research_graph(checkpointer=checkpointer)
 
     encryption = MultiFernetEncryptionService(
@@ -335,6 +377,7 @@ async def part2_agent_with_postgres() -> None:
         print("\n--- Case 2.1: LangGraphResearchAgent.invoke (happy path) ---")
         llm = FakeLLM(content=VALID_SUBQUESTIONS)
         context = make_context(
+            data_retriever=data_retriever,
             llm=llm,
             session_id=session_ok,
             user_id=user_id,
@@ -368,6 +411,7 @@ async def part2_agent_with_postgres() -> None:
         print("\n--- Case 2.2: LangGraphResearchAgent.invoke (fail) ---")
         llm_fail = FakeLLM(raises=RuntimeError("llm down"))
         context_fail = make_context(
+            data_retriever=data_retriever,
             llm=llm_fail,
             session_id=session_fail,
             user_id=user_id,
