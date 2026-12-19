@@ -68,20 +68,11 @@ jobs:
   integration:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      POSTGRES_DSN: postgresql://dra:dra@localhost:5432/dra
+      REDIS_URL: redis://localhost:6379/0
+      FASTEMBED_CACHE_PATH: ${{ github.workspace }}/.cache/fastembed
     services:
-      postgres:
-        image: pgvector/pgvector:pg16
-        env:
-          POSTGRES_USER: dra
-          POSTGRES_PASSWORD: dra
-          POSTGRES_DB: dra
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U dra -d dra"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
       redis:
         image: redis:7-alpine
         ports:
@@ -91,15 +82,38 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
-    env:
-      POSTGRES_DSN: postgresql://dra:dra@localhost:5432/dra
-      REDIS_URL: redis://localhost:6379/0
-      FASTEMBED_CACHE_PATH: ${{ github.workspace }}/.cache/fastembed
     steps:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
+      
+      - name: Build postgres image
+        run: docker build -t dra-postgres -f ./infra/postgres/dockerfile ./infra/postgres
+
+
+      - name: Start postgres with init scripts
+        run: |
+          docker run -d --name postgres \
+            -p 5432:5432 \
+            -e POSTGRES_USER=dra \
+            -e POSTGRES_PASSWORD=dra \
+            -e POSTGRES_DB=dra \
+            -v "$PWD/infra/postgres/init:/docker-entrypoint-initdb.d:ro" \
+            dra-postgres
+      
+      - name: Wait for postgres
+        run: |
+          for i in $(seq 1 60); do
+            if docker exec postgres pg_isready -U dra -d dra >/dev/null 2>&1; then
+              echo "Postgres ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Postgres did not become ready"
+          docker logs postgres
+          exit 1
 
       - uses: astral-sh/setup-uv@v7
         with:
