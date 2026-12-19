@@ -5,8 +5,8 @@ from dataclasses import dataclass
 
 from apify_client import ApifyClientAsync
 
-from deep_research_agent.config.cache import cache_settings
 from deep_research_agent.config.apify import apify_settings
+from deep_research_agent.config.cache import cache_settings
 from deep_research_agent.domain.entities.document import Document
 from deep_research_agent.domain.value_objects.document_content import DocumentContent
 from deep_research_agent.domain.value_objects.source_type import SourceType
@@ -46,7 +46,7 @@ class PageScrapingApifyResult(UrlScrapingApifyResult):
                 "author": self.metadata.author,
                 "keywords": self.metadata.keywords,
             },
-            ttl_hours=TTLHours(value=cache_settings.cache_web_document_ttl)
+            ttl_hours=TTLHours(value=cache_settings.cache_web_document_ttl),
         )
 
 
@@ -82,6 +82,7 @@ class WebPageScraper(URLScraper[PageScrapingApifyResult]):
                 result
                 async for result in self._client.dataset(dataset_id).iterate_items()
             ]
-            return self._normalize(results[0])
+            if results:
+                return self._normalize(results[0])
 
         raise ScrapingError(f"Couldn't get content from {url}")

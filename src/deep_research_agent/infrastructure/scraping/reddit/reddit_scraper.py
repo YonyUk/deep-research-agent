@@ -10,8 +10,8 @@ from apify_client import ApifyClientAsync
 from deep_research_agent.application.ports.url_content_retriever import (
     URLContentRetriever,
 )
-from deep_research_agent.config.cache import cache_settings
 from deep_research_agent.config.apify import apify_settings
+from deep_research_agent.config.cache import cache_settings
 from deep_research_agent.domain.entities.document import Document
 from deep_research_agent.domain.value_objects.document_content import DocumentContent
 from deep_research_agent.domain.value_objects.source_type import SourceType
@@ -76,7 +76,7 @@ class RedditScrapingApifyResult(ScrapingApifyResult):
                 "comments": len(self.comments),
                 "created-at": self.post.created_utc,
             },
-            ttl_hours=TTLHours(value=cache_settings.cache_reddit_document_ttl)
+            ttl_hours=TTLHours(value=cache_settings.cache_reddit_document_ttl),
         )
 
 
