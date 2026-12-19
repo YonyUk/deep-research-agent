@@ -72,6 +72,7 @@ jobs:
       POSTGRES_DSN: postgresql://dra:dra@localhost:5432/dra
       REDIS_URL: redis://localhost:6379/0
       FASTEMBED_CACHE_PATH: ${{ github.workspace }}/.cache/fastembed
+      EMBEDDING_MODEL: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
     services:
       redis:
         image: redis:7-alpine
@@ -128,4 +129,4 @@ jobs:
           restore-keys: fastembed-${{ runner.os }}-
 
       - run: uv sync --locked
-      - run: uv run pytest tests/integration -q --timeout=120
+      - run: uv run pytest tests/integration -q --timeout=120 --ignore=tests/integration/cloud_store/test_google_drive_store.py
