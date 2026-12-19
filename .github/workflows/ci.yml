@@ -128,10 +128,4 @@ jobs:
           restore-keys: fastembed-${{ runner.os }}-
 
       - run: uv sync --locked
-
-      - name: Init Postgres schema
-        run: |
-          sudo apt-get update && sudo apt-get install -y postgresql-client
-          PGPASSWORD=dra psql -h localhost -U dra -d dra -v ON_ERROR_STOP=1 -f infra/postgres/init-ci.sql
-
       - run: uv run pytest tests/integration -q --timeout=120
