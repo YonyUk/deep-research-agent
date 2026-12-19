@@ -16,7 +16,7 @@ from deep_research_agent.application.ports.vector_store import VectorStore
 from deep_research_agent.application.services.ingestion.document_ingestor import (
     DocumentIngestor,
 )
-from deep_research_agent.config.ingestor import ingestor_settings
+from deep_research_agent.config.ingestor import IngestorSettings
 from deep_research_agent.domain.value_objects.document_content import DocumentContent
 from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.domain.value_objects.url import Url
@@ -134,12 +134,18 @@ class TestDocumentIngestion:
         mock.split = mocked_split
         return mock,mocked_split
 
+    @pytest.fixture(scope='function')
+    @classmethod
+    def ingestor_settings(cls) -> IngestorSettings:
+        return IngestorSettings(document_min_content_length=50)
+
     @pytest.mark.asyncio
     async def test_new_ingest(
         self,
         vector_store:tuple[VectorStore,AsyncMock,AsyncMock],
         text_embedder:tuple[TextEmbedder,AsyncMock],
-        text_splitter:tuple[TextSplitter,MagicMock]
+        text_splitter:tuple[TextSplitter,MagicMock],
+        ingestor_settings:IngestorSettings
     ):
         store,mocked_get_content_hash,mocked_replace_document = vector_store
         embedder,mocked_embed = text_embedder
@@ -171,7 +177,8 @@ class TestDocumentIngestion:
         self,
         vector_store:tuple[VectorStore,AsyncMock,AsyncMock],
         text_embedder:tuple[TextEmbedder,AsyncMock],
-        text_splitter:tuple[TextSplitter,MagicMock]
+        text_splitter:tuple[TextSplitter,MagicMock],
+        ingestor_settings:IngestorSettings
     ):
         store,mocked_get_content_hash,mocked_replace_document = vector_store
         embedder,mocked_embed = text_embedder
@@ -204,7 +211,8 @@ class TestDocumentIngestion:
         self,
         vector_store:tuple[VectorStore,AsyncMock,AsyncMock],
         text_embedder:tuple[TextEmbedder,AsyncMock],
-        text_splitter:tuple[TextSplitter,MagicMock]
+        text_splitter:tuple[TextSplitter,MagicMock],
+        ingestor_settings:IngestorSettings
     ):
         store,mocked_get_content_hash,mocked_replace_document = vector_store
         embedder,mocked_embed = text_embedder
