@@ -6,10 +6,12 @@ from dataclasses import dataclass
 
 from apify_client import ApifyClientAsync
 
+from deep_research_agent.config.cache import cache_settings
 from deep_research_agent.config.apify import apify_settings
 from deep_research_agent.domain.entities.document import Document
 from deep_research_agent.domain.value_objects.document_content import DocumentContent
 from deep_research_agent.domain.value_objects.source_type import SourceType
+from deep_research_agent.domain.value_objects.ttl_hours import TTLHours
 from deep_research_agent.domain.value_objects.url import Url
 
 from ...exceptions import ScrapingError
@@ -63,6 +65,7 @@ class YoutubeTrancriptScrapingApifyResult(UrlScrapingApifyResult):
                 "views": self.details.views,
                 "author": self.details.author,
             },
+            ttl_hours=TTLHours(value=cache_settings.cache_youtube_document_ttl)
         )
 
 

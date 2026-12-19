@@ -9,7 +9,9 @@ from deep_research_agent.application.ports.url_content_retriever import (
     URLContentRetriever,
 )
 from deep_research_agent.config.apify import apify_settings
+from deep_research_agent.config.cache import cache_settings
 from deep_research_agent.domain.entities.document import Document
+from deep_research_agent.domain.value_objects.ttl_hours import TTLHours
 
 from ...exceptions import ScrapingError
 from ..web_scraper import ScrapingApifyResult, WebScraper
@@ -33,6 +35,7 @@ class GoogleSearchScrapingApifyResult(ScrapingApifyResult):
             description=doc.description,
             fetched_at=doc.fetched_at,
             metadata={"position": self.position, "snippet": self.snippet},
+            ttl_hours=TTLHours(value=cache_settings.cache_web_document_ttl)
         )
 
 
