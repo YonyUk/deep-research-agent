@@ -23,6 +23,7 @@ class DocumentIngestion(Document):
         content: str,
         fetched_at: str,
         metadata: dict,
+        ttl_hours: int
     ) -> DocumentIngestion:
         return cls(
             source_url=Url(value=source_url),
@@ -32,4 +33,5 @@ class DocumentIngestion(Document):
             fetched_at=fetched_at,
             content=DocumentContent(value=content),
             metadata={**metadata},
+            ttl_hours=ttl_hours
         )

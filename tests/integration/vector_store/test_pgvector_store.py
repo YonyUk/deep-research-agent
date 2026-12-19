@@ -21,6 +21,7 @@ from deep_research_agent.application.dtos.document_replacement import (
 from deep_research_agent.application.dtos.replacement_outcome import ReplacementOutcome
 from deep_research_agent.application.ports.text_embeder import TextEmbedder
 from deep_research_agent.application.ports.vector_store import VectorStore
+from deep_research_agent.config.cache import cache_settings
 from deep_research_agent.config.database import database_settings
 from deep_research_agent.config.embeding import embedding_settings
 from deep_research_agent.domain.value_objects.source_type import SourceType
@@ -37,6 +38,17 @@ async def _configure(conn: AsyncConnection[DictRow]) -> None:
 
 @pytest.mark.asyncio(loop_scope='class')
 class TestPgVectorStore:
+
+    @pytest.fixture(scope='class')
+    @classmethod
+    def ttl_by_source_type(cls) -> dict[SourceType,int]:
+        return {
+            SourceType.NEWS:cache_settings.cache_google_news_document_ttl,
+            SourceType.REDDIT:cache_settings.cache_reddit_document_ttl,
+            SourceType.TWITTER:cache_settings.cache_twitter_document_ttl,
+            SourceType.WEB:cache_settings.cache_web_document_ttl,
+            SourceType.YOUTUBE:cache_settings.cache_youtube_document_ttl
+        }
 
     @pytest.fixture(scope='class')
     @classmethod
@@ -124,7 +136,8 @@ class TestPgVectorStore:
         self,
         embedder:TextEmbedder,
         test_records_data:list[tuple[str,SourceType,str,dict]],
-        store:VectorStore
+        store:VectorStore,
+        ttl_by_source_type:dict[SourceType,int]
     ):
         embeddings = await embedder.embed([t[2] for t in test_records_data])
 
@@ -143,7 +156,8 @@ class TestPgVectorStore:
                         embedding=embeddings[i],
                         content=text
                     )
-                ]
+                ],
+                ttl_hours=ttl_by_source_type[source_type]
             )
             for i,(url,source_type,text,metadata) in enumerate(test_records_data)
         ]

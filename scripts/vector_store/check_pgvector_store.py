@@ -16,6 +16,7 @@ from deep_research_agent.application.dtos.document_replacement import (
     DocumentReplacement,
 )
 from deep_research_agent.application.dtos.replacement_outcome import ReplacementOutcome
+from deep_research_agent.config.cache import cache_settings
 from deep_research_agent.config.database import database_settings
 from deep_research_agent.config.embeding import embedding_settings
 from deep_research_agent.domain.value_objects.source_type import SourceType
@@ -48,6 +49,14 @@ TEST_RECORDS_DATA = [
         {"title": "Computación cuántica", "author": "equipo-tech", "lang": "es"},
     ),
 ]
+
+TTL_BY_SOURCE_TYPE = {
+    SourceType.NEWS:cache_settings.cache_google_news_document_ttl,
+    SourceType.REDDIT:cache_settings.cache_reddit_document_ttl,
+    SourceType.TWITTER:cache_settings.cache_twitter_document_ttl,
+    SourceType.WEB:cache_settings.cache_web_document_ttl,
+    SourceType.YOUTUBE:cache_settings.cache_youtube_document_ttl
+}
 
 async def cleanup(vector_store:PgVectorStore) -> None:
     for url in TEST_URLS:
@@ -115,7 +124,8 @@ async def main():
                     embedding=embeddings[i],
                     content=text
                 )
-            ]
+            ],
+            ttl_hours=TTL_BY_SOURCE_TYPE[source_type]
         )
         for i,(url,source_type,text,metadata) in enumerate(TEST_RECORDS_DATA)
     ]

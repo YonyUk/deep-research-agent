@@ -44,6 +44,7 @@ def make_ingestion(
     source_url: str,
     source_type: SourceType,
     content: str,
+    ttl_hours: int,
     metadata: dict | None = None,
 ) -> DocumentIngestion:
     """Construye un DocumentIngestion con hash y fetched_at consistentes."""
@@ -55,6 +56,7 @@ def make_ingestion(
         content_hash=hashlib.sha256(content.encode("utf-8")).hexdigest(),
         fetched_at=datetime.datetime.now(datetime.UTC).isoformat(),
         metadata=metadata or {},
+        ttl_hours=ttl_hours
     )
 
 async def _configure(conn: AsyncConnection[DictRow]) -> None:
@@ -190,6 +192,7 @@ class TestIngestion:
             test_urls[0],
             SourceType.WEB,
             cat_content,
+            24,
             {"title": "Gatos domésticos", "author": "equipo-mascotas", "lang": "es"},
         )
 
@@ -214,6 +217,7 @@ class TestIngestion:
             test_urls[0],
             SourceType.YOUTUBE,
             cat_v2_content,
+            24,
             {"title": "Gatos domésticos v2", "author": "equipo-mascotas", "lang": "es"},
         )
 
@@ -230,6 +234,7 @@ class TestIngestion:
             test_urls[1],
             SourceType.NEWS,
             quantum_content,
+            24,
             {"title": "Computación cuántica", "author": "equipo-tech", "lang": "es"},
         )
 
@@ -260,7 +265,7 @@ class TestIngestion:
         ingestor:DocumentIngestor,
         short_content:str
     ):
-        short = make_ingestion('no title',test_urls[2], SourceType.TWITTER, short_content)
+        short = make_ingestion('no title',test_urls[2], SourceType.TWITTER, short_content,24)
         result = await ingestor.ingest(short)
 
         assert result.skipped_reason == IngestionSkipReason.CONTENT_TOO_SHORT

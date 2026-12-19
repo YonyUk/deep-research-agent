@@ -105,6 +105,7 @@ def make_ingestion(
     source_url: str,
     source_type: SourceType,
     content: str,
+    ttl_hours: int,
     metadata: dict | None = None,
 ) -> DocumentIngestion:
     """Construye un DocumentIngestion con hash y fetched_at consistentes."""
@@ -116,6 +117,7 @@ def make_ingestion(
         content_hash=hashlib.sha256(content.encode("utf-8")).hexdigest(),
         fetched_at=datetime.datetime.now(datetime.UTC).isoformat(),
         metadata=metadata or {},
+        ttl_hours=ttl_hours
     )
 
 
@@ -168,6 +170,7 @@ async def main() -> None:
             TEST_URLS[0],
             SourceType.WEB,
             CAT_CONTENT,
+            24,
             {"title": "Gatos domésticos", "author": "equipo-mascotas", "lang": "es"},
         )
         result = await ingestor.ingest(cat)
@@ -189,6 +192,7 @@ async def main() -> None:
             TEST_URLS[0],
             SourceType.YOUTUBE,
             cat_v2_content,
+            24,
             {"title": "Gatos domésticos v2", "author": "equipo-mascotas", "lang": "es"},
         )
         result = await ingestor.ingest(cat_v2)
@@ -197,7 +201,7 @@ async def main() -> None:
         assert result.chunks_saved > 0
         cat_chunks_v2 = result.chunks_saved
 
-        short = make_ingestion('no title',TEST_URLS[2], SourceType.TWITTER, SHORT_CONTENT)
+        short = make_ingestion('no title',TEST_URLS[2], SourceType.TWITTER, SHORT_CONTENT,24)
         result = await ingestor.ingest(short)
         print_result("case 4: content too short", result)
         assert result.skipped_reason == IngestionSkipReason.CONTENT_TOO_SHORT
@@ -208,6 +212,7 @@ async def main() -> None:
             TEST_URLS[1],
             SourceType.NEWS,
             QUANTUM_CONTENT,
+            24,
             {"title": "Computación cuántica", "author": "equipo-tech", "lang": "es"},
         )
         result = await ingestor.ingest(quantum)

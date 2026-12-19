@@ -50,12 +50,13 @@ class PgVectorStore(VectorStore):
             await cur.execute(
                 """
                     INSERT INTO documents
-                        (source_url,content_hash,source_type,fetched_at,metadata)
-                    VALUES (%s,%s,%s,%s,%s)
+                        (source_url,content_hash,source_type,fetched_at,metadata,ttl_hours)
+                    VALUES (%s,%s,%s,%s,%s,%s)
                     ON CONFLICT (source_url) DO UPDATE SET
                         content_hash = EXCLUDED.content_hash,
                         fetched_at = EXCLUDED.fetched_at,
-                        metadata = EXCLUDED.metadata
+                        metadata = EXCLUDED.metadata,
+                        ttl_hours = EXCLUDED.ttl_hours
                     WHERE documents.content_hash IS DISTINCT FROM EXCLUDED.content_hash
                     RETURNING source_url
                     """,
@@ -65,6 +66,7 @@ class PgVectorStore(VectorStore):
                     document.source_type,
                     document.fetched_at,
                     Jsonb(document.metadata),
+                    document.ttl_hours
                 ),
             )
 

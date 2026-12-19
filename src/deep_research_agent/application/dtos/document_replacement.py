@@ -16,3 +16,4 @@ class DocumentReplacement:
     fetched_at: str
     metadata: dict
     records: Sequence[DocumentChunkRecord]
+    ttl_hours: int | None
