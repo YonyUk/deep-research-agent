@@ -20,6 +20,7 @@ from deep_research_agent.config.cache import cache_settings
 from deep_research_agent.config.database import database_settings
 from deep_research_agent.config.embeding import embedding_settings
 from deep_research_agent.domain.value_objects.source_type import SourceType
+from deep_research_agent.domain.value_objects.ttl_hours import TTLHours
 from deep_research_agent.domain.value_objects.url import Url
 from deep_research_agent.infrastructure.embedding.fastembed_local import (
     LocalTextEmbedder,
@@ -125,7 +126,7 @@ async def main():
                     content=text
                 )
             ],
-            ttl_hours=TTL_BY_SOURCE_TYPE[source_type]
+            ttl_hours=TTLHours(value=TTL_BY_SOURCE_TYPE[source_type])
         )
         for i,(url,source_type,text,metadata) in enumerate(TEST_RECORDS_DATA)
     ]

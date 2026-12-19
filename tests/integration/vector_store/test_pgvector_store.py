@@ -25,6 +25,7 @@ from deep_research_agent.config.cache import cache_settings
 from deep_research_agent.config.database import database_settings
 from deep_research_agent.config.embeding import embedding_settings
 from deep_research_agent.domain.value_objects.source_type import SourceType
+from deep_research_agent.domain.value_objects.ttl_hours import TTLHours
 from deep_research_agent.domain.value_objects.url import Url
 from deep_research_agent.infrastructure.embedding.fastembed_local import (
     LocalTextEmbedder,
@@ -157,7 +158,7 @@ class TestPgVectorStore:
                         content=text
                     )
                 ],
-                ttl_hours=ttl_by_source_type[source_type]
+                ttl_hours=TTLHours(value=ttl_by_source_type[source_type])
             )
             for i,(url,source_type,text,metadata) in enumerate(test_records_data)
         ]

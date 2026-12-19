@@ -4,8 +4,8 @@ from dataclasses import dataclass
 
 from ..value_objects.document_content import DocumentContent
 from ..value_objects.source_type import SourceType
+from ..value_objects.ttl_hours import TTLHours
 from ..value_objects.url import Url
-
 
 @dataclass(frozen=True)
 class Document:
@@ -20,7 +20,7 @@ class Document:
     metadata: dict
     snippet: str | None = None
     description: str | None = None
-    ttl_hours: int | None = None
+    ttl_hours: TTLHours | None = None
 
 
 @dataclass(frozen=True)

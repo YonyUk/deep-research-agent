@@ -26,6 +26,7 @@ from deep_research_agent.config.ingestor import ingestor_settings
 from deep_research_agent.config.text_splitter import text_splitter_settings
 from deep_research_agent.domain.value_objects.document_content import DocumentContent
 from deep_research_agent.domain.value_objects.source_type import SourceType
+from deep_research_agent.domain.value_objects.ttl_hours import TTLHours
 from deep_research_agent.domain.value_objects.url import Url
 from deep_research_agent.infrastructure.embedding.fastembed_local import (
     LocalTextEmbedder,
@@ -56,7 +57,7 @@ def make_ingestion(
         content_hash=hashlib.sha256(content.encode("utf-8")).hexdigest(),
         fetched_at=datetime.datetime.now(datetime.UTC).isoformat(),
         metadata=metadata or {},
-        ttl_hours=ttl_hours
+        ttl_hours=TTLHours(value=ttl_hours)
     )
 
 async def _configure(conn: AsyncConnection[DictRow]) -> None:

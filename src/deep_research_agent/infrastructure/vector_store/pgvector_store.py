@@ -47,6 +47,9 @@ class PgVectorStore(VectorStore):
             conn.transaction(),
             conn.cursor() as cur,
         ):
+            ttl = None
+            if document.ttl_hours:
+                ttl = document.ttl_hours.value
             await cur.execute(
                 """
                     INSERT INTO documents
@@ -66,7 +69,7 @@ class PgVectorStore(VectorStore):
                     document.source_type,
                     document.fetched_at,
                     Jsonb(document.metadata),
-                    document.ttl_hours
+                    ttl
                 ),
             )
 
