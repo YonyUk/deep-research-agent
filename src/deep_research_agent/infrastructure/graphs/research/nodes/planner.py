@@ -27,6 +27,7 @@ independent sub-questions that can be verified with evidence.
 Rules:
 - Cover DISTINCT angles (definitions, state of the art, comparisons, risks, specific cases). No overlaps.
 - Each sub-question: MAXIMUM {_MAX_WORDS_PER_SUBQUESTION} words. No prefixes like "Sub-question 1:".
+- Each sub-question must keep the minimum context to stay related to the original question.
 
 EXACT output format (no markdown, no quotation marks, no explanations,just json format):
 {{

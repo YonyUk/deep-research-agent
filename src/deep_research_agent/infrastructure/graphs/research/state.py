@@ -89,6 +89,15 @@ class ResearchState(TypedDict, total=False):
     cache_hits: Annotated[list[str], operator.add]
     cache_misses: Annotated[list[str], operator.add]
     syntheses: Annotated[dict[str, str], operator.or_]
+    related_urls: Annotated[dict[str,tuple[bool,int,str,str]],operator.or_]
+    """
+    every document have a list (processed,depth,url,snippet) of urls presents in the document
+    
+     - processed: if it was already processed
+     - depth: the deep of the expanded search (for quotation)
+     - url: the url
+     - snippet: small description of the link
+    """
     draft: str
     critique_passed: bool
     critique_feedback: str
@@ -175,4 +184,5 @@ def build_initial_state(
         "total_tokens": 0,
         "total_cost_usd": 0.0,
         "llm_errors": [],
+        "related_urls":{}
     }

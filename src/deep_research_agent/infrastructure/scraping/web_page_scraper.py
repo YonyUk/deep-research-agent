@@ -32,6 +32,7 @@ class PageScrapingApifyResult(UrlScrapingApifyResult):
     url: str
     metadata: URLMetaDataScrapingApifyResult
     markdown: str
+    links: list[str]
     fetched_at: str = datetime.datetime.now(datetime.UTC).isoformat()
 
     def to_document(self) -> Document:
@@ -45,6 +46,7 @@ class PageScrapingApifyResult(UrlScrapingApifyResult):
             metadata={
                 "author": self.metadata.author,
                 "keywords": self.metadata.keywords,
+                "related_urls": self.links
             },
             ttl_hours=TTLHours(value=cache_settings.cache_web_document_ttl),
         )
@@ -69,11 +71,12 @@ class WebPageScraper(URLScraper[PageScrapingApifyResult]):
             url=raw_data.get("url", ""),
             metadata=self._normalize_metadata(raw_data.get("metadata", {})),
             markdown=raw_data.get("markdown", ""),
+            links=raw_data.get('links',[])
         )
 
     async def scrape(self, url: str) -> PageScrapingApifyResult:
 
-        run_input = {"formats": ["markdown"], "url": url}
+        run_input = {"formats": ["markdown","links"], "url": url}
 
         run = await self._client.actor(self._actor_id).call(run_input=run_input)
         if run:

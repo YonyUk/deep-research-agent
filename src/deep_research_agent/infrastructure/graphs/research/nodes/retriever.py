@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Sequence
+from typing import Sequence
 
 from langgraph.runtime import Runtime
 
@@ -20,9 +20,6 @@ from deep_research_agent.domain.value_objects.ttl_hours import TTLHours
 
 from ..context import ResearchContext
 from ..state import IngestionError, ResearchState, RetrievalError
-
-NODE_NAME = "Retriever"
-
 
 def get_ttl(source_type: SourceType, settings: CacheSettings) -> TTLHours:
     result = {
