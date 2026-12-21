@@ -52,6 +52,7 @@ services:
       - ./scripts:/app/scripts
       - ./credentials:/app/credentials:ro
       - ./tests:/app/tests
+      - ./test_data:/app/test_data
       - ./pytest.ini:/app/pytest.ini:ro
       - fastembed_cache:/app/.cache/fastembed
     # El comando lo define el Dockerfile, pero puedes sobreescribirlo aquí si es necesario.

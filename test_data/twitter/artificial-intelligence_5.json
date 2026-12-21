@@ -1,0 +1,850 @@
+[
+    {
+        "type": "tweet",
+        "id": "2134669664819069060",
+        "url": "https://x.com/NetChoice/status/2134669664819069060",
+        "twitterUrl": "https://twitter.com/NetChoice/status/2134669664819069060",
+        "text": "As colleges adapt to the evolving tech landscape, K-12 must keep up. Ohio State's AI Fluency initiative makes AI a general education requirement starting with the class of 2029, and Miami University now offers a Bachelor of Science in Artificial Intelligence. Students from well-resourced districts can explore AI on their own, while others will fall behind. https://t.co/mtsdMKZBdB",
+        "source": "",
+        "viewCount": 23,
+        "lang": "en",
+        "isReply": false,
+        "conversationId": "2134669664819069060",
+        "isPinned": false,
+        "author": {
+            "type": "user",
+            "userName": "NetChoice",
+            "url": "https://x.com/NetChoice",
+            "twitterUrl": "https://twitter.com/NetChoice",
+            "id": "38054645",
+            "name": "NetChoice",
+            "verifiedType": "Business",
+            "isBlueVerified": false,
+            "profilePicture": "https://pbs.twimg.com/profile_images/1534632720541818880/NVTSXG-p_normal.png",
+            "description": "We fight to make the internet safe for free enterprise and free expression.",
+            "location": "Washington, DC",
+            "followers": 6489,
+            "following": 361,
+            "protected": false,
+            "status": "",
+            "canDm": false,
+            "canMediaTag": false,
+            "statusesCount": 15833,
+            "affiliatesHighlightedLabel": {},
+            "pinnedTweetIds": [
+                "2132868655809429550"
+            ],
+            "professional": {
+                "id": "UHJvZmVzc2lvbmFsOjE0ODkzNDUzMjAwOTM5NDU4NTg=",
+                "rest_id": "1489345320093945858"
+            }
+        },
+        "extendedEntities": {},
+        "card": {
+            "__typename": "Card",
+            "id": "Q2FyZDpodHRwczovL3QuY28vbXRzZE1LWkJkQg==",
+            "legacy": {
+                "__typename": "LegacyCard",
+                "binding_values": [
+                    {
+                        "key": "photo_image_full_size_large",
+                        "value": {
+                            "image_value": {
+                                "height": 419,
+                                "url": "https://pbs.twimg.com/card_img/2134669672154877952/FWSGV0Rj?format=jpg&name=800x419",
+                                "width": 800
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "thumbnail_image",
+                        "value": {
+                            "image_value": {
+                                "height": 150,
+                                "url": "https://pbs.twimg.com/card_img/2134669672154877952/FWSGV0Rj?format=jpg&name=280x150",
+                                "width": 225
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "description",
+                        "value": {
+                            "string_value": "Today, the U.S. House Committee on Education & Workforce is holding a hearing on “Building an AI-Ready America: Higher Education in the Age of AI.” The Committee will consider how […]",
+                            "type": "STRING"
+                        }
+                    },
+                    {
+                        "key": "domain",
+                        "value": {
+                            "string_value": "netchoice.org",
+                            "type": "STRING"
+                        }
+                    },
+                    {
+                        "key": "thumbnail_image_large",
+                        "value": {
+                            "image_value": {
+                                "height": 320,
+                                "url": "https://pbs.twimg.com/card_img/2134669672154877952/FWSGV0Rj?format=jpg&name=800x320_1",
+                                "width": 480
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "summary_photo_image_small",
+                        "value": {
+                            "image_value": {
+                                "height": 202,
+                                "url": "https://pbs.twimg.com/card_img/2134669672154877952/FWSGV0Rj?format=jpg&name=386x202",
+                                "width": 386
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "thumbnail_image_original",
+                        "value": {
+                            "image_value": {
+                                "height": 1707,
+                                "url": "https://pbs.twimg.com/card_img/2134669672154877952/FWSGV0Rj?format=jpg&name=orig",
+                                "width": 2560
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "site",
+                        "value": {
+                            "type": "USER",
+                            "user_value": {
+                                "id_str": "38054645"
+                            }
+                        }
+                    },
+                    {
+                        "key": "photo_image_full_size_small",
+                        "value": {
+                            "image_value": {
+                                "height": 202,
+                                "url": "https://pbs.twimg.com/card_img/2134669672154877952/FWSGV0Rj?format=jpg&name=386x202",
+                                "width": 386
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "summary_photo_image_large",
+                        "value": {
+                            "image_value": {
+                                "height": 419,
+                                "url": "https://pbs.twimg.com/card_img/2134669672154877952/FWSGV0Rj?format=jpg&name=800x419",
+                                "width": 800
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "thumbnail_image_small",
+                        "value": {
+                            "image_value": {
+                                "height": 67,
+                                "url": "https://pbs.twimg.com/card_img/2134669672154877952/FWSGV0Rj?format=jpg&name=100x100",
+                                "width": 100
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "creator",
+                        "value": {
+                            "type": "USER",
+                            "user_value": {
+                                "id_str": "38054645"
+                            }
+                        }
+                    },
+                    {
+                        "key": "thumbnail_image_x_large",
+                        "value": {
+                            "image_value": {
+                                "height": 1366,
+                                "url": "https://pbs.twimg.com/card_img/2134669672154877952/FWSGV0Rj?format=png&name=2048x2048_2_exp",
+                                "width": 2048
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "photo_image_full_size_original",
+                        "value": {
+                            "image_value": {
+                                "height": 1707,
+                                "url": "https://pbs.twimg.com/card_img/2134669672154877952/FWSGV0Rj?format=jpg&name=orig",
+                                "width": 2560
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "vanity_url",
+                        "value": {
+                            "string_value": "netchoice.org",
+                            "type": "STRING"
+                        }
+                    },
+                    {
+                        "key": "photo_image_full_size",
+                        "value": {
+                            "image_value": {
+                                "height": 314,
+                                "url": "https://pbs.twimg.com/card_img/2134669672154877952/FWSGV0Rj?format=jpg&name=600x314",
+                                "width": 600
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "thumbnail_image_color",
+                        "value": {
+                            "type": "IMAGE_COLOR"
+                        }
+                    },
+                    {
+                        "key": "title",
+                        "value": {
+                            "string_value": "The Education Pipeline: K-12 Curricula Must Evolve for the New AI College Experience - NetChoice",
+                            "type": "STRING"
+                        }
+                    },
+                    {
+                        "key": "summary_photo_image_color",
+                        "value": {
+                            "type": "IMAGE_COLOR"
+                        }
+                    },
+                    {
+                        "key": "summary_photo_image_x_large",
+                        "value": {
+                            "image_value": {
+                                "height": 1366,
+                                "url": "https://pbs.twimg.com/card_img/2134669672154877952/FWSGV0Rj?format=png&name=2048x2048_2_exp",
+                                "width": 2048
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "summary_photo_image",
+                        "value": {
+                            "image_value": {
+                                "height": 314,
+                                "url": "https://pbs.twimg.com/card_img/2134669672154877952/FWSGV0Rj?format=jpg&name=600x314",
+                                "width": 600
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "photo_image_full_size_color",
+                        "value": {
+                            "type": "IMAGE_COLOR"
+                        }
+                    },
+                    {
+                        "key": "photo_image_full_size_x_large",
+                        "value": {
+                            "image_value": {
+                                "height": 1366,
+                                "url": "https://pbs.twimg.com/card_img/2134669672154877952/FWSGV0Rj?format=png&name=2048x2048_2_exp",
+                                "width": 2048
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "card_url",
+                        "value": {
+                            "string_value": "https://t.co/mtsdMKZBdB",
+                            "type": "STRING"
+                        }
+                    },
+                    {
+                        "key": "summary_photo_image_original",
+                        "value": {
+                            "image_value": {
+                                "height": 1707,
+                                "url": "https://pbs.twimg.com/card_img/2134669672154877952/FWSGV0Rj?format=jpg&name=orig",
+                                "width": 2560
+                            },
+                            "type": "IMAGE"
+                        }
+                    }
+                ],
+                "name": "summary_large_image",
+                "url": "https://t.co/mtsdMKZBdB"
+            }
+        },
+        "place": {},
+        "entities": {
+            "hashtags": [],
+            "smarttags": [],
+            "symbols": [],
+            "urls": [
+                {
+                    "display_url": "buff.ly/fmPmR10",
+                    "expanded_url": "https://buff.ly/fmPmR10",
+                    "indices": [
+                        359,
+                        382
+                    ],
+                    "url": "https://t.co/mtsdMKZBdB"
+                }
+            ],
+            "user_mentions": []
+        },
+        "isRetweet": false,
+        "isQuote": false,
+        "media": [],
+        "videos": [],
+        "isConversationControlled": false
+    },
+    {
+        "type": "tweet",
+        "id": "2134667631185760421",
+        "url": "https://x.com/MEKU_SI/status/2134667631185760421",
+        "twitterUrl": "https://twitter.com/MEKU_SI/status/2134667631185760421",
+        "text": "Thank you for recognizing the work we’re doing and for your continued support.\n\nWhile there may be similarities in our respective objectives, MEKU SI is developing a broader infrastructure for economic cooperation between human and artificial intelligence.\n\nOur focus extends beyond robotics training. We are building systems for human emulation, intelligence development, human-generated data collection, contribution valuation and verifiable compensation through Solana.\n\nNEURA-1, ANTHROPOS, STREAM, STARGATE and PROJECT TRINITY are all components of that larger vision, currently at different stages of development and verification.\n\nOur commitment is to long-term engineering, measurable progress and real-world utility rather than short-term market performance.\n\nWe welcome other teams working toward a future in which human intelligence remains economically relevant.\n\nThere is room for all of us to build.",
+        "source": "",
+        "viewCount": 10,
+        "lang": "en",
+        "isReply": true,
+        "conversationId": "2134659102668468635",
+        "inReplyToUserId": "1708231212865662976",
+        "inReplyToUsername": "Shafii2012",
+        "isPinned": false,
+        "author": {
+            "type": "user",
+            "userName": "MEKU_SI",
+            "url": "https://x.com/MEKU_SI",
+            "twitterUrl": "https://twitter.com/MEKU_SI",
+            "id": "2026669491787304960",
+            "name": "Meku_SI",
+            "isBlueVerified": true,
+            "profilePicture": "https://pbs.twimg.com/profile_images/2105256663007809537/3ZS6Gq7g_normal.jpg",
+            "description": "Founder & CEO, MEKU SI | Building human emulation, LLMs, neural interfaces & AI operating systems.\n\nAI hires. Humans get paid.\n\nEarth first. Mars next.",
+            "location": "On-Chain",
+            "followers": 340,
+            "following": 176,
+            "protected": false,
+            "status": "",
+            "canDm": false,
+            "canMediaTag": false,
+            "statusesCount": 1122,
+            "affiliatesHighlightedLabel": {},
+            "pinnedTweetIds": [
+                "2128558894888951852"
+            ]
+        },
+        "extendedEntities": {},
+        "card": {},
+        "place": {},
+        "entities": {
+            "hashtags": [],
+            "smarttags": [],
+            "symbols": [],
+            "urls": [],
+            "user_mentions": []
+        },
+        "isRetweet": false,
+        "isQuote": false,
+        "media": [],
+        "videos": [],
+        "isConversationControlled": false
+    },
+    {
+        "type": "tweet",
+        "id": "2134667553603539110",
+        "url": "https://x.com/EndTimeHeadline/status/2134667553603539110",
+        "twitterUrl": "https://twitter.com/EndTimeHeadline/status/2134667553603539110",
+        "text": "⚠️ Microsoft’s AI chief has compared humanity to a FROG IN BOILING WATER, warning that artificial intelligence is advancing exponentially while many people fail to recognize just how rapidly it’s evolving!\n\nMore details below ⬇️\n\n#ArtificialIntelligence #Microsoft #AIWarning #FutureOfHumanity\n\nhttps://t.co/jR99k22Ugu",
+        "source": "",
+        "viewCount": 151,
+        "lang": "en",
+        "isReply": false,
+        "conversationId": "2134667553603539110",
+        "isPinned": false,
+        "author": {
+            "type": "user",
+            "userName": "EndTimeHeadline",
+            "url": "https://x.com/EndTimeHeadline",
+            "twitterUrl": "https://twitter.com/EndTimeHeadline",
+            "id": "299776368",
+            "name": "End Time Headlines",
+            "isBlueVerified": true,
+            "profilePicture": "https://pbs.twimg.com/profile_images/484363427884724225/RS_uF1Ej_normal.jpeg",
+            "description": "A Ministry to provide resources to equip believers and to inform the discerning of the Signs and Seasons in #CurrentEvents. #BibleProphecy #Prophecy #EndTimes",
+            "location": "United States",
+            "followers": 37657,
+            "following": 1549,
+            "protected": false,
+            "status": "",
+            "canDm": false,
+            "canMediaTag": false,
+            "statusesCount": 95914,
+            "affiliatesHighlightedLabel": {},
+            "pinnedTweetIds": [
+                "2132958114630541654"
+            ]
+        },
+        "extendedEntities": {},
+        "card": {
+            "__typename": "Card",
+            "id": "Q2FyZDpodHRwczovL3QuY28valI5OWsyMlVndQ==",
+            "legacy": {
+                "__typename": "LegacyCard",
+                "binding_values": [
+                    {
+                        "key": "photo_image_full_size_large",
+                        "value": {
+                            "image_value": {
+                                "height": 419,
+                                "url": "https://pbs.twimg.com/card_img/2134667549694447616/H2EFRNIR?format=png&name=800x419",
+                                "width": 800
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "thumbnail_image",
+                        "value": {
+                            "image_value": {
+                                "height": 150,
+                                "url": "https://pbs.twimg.com/card_img/2134667549694447616/H2EFRNIR?format=png&name=280x150",
+                                "width": 267
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "domain",
+                        "value": {
+                            "string_value": "endtimeheadlines.org",
+                            "type": "STRING"
+                        }
+                    },
+                    {
+                        "key": "thumbnail_image_large",
+                        "value": {
+                            "image_value": {
+                                "height": 320,
+                                "url": "https://pbs.twimg.com/card_img/2134667549694447616/H2EFRNIR?format=png&name=800x320_1",
+                                "width": 569
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "summary_photo_image_small",
+                        "value": {
+                            "image_value": {
+                                "height": 202,
+                                "url": "https://pbs.twimg.com/card_img/2134667549694447616/H2EFRNIR?format=png&name=386x202",
+                                "width": 386
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "thumbnail_image_original",
+                        "value": {
+                            "image_value": {
+                                "height": 941,
+                                "url": "https://pbs.twimg.com/card_img/2134667549694447616/H2EFRNIR?format=png&name=orig",
+                                "width": 1672
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "site",
+                        "value": {
+                            "type": "USER",
+                            "user_value": {
+                                "id_str": "299776368"
+                            }
+                        }
+                    },
+                    {
+                        "key": "photo_image_full_size_small",
+                        "value": {
+                            "image_value": {
+                                "height": 202,
+                                "url": "https://pbs.twimg.com/card_img/2134667549694447616/H2EFRNIR?format=png&name=386x202",
+                                "width": 386
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "summary_photo_image_large",
+                        "value": {
+                            "image_value": {
+                                "height": 419,
+                                "url": "https://pbs.twimg.com/card_img/2134667549694447616/H2EFRNIR?format=png&name=800x419",
+                                "width": 800
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "thumbnail_image_small",
+                        "value": {
+                            "image_value": {
+                                "height": 81,
+                                "url": "https://pbs.twimg.com/card_img/2134667549694447616/H2EFRNIR?format=png&name=144x144",
+                                "width": 144
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "creator",
+                        "value": {
+                            "type": "USER",
+                            "user_value": {
+                                "id_str": "299776368"
+                            }
+                        }
+                    },
+                    {
+                        "key": "thumbnail_image_x_large",
+                        "value": {
+                            "image_value": {
+                                "height": 941,
+                                "url": "https://pbs.twimg.com/card_img/2134667549694447616/H2EFRNIR?format=png&name=2048x2048_2_exp",
+                                "width": 1672
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "photo_image_full_size_original",
+                        "value": {
+                            "image_value": {
+                                "height": 941,
+                                "url": "https://pbs.twimg.com/card_img/2134667549694447616/H2EFRNIR?format=png&name=orig",
+                                "width": 1672
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "vanity_url",
+                        "value": {
+                            "string_value": "endtimeheadlines.org",
+                            "type": "STRING"
+                        }
+                    },
+                    {
+                        "key": "photo_image_full_size",
+                        "value": {
+                            "image_value": {
+                                "height": 314,
+                                "url": "https://pbs.twimg.com/card_img/2134667549694447616/H2EFRNIR?format=png&name=600x314",
+                                "width": 600
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "thumbnail_image_color",
+                        "value": {
+                            "type": "IMAGE_COLOR"
+                        }
+                    },
+                    {
+                        "key": "title",
+                        "value": {
+                            "string_value": "Microsoft’s AI Chief Says Humans Are \"Frogs Boiling in Water\"",
+                            "type": "STRING"
+                        }
+                    },
+                    {
+                        "key": "summary_photo_image_color",
+                        "value": {
+                            "type": "IMAGE_COLOR"
+                        }
+                    },
+                    {
+                        "key": "summary_photo_image_x_large",
+                        "value": {
+                            "image_value": {
+                                "height": 941,
+                                "url": "https://pbs.twimg.com/card_img/2134667549694447616/H2EFRNIR?format=png&name=2048x2048_2_exp",
+                                "width": 1672
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "summary_photo_image",
+                        "value": {
+                            "image_value": {
+                                "height": 314,
+                                "url": "https://pbs.twimg.com/card_img/2134667549694447616/H2EFRNIR?format=png&name=600x314",
+                                "width": 600
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "photo_image_full_size_color",
+                        "value": {
+                            "type": "IMAGE_COLOR"
+                        }
+                    },
+                    {
+                        "key": "photo_image_full_size_x_large",
+                        "value": {
+                            "image_value": {
+                                "height": 941,
+                                "url": "https://pbs.twimg.com/card_img/2134667549694447616/H2EFRNIR?format=png&name=2048x2048_2_exp",
+                                "width": 1672
+                            },
+                            "type": "IMAGE"
+                        }
+                    },
+                    {
+                        "key": "card_url",
+                        "value": {
+                            "string_value": "https://t.co/jR99k22Ugu",
+                            "type": "STRING"
+                        }
+                    },
+                    {
+                        "key": "summary_photo_image_original",
+                        "value": {
+                            "image_value": {
+                                "height": 941,
+                                "url": "https://pbs.twimg.com/card_img/2134667549694447616/H2EFRNIR?format=png&name=orig",
+                                "width": 1672
+                            },
+                            "type": "IMAGE"
+                        }
+                    }
+                ],
+                "name": "summary_large_image",
+                "url": "https://t.co/jR99k22Ugu"
+            }
+        },
+        "place": {},
+        "entities": {
+            "hashtags": [
+                {
+                    "indices": [
+                        230,
+                        253
+                    ],
+                    "text": "ArtificialIntelligence"
+                },
+                {
+                    "indices": [
+                        254,
+                        264
+                    ],
+                    "text": "Microsoft"
+                },
+                {
+                    "indices": [
+                        265,
+                        275
+                    ],
+                    "text": "AIWarning"
+                },
+                {
+                    "indices": [
+                        276,
+                        293
+                    ],
+                    "text": "FutureOfHumanity"
+                }
+            ],
+            "smarttags": [],
+            "symbols": [],
+            "urls": [
+                {
+                    "display_url": "endtimeheadlines.org/2026/12/micros…",
+                    "expanded_url": "https://endtimeheadlines.org/2026/12/microsofts-ai-chief-says-humans-are-frogs-boiling-in-water/",
+                    "indices": [
+                        295,
+                        318
+                    ],
+                    "url": "https://t.co/jR99k22Ugu"
+                }
+            ],
+            "user_mentions": []
+        },
+        "isRetweet": false,
+        "isQuote": false,
+        "media": [],
+        "videos": [],
+        "isConversationControlled": false
+    },
+    {
+        "type": "tweet",
+        "id": "2134666498798952831",
+        "url": "https://x.com/Iledare/status/2134666498798952831",
+        "twitterUrl": "https://twitter.com/Iledare/status/2134666498798952831",
+        "text": "Your emotional blackmailing with these stories that touch the hearts won’t fly again. You can spend hours on internet using Artificial Intelligence to draw Oduduwa, Ooni, Ile Ife and Oranmiyan dynasty, it is your time you are wasting. Ko kan aiye. \n\nIf your village Oba collected crown from Ile Ife then that is their own cup of tea because Ile Ife is all about supremacy- with sole intention to forcefully suppress other people’s histories and claim same as theirs in order to legitimize their supremacy. \n\nThe day my people in Lagos, through Prince Tajudeen Olusi, wrote a books to say the Ojora royal family migrated from Ekiti and many ile Ife people began to attack him by sponsoring a rejoinder in newspapers that it was Ile Ife they migrated from and not Ekiti, I realized Ile Ife people are all about afemi afemi. They did the same when Awori Onimoba of Lagos came out, went to Otun Moba Ekiti, that they came from same house in Lagos and that Otun Oore left Lagos to established his throne in Ekiti. It shows, yet again, it is about supremacy with sole intention to force and bully everyone to be from ile ife. \n\nIle Ife already established these are their only kings that can be traced to oduduwa/ either true or false- \nOwu, \nKetu\nIla Orangun, \nSabe\nPopo\nBenin\nOyo \n\nSo still including every other Yoruba kings as descendants of Oduduwa or migrants from ile ife? E jo oooooo! \n\nEkiti predated Oduduwa and Ile Ife- fact. Orunmila children founded Ekiti towns and that is well established in Odu Ifa. \n1. Alárá. King of Àrá (Aramoko-Ekiti).\n2. Ajerò. King of Ìjerò-Ekiti.\n3. Onítàjí. King of Ìtàjí-Ekiti.\n4. Ẹlẹ́jẹ̀lú-Mọ̀pẹ́. King of Ìjẹ̀lú-Ekiti.\n5. Ọwáràngún Àga. King of Ìlá-Ọ̀ràngún.\n6. Ọlọ́yẹ̀moyin. Associated with Ìlọ́yẹ / Ọ̀yẹ́ traditions.\n7. Alákégi (Alákéjì). King of Ìkèjì.\n8. Ọlọ́wọ̀. King of Ọ̀wọ̀ (the youngest child. \n\nEkiti already established “Alade Merindinlogun” thousands of years before Oduduwa-\n\nThe Original 16 Kingdoms (Pre-Boundary Adjustment)\n1. Oore of Otun-Ekiti. Paramount ruler of the Moba Kingdom.\n2. Ajero of Ijero-Ekiti. Paramount ruler of the Ijero Kingdom.\n3. Ewi of Ado-Ekiti. Paramount ruler of the Ado Kingdom.\n4. Elekole of Ikole-Ekiti. Paramount ruler of the Egbeoba (Ikole) Kingdom.\n5. Alara of Aramoko-Ekiti. Paramount ruler of the Ara Kingdom.\n6. Alaaye of Efon-Alaaye. Paramount ruler of the Efon Kingdom.\n7. Olojudo of Ido-Ekiti. Paramount ruler of the Ido-Faboro Kingdom.\n8. Deji (Ajapada) of Akure. Paramount ruler of the Akure Kingdom (now capital of Ondo State).\n9. Oloye of Oye-Ekiti. Paramount ruler of the Oye Kingdom.\n10. Ologotun of Ogotun-Ekiti. Paramount ruler of the Ogotun Kingdom.\n11. Owa-Ooye (Oloja-Oke) of Okemesi-Ekiti. Paramount ruler of Okemesi (Imesi-Igbodo).\n12. Owalobo of Obo. Paramount ruler of Obo-Ayegunle (now in Ekiti LGA, Kwara State).\n13. Arinjale of Ise-Ekiti. Paramount ruler of the Ise Kingdom.\n14. Onitaji of Itaji-Ekiti. Paramount ruler of the Itaji Kingdom.\n15. Onisan of Isan-Ekiti. Paramount ruler of the Isan Kingdom.\n16. Ogoga (or Olukere) of Ikere-Ekiti. Paramount ruler of the Ikere Kingdom.\n\nAs a matter of fact, many scholars believe Ile Ife is a creation of Ekiti people. Meaning Ekiti founded Ile Ife- so how can Ekiti come from ile Ife? Ko make sense. I wonder how many children Oduduwa himself had to have produced all the Obas in Yorubaland- funny talk. \n\nSo please keep your ile Ife centric to yourself.",
+        "source": "",
+        "viewCount": 39,
+        "lang": "en",
+        "isReply": true,
+        "conversationId": "2134483903587237928",
+        "inReplyToUserId": "1737472426357735424",
+        "inReplyToUsername": "Achilles0055199",
+        "possiblySensitive": false,
+        "isPinned": false,
+        "author": {
+            "type": "user",
+            "userName": "Iledare",
+            "url": "https://x.com/Iledare",
+            "twitterUrl": "https://twitter.com/Iledare",
+            "id": "232438007",
+            "name": "Ghost Offspring’s DNA(GOD)",
+            "isBlueVerified": true,
+            "profilePicture": "https://pbs.twimg.com/profile_images/1990634619847221249/YBqbqH9V_normal.jpg",
+            "description": "Insults, judgments, labels Ibo place on Yoruba are reflections of their own inner turmoil, insecurities, past traumas, rather than accurate description of us.",
+            "location": "World HeadQuarters ",
+            "followers": 974,
+            "following": 413,
+            "protected": false,
+            "status": "",
+            "canDm": false,
+            "canMediaTag": false,
+            "statusesCount": 46162,
+            "affiliatesHighlightedLabel": {},
+            "pinnedTweetIds": [
+                "1957335098916761817"
+            ]
+        },
+        "extendedEntities": {},
+        "card": {},
+        "place": {},
+        "entities": {
+            "hashtags": [],
+            "smarttags": [],
+            "symbols": [],
+            "urls": [],
+            "user_mentions": []
+        },
+        "isRetweet": false,
+        "isQuote": false,
+        "media": [],
+        "videos": [],
+        "isConversationControlled": false
+    },
+    {
+        "type": "tweet",
+        "id": "2134666496357888321",
+        "url": "https://x.com/Patriots_k9_USA/status/2134666496357888321",
+        "twitterUrl": "https://twitter.com/Patriots_k9_USA/status/2134666496357888321",
+        "text": "👽🔥 THE ALIEN IN THE MACHINE: WHO OR WHAT IS REALLY PULLING THE STRINGS?\n\n#TheAlienInTheMachine #ArtificialIntelligence #BeyondHuman #Technology #UncensoredKnowledge\n\nWhat if the greatest mystery of our time isn't whether extraterrestrial intelligence exists… but whether something entirely different is emerging inside the machines we are building?\n\n🤖 ARE WE CREATING INTELLIGENCE — OR OPENING A DOOR WE DON'T FULLY UNDERSTAND?\n\nLet's take this conversation beyond the headlines.\n\n🛸 QUESTIONS THAT DESERVE ANSWERS:\n\n1. Is artificial intelligence simply advanced programming, or could machine intelligence eventually develop something resembling independent awareness?\n\n2. Could extraterrestrial intelligence be observing humanity through our technological evolution? What evidence would actually support that possibility?\n\n3. What happens when AI connects robotics, satellites, military systems, neural interfaces, and global communication networks?\n\n4. Who controls the machine when the machine becomes smarter than the people operating it?\n\n5. Are we witnessing the birth of a new technological era — or creating a dependency we may never escape?\n\n6. Could the greatest threat be neither aliens nor AI, but the humans controlling both the technology and the information surrounding it?\n\n🔥 THE CONTROVERSIAL QUESTION:\n\nWhat if the real mystery isn't what's out there in the universe… but what we're allowing to emerge right here on Earth?\n\nNo blind faith. No automatic dismissal. Bring evidence, challenge assumptions, and question everything.\n\n🎙️ JOIN THE LIVE X SPACE!\n\nCome debate the possibilities, expose the unanswered questions, and explore the boundary between science fiction and tomorrow's reality.\n\nFollow and join @Patriots_K9_USA\n\nLess division. More solutions. Uncensored knowledge.\n\n👽 THE MACHINE IS EVOLVING. ARE WE READY TO ASK WHO — OR WHAT — IS BEHIND IT?",
+        "source": "",
+        "viewCount": 46,
+        "lang": "en",
+        "isReply": false,
+        "conversationId": "2134666496357888321",
+        "isPinned": false,
+        "author": {
+            "type": "user",
+            "userName": "Patriots_k9_USA",
+            "url": "https://x.com/Patriots_k9_USA",
+            "twitterUrl": "https://twitter.com/Patriots_k9_USA",
+            "id": "4912744989",
+            "name": "K9_🇺🇸_Patriots",
+            "isBlueVerified": true,
+            "profilePicture": "https://pbs.twimg.com/profile_images/2131598485371703296/X75QaVY-_normal.jpg",
+            "description": "#spacesHost 4 Generations of k-9 Patriots \nGSD,Malinois for People, military, police. Veterans PTSD Group, Married to All About Music . God is in our Hearts.",
+            "location": "USA",
+            "followers": 10837,
+            "following": 8782,
+            "protected": false,
+            "status": "",
+            "canDm": false,
+            "canMediaTag": false,
+            "statusesCount": 8236,
+            "affiliatesHighlightedLabel": {},
+            "pinnedTweetIds": [
+                "1928273798488273265"
+            ],
+            "professional": {
+                "id": "UHJvZmVzc2lvbmFsOjE1MTUxNDMxNzk1OTQ1MjI2MjQ=",
+                "rest_id": "1515143179594522624"
+            }
+        },
+        "extendedEntities": {},
+        "card": {},
+        "place": {},
+        "entities": {
+            "hashtags": [
+                {
+                    "indices": [
+                        73,
+                        94
+                    ],
+                    "text": "TheAlienInTheMachine"
+                },
+                {
+                    "indices": [
+                        95,
+                        118
+                    ],
+                    "text": "ArtificialIntelligence"
+                },
+                {
+                    "indices": [
+                        119,
+                        131
+                    ],
+                    "text": "BeyondHuman"
+                },
+                {
+                    "indices": [
+                        132,
+                        143
+                    ],
+                    "text": "Technology"
+                },
+                {
+                    "indices": [
+                        144,
+                        164
+                    ],
+                    "text": "UncensoredKnowledge"
+                }
+            ],
+            "smarttags": [],
+            "symbols": [],
+            "urls": [],
+            "user_mentions": [
+                {
+                    "id_str": "4912744989",
+                    "indices": [
+                        1727,
+                        1743
+                    ],
+                    "screen_name": "Patriots_K9_USA"
+                }
+            ]
+        },
+        "isRetweet": false,
+        "isQuote": false,
+        "media": [],
+        "videos": [],
+        "isConversationControlled": false
+    }
+]
