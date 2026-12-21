@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from urllib.parse import urlparse,unquote,urljoin
 import asyncio
 from typing import Sequence
 
+from courlan import lang_filter
+from langdetect import detect
 from langgraph.runtime import Runtime
 
 from deep_research_agent.application.dtos.document_ingestion import DocumentIngestion
@@ -19,7 +22,19 @@ from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.domain.value_objects.ttl_hours import TTLHours
 
 from ..context import ResearchContext
-from ..state import IngestionError, ResearchState, RetrievalError
+from ..state import IngestionError, RelatedUrl, ResearchState, RetrievalError
+
+def get_related_urls(source_url:str,depth,urls:list[str]) -> list[RelatedUrl]:
+    # gets the language code
+    lang_code:str = detect(source_url)
+    # filters the urls by language code
+    links = [url for url in urls if lang_filter(url=url,language=lang_code,strict=True)]
+    # gets the final component
+    clean_links_splitted = [[s for s in urlparse(link).path.split('/') if s] for link in links]
+    clean_parts = [unquote(parts[-1]) for parts in clean_links_splitted if parts]
+
+    result = []
+    return result
 
 def get_ttl(source_type: SourceType, settings: CacheSettings) -> TTLHours:
     result = {
