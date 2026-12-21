@@ -17,11 +17,14 @@ from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.domain.value_objects.ttl_hours import TTLHours
 from deep_research_agent.domain.value_objects.url import Url
 from deep_research_agent.infrastructure.scraping.url_scraper import URLScraper
-from deep_research_agent.infrastructure.scraping.url_scraping_apify_result import UrlScrapingApifyResult
+from deep_research_agent.infrastructure.scraping.url_scraping_apify_result import (
+    UrlScrapingApifyResult,
+)
 
 from ...exceptions import ScrapingError
 from ..scraping_apify_result import ScrapingApifyResult
 from ..web_scraper import WebScraper
+
 
 @dataclass(frozen=True)
 class URLTwitterScrapingApifyResult(UrlScrapingApifyResult):
@@ -53,6 +56,7 @@ class URLTwitterScrapingApifyResult(UrlScrapingApifyResult):
             },
             ttl_hours=TTLHours(value=cache_settings.cache_twitter_document_ttl),
         )
+
 
 @dataclass(frozen=True)
 class TwitterUserScrapingApifyResult:
@@ -153,8 +157,8 @@ class TwitterScraper(WebScraper[TwitterScrapingApifyResult]):
             return [self._normalize(result) async for result in raw_results]
         raise ScrapingError(f"Couldn't get results for query '{query}'")
 
-class UrlTwitterScraper(URLScraper[URLTwitterScrapingApifyResult]):
 
+class UrlTwitterScraper(URLScraper[URLTwitterScrapingApifyResult]):
     def __init__(self) -> None:
         self._client = ApifyClientAsync(apify_settings.apify_api_token)
         self._actor_id = apify_settings.twitter_apify_actor_id
@@ -189,15 +193,11 @@ class UrlTwitterScraper(URLScraper[URLTwitterScrapingApifyResult]):
 
     async def scrape(self, url: str) -> URLTwitterScrapingApifyResult:
 
-        run_input = {
-            "maxItems":1,
-            "sort":"Latest",
-            "startUrls":[url]
-        }
+        run_input = {"maxItems": 1, "sort": "Latest", "startUrls": [url]}
 
         run = await self._client.actor(self._actor_id).call(run_input=run_input)
         if run:
             dataset_id = run.default_dataset_id
             raw_results = self._client.dataset(dataset_id).iterate_items()
-            return [self._normalize(result) async for result in raw_results][0]
-        raise ScrapingError(f"Couldn't get results for url '{url}'")        
+            return [self._normalize(result) async for result in raw_results][0]  # noqa: RUF015
+        raise ScrapingError(f"Couldn't get results for url '{url}'")

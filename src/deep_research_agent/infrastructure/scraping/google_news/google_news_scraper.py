@@ -37,7 +37,7 @@ class GoogleNewsScrapingApifyResult(ScrapingApifyResult):
             source_url=doc.source_url,
             description=doc.description,
             fetched_at=doc.fetched_at,
-            metadata={"source": self.source},
+            metadata={"source": self.source,**doc.metadata},
             ttl_hours=TTLHours(value=cache_settings.cache_google_news_document_ttl),
         )
 

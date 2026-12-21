@@ -1,15 +1,17 @@
 from __future__ import annotations
 
-from urllib.parse import urlparse,unquote,urljoin
 import asyncio
-from typing import Sequence
+from collections.abc import Sequence
+from urllib.parse import unquote, urlparse
 
+from multimark import markdown_to_plaintext
 from courlan import lang_filter
 from langdetect import detect
 from langgraph.runtime import Runtime
 
 from deep_research_agent.application.dtos.document_ingestion import DocumentIngestion
 from deep_research_agent.application.dtos.ingest_result import IngestResult
+from deep_research_agent.application.ports.subquery_selector import SubQuerySelector
 from deep_research_agent.application.services.ingestion.document_ingestor import (
     DocumentIngestor,
 )
@@ -17,24 +19,63 @@ from deep_research_agent.application.services.ingestion.ingestion_skip_reason im
     IngestionSkipReason,
 )
 from deep_research_agent.config.cache import CacheSettings
+from deep_research_agent.config.research_agent import ResearchAgentSettings
 from deep_research_agent.domain.entities.document import Document
 from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.domain.value_objects.ttl_hours import TTLHours
 
 from ..context import ResearchContext
-from ..state import IngestionError, RelatedUrl, ResearchState, RetrievalError
+from ..state import IngestionError, RelatedUrl, ResearchState, RetrievalError, SubQuestion
 
-def get_related_urls(source_url:str,depth,urls:list[str]) -> list[RelatedUrl]:
+NODE_NAME = "Retriever"
+
+
+async def get_related_urls(
+    original_subquestion:SubQuestion,
+    source_url: str,
+    urls: list[str],
+    depth:int,
+    selector:SubQuerySelector,
+    settings: ResearchAgentSettings
+) -> list[RelatedUrl]:
     # gets the language code
-    lang_code:str = detect(source_url)
+    lang_code: str|None = None
+    try:
+        lang_code = detect(source_url)
+    except Exception:
+        pass
     # filters the urls by language code
-    links = [url for url in urls if lang_filter(url=url,language=lang_code,strict=True)]
+    links = {
+        index:url for index,url in enumerate(urls) if lang_filter(url=url, language=lang_code, strict=lang_code is not None)
+    }
     # gets the final component
-    clean_links_splitted = [[s for s in urlparse(link).path.split('/') if s] for link in links]
-    clean_parts = [unquote(parts[-1]) for parts in clean_links_splitted if parts]
+    clean_links_splitted = {
+        index: [s for s in urlparse(link).path.split("/") if s] for index,link in links.items()
+    }
+    clean_parts = {
+        index: unquote(parts[-1]).replace("/", " ").replace("-", " ").replace("_", " ")
+        for index,parts in clean_links_splitted.items()
+        if parts
+    }
+    real_url_to_sub_query = {
+        sub_search:links[index] for index,sub_search in clean_parts.items()
+    }
+    selected_sub_queries = await selector.select(
+        query=original_subquestion['text'],
+        sub_queries=list(real_url_to_sub_query.keys()),
+        max_results=settings.research_agent_max_subqueries,
+        threshold=settings.research_agent_subqueries_threshold
+    )
+    return [
+        RelatedUrl(
+            processed=False,
+            depth=depth+1,
+            url=real_url_to_sub_query[subquery],
+            subquestion_id=original_subquestion["id"]
+        )
+        for subquery in selected_sub_queries
+    ]
 
-    result = []
-    return result
 
 def get_ttl(source_type: SourceType, settings: CacheSettings) -> TTLHours:
     result = {
@@ -56,7 +97,7 @@ async def _ingest_one(
             title=document.title,
             source_type=document.source_type.value,
             source_url=document.source_url.value,
-            content=document.content.value,
+            content=markdown_to_plaintext(document.content.value),
             fetched_at=document.fetched_at,
             metadata=document.metadata,
             ttl_hours=document.ttl_hours
@@ -133,6 +174,7 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> Resear
     sub_questions_results = await asyncio.gather(
         *retrieval_tasks, return_exceptions=True
     )
+    subsearch_jobs = []
     for sub_question, results in zip(sub_questions, sub_questions_results):
         if isinstance(results, BaseException):
             error_message = ""
@@ -146,7 +188,26 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> Resear
                 )
             )
         else:
+            for result in results:
+                if result.source_type == SourceType.WEB:
+                    subsearch_jobs.append(get_related_urls(
+                        sub_question,
+                        result.source_url.value,
+                        result.metadata['related_urls'],
+                        0,
+                        runtime.context.subquery_selector,
+                        runtime.context.settings
+                    ))
             documents.extend(results)
-
     ingestion_errors = await _ingest_data(documents, runtime.context)
-    return {"retrieval_errors": retrieval_errors, "ingestion_errors": ingestion_errors}
+    subsearchs_lists = await asyncio.gather(*subsearch_jobs,return_exceptions=True)
+    related_urls:list[RelatedUrl] = []
+    for subsearch_list in subsearchs_lists:
+        if subsearch_list and not isinstance(subsearch_list,BaseException):
+            related_urls.extend(subsearch_list)
+
+    return {
+        "retrieval_errors": retrieval_errors, 
+        "ingestion_errors": ingestion_errors,
+        "related_urls":related_urls
+    }

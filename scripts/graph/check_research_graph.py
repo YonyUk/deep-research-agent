@@ -74,6 +74,7 @@ from deep_research_agent.infrastructure.scraping.reddit.reddit_scraper import Re
 from deep_research_agent.infrastructure.scraping.twitter.twitter_scraper import TwitterScraper
 from deep_research_agent.infrastructure.scraping.url_content_retrievers import BaseContentRetriever
 from deep_research_agent.infrastructure.scraping.youtube.youtube_scraper import YoutubeScraper
+from deep_research_agent.infrastructure.subquery_selector.fastembed_subquery_selector import FastEmbedSubQuerySelector
 from deep_research_agent.infrastructure.text_splitters.text_splitter_type import TextSplitterType
 from deep_research_agent.infrastructure.vector_store.pgvector_store import PgVectorStore
 from deep_research_agent.infrastructure.text_splitters.text_splitters import get_text_splitter
@@ -81,8 +82,8 @@ from deep_research_agent.application.ports.data_retriever import DataRetriever
 
 VALID_SUBQUESTIONS = json.dumps({
     "q1": "¿Qué es la computación cuántica?",
-    "q2": "¿Cuáles son sus aplicaciones actuales?",
-    "q3": "¿Qué riesgos implica para la criptografía?",
+    "q2": "¿Cuáles son sus aplicaciones actuales de la computacion cuantica?",
+    "q3": "¿Qué riesgos implica para la criptografía la computacion cuantica?",
 })
 
 TEST_QUERY = "¿Impacto de la computación cuántica en la criptografía?"
@@ -193,7 +194,8 @@ def make_context(
         settings=research_agent_settings,
         data_retriever=data_retriever,
         cache_settings=cache_settings,
-        ingestor_settings=ingestor_settings
+        ingestor_settings=ingestor_settings,
+        subquery_selector=FastEmbedSubQuerySelector(LocalTextEmbedder(embedding_model_name=embedding_settings.embedding_model))
     )
 
 async def part1_graph_with_fake_llm() -> None:
@@ -206,11 +208,11 @@ async def part1_graph_with_fake_llm() -> None:
     graph = build_research_graph(checkpointer=InMemorySaver())
     data_retriever = WebDataRetriever(
         web_scrapers=[
-            (5,YoutubeScraper()),
+            # (5,YoutubeScraper()),
             (5,GoogleSearchScraper()),
             (5,GoogleNewsScraper()),
-            (5,RedditScraper()),
-            (5,TwitterScraper())
+            # (5,RedditScraper()),
+            # (5,TwitterScraper())
         ],
         url_scraper=BaseContentRetriever()
     )
@@ -332,11 +334,11 @@ async def part2_agent_with_postgres() -> None:
     checkpointer = await create_postgres_checkpointer(pool)
     data_retriever = WebDataRetriever(
         web_scrapers=[
-            (5,YoutubeScraper()),
+            # (5,YoutubeScraper()),
             (5,GoogleSearchScraper()),
             (5,GoogleNewsScraper()),
-            (5,RedditScraper()),
-            (5,TwitterScraper())
+            # (5,RedditScraper()),
+            # (5,TwitterScraper())
         ],
         url_scraper=BaseContentRetriever()
     )

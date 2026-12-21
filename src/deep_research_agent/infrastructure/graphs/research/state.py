@@ -82,9 +82,11 @@ class UnsupportedClaim(TypedDict):
 
 
 class RelatedUrl(TypedDict):
-    processed:bool
-    depth:int
-    url:str
+    processed: bool
+    depth: int
+    url: str
+    subquestion_id:str
+
 
 class ResearchState(TypedDict, total=False):
     query: str
@@ -94,7 +96,7 @@ class ResearchState(TypedDict, total=False):
     cache_hits: Annotated[list[str], operator.add]
     cache_misses: Annotated[list[str], operator.add]
     syntheses: Annotated[dict[str, str], operator.or_]
-    related_urls: Annotated[dict[str,list[RelatedUrl]],operator.or_]
+    related_urls: Annotated[list[RelatedUrl], operator.add]
     draft: str
     critique_passed: bool
     critique_feedback: str
@@ -181,5 +183,5 @@ def build_initial_state(
         "total_tokens": 0,
         "total_cost_usd": 0.0,
         "llm_errors": [],
-        "related_urls":{}
+        "related_urls": [],
     }
