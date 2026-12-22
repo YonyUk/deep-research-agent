@@ -85,7 +85,7 @@ class RelatedUrl(TypedDict):
     processed: bool
     depth: int
     url: str
-    subquestion_id:str
+    subquestion_id: str
 
 
 class ResearchState(TypedDict, total=False):

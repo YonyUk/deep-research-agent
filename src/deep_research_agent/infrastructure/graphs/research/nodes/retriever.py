@@ -1,13 +1,15 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from collections.abc import Sequence
 from urllib.parse import unquote, urlparse
 
-from multimark import markdown_to_plaintext
+import secnorm
 from courlan import lang_filter
-from langdetect import detect
+from langdetect import LangDetectException, detect
 from langgraph.runtime import Runtime
+from multimark import markdown_to_plaintext
 
 from deep_research_agent.application.dtos.document_ingestion import DocumentIngestion
 from deep_research_agent.application.dtos.ingest_result import IngestResult
@@ -25,53 +27,76 @@ from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.domain.value_objects.ttl_hours import TTLHours
 
 from ..context import ResearchContext
-from ..state import IngestionError, RelatedUrl, ResearchState, RetrievalError, SubQuestion
+from ..state import (
+    IngestionError,
+    RelatedUrl,
+    ResearchState,
+    RetrievalError,
+    SubQuestion,
+)
 
 NODE_NAME = "Retriever"
 
+logger = logging.getLogger(__name__)
+
+
+def clean_text(text: str) -> str:
+    result = secnorm.normalize(text, preset="nlp_preprocessing")
+    cleaned = result.normalized_text
+    # second pass
+    cleaned = markdown_to_plaintext(cleaned)
+    result = secnorm.normalize(cleaned, preset="nlp_preprocessing")
+    return result.normalized_text
+
 
 async def get_related_urls(
-    original_subquestion:SubQuestion,
+    original_subquestion: SubQuestion,
     source_url: str,
     urls: list[str],
-    depth:int,
-    selector:SubQuerySelector,
-    settings: ResearchAgentSettings
+    depth: int,
+    selector: SubQuerySelector,
+    settings: ResearchAgentSettings,
 ) -> list[RelatedUrl]:
     # gets the language code
-    lang_code: str|None = None
+    lang_code: str | None = None
     try:
         lang_code = detect(source_url)
-    except Exception:
-        pass
+    except LangDetectException as ex:
+        logger.debug(
+            f"Couldn't detect language code for document {source_url}",
+            extra={"error_message": str(ex)},
+        )
     # filters the urls by language code
     links = {
-        index:url for index,url in enumerate(urls) if lang_filter(url=url, language=lang_code, strict=lang_code is not None)
+        index: url
+        for index, url in enumerate(urls)
+        if lang_filter(url=url, language=lang_code, strict=lang_code is not None)
     }
     # gets the final component
     clean_links_splitted = {
-        index: [s for s in urlparse(link).path.split("/") if s] for index,link in links.items()
+        index: [s for s in urlparse(link).path.split("/") if s]
+        for index, link in links.items()
     }
     clean_parts = {
         index: unquote(parts[-1]).replace("/", " ").replace("-", " ").replace("_", " ")
-        for index,parts in clean_links_splitted.items()
+        for index, parts in clean_links_splitted.items()
         if parts
     }
     real_url_to_sub_query = {
-        sub_search:links[index] for index,sub_search in clean_parts.items()
+        sub_search: links[index] for index, sub_search in clean_parts.items()
     }
     selected_sub_queries = await selector.select(
-        query=original_subquestion['text'],
+        query=original_subquestion["text"],
         sub_queries=list(real_url_to_sub_query.keys()),
         max_results=settings.research_agent_max_subqueries,
-        threshold=settings.research_agent_subqueries_threshold
+        threshold=settings.research_agent_subqueries_threshold,
     )
     return [
         RelatedUrl(
             processed=False,
-            depth=depth+1,
+            depth=depth + 1,
             url=real_url_to_sub_query[subquery],
-            subquestion_id=original_subquestion["id"]
+            subquestion_id=original_subquestion["id"],
         )
         for subquery in selected_sub_queries
     ]
@@ -97,7 +122,7 @@ async def _ingest_one(
             title=document.title,
             source_type=document.source_type.value,
             source_url=document.source_url.value,
-            content=markdown_to_plaintext(document.content.value),
+            content=clean_text(document.content.value),
             fetched_at=document.fetched_at,
             metadata=document.metadata,
             ttl_hours=document.ttl_hours
@@ -148,7 +173,7 @@ async def _ingest_data(
     return errors
 
 
-async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> ResearchState:
+async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
     sub_questions = state.get("sub_questions")
 
     if not sub_questions:
@@ -190,24 +215,26 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> Resear
         else:
             for result in results:
                 if result.source_type == SourceType.WEB:
-                    subsearch_jobs.append(get_related_urls(
-                        sub_question,
-                        result.source_url.value,
-                        result.metadata['related_urls'],
-                        0,
-                        runtime.context.subquery_selector,
-                        runtime.context.settings
-                    ))
+                    subsearch_jobs.append(
+                        get_related_urls(
+                            sub_question,
+                            result.source_url.value,
+                            result.metadata["related_urls"],
+                            0,
+                            runtime.context.subquery_selector,
+                            runtime.context.settings,
+                        )
+                    )
             documents.extend(results)
     ingestion_errors = await _ingest_data(documents, runtime.context)
-    subsearchs_lists = await asyncio.gather(*subsearch_jobs,return_exceptions=True)
-    related_urls:list[RelatedUrl] = []
+    subsearchs_lists = await asyncio.gather(*subsearch_jobs, return_exceptions=True)
+    related_urls: list[RelatedUrl] = []
     for subsearch_list in subsearchs_lists:
-        if subsearch_list and not isinstance(subsearch_list,BaseException):
+        if subsearch_list and not isinstance(subsearch_list, BaseException):
             related_urls.extend(subsearch_list)
 
     return {
-        "retrieval_errors": retrieval_errors, 
+        "retrieval_errors": retrieval_errors,
         "ingestion_errors": ingestion_errors,
-        "related_urls":related_urls
+        "related_urls": related_urls,
     }

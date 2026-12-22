@@ -1,17 +1,13 @@
 from __future__ import annotations
 
-from abc import ABC,abstractmethod
-from typing import Sequence
+from abc import ABC, abstractmethod
+from collections.abc import Sequence
+
 
 class SubQuerySelector(ABC):
-
     @abstractmethod
     async def select(
-        self,
-        query:str,
-        sub_queries:Sequence[str],
-        max_results:int,
-        threshold:float
+        self, query: str, sub_queries: Sequence[str], max_results: int, threshold: float
     ) -> Sequence[str]:
         """
         Gets the top 'max_results' sub-queries that fits with the given query
@@ -21,7 +17,7 @@ class SubQuerySelector(ABC):
             sub_queries (Sequence[str]):
             max_results (int):
             threshold (float): minimun semantic fit necessary
-        
+
         Returns:
             Sequence[str]:
         """

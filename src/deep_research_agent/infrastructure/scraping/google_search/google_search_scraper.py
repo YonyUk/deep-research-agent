@@ -34,7 +34,11 @@ class GoogleSearchScrapingApifyResult(ScrapingApifyResult):
             source_url=doc.source_url,
             description=doc.description,
             fetched_at=doc.fetched_at,
-            metadata={"position": self.position, "snippet": self.snippet,**doc.metadata},
+            metadata={
+                "position": self.position,
+                "snippet": self.snippet,
+                **doc.metadata,
+            },
             ttl_hours=TTLHours(value=cache_settings.cache_web_document_ttl),
         )
 

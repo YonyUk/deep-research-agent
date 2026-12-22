@@ -6,9 +6,9 @@ from uuid import UUID
 from deep_research_agent.application.ports.data_retriever import DataRetriever
 from deep_research_agent.application.ports.document_cache import DocumentCache
 from deep_research_agent.application.ports.llm_model import LLMModel
+from deep_research_agent.application.ports.subquery_selector import SubQuerySelector
 from deep_research_agent.application.ports.text_embeder import TextEmbedder
 from deep_research_agent.application.ports.text_splitter import TextSplitter
-from deep_research_agent.application.ports.subquery_selector import SubQuerySelector
 from deep_research_agent.application.ports.vector_store import VectorStore
 from deep_research_agent.config.cache import CacheSettings
 from deep_research_agent.config.ingestor import IngestorSettings
