@@ -7,36 +7,17 @@ import uuid
 
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph.state import RunnableConfig
-from pgvector.psycopg import register_vector_async
-from psycopg import AsyncConnection
-from psycopg.rows import DictRow, dict_row
-from psycopg_pool import AsyncConnectionPool, PoolTimeout
-from redis.asyncio import ConnectionPool
 
-from deep_research_agent.application.dtos.llm_request import LLMRequest
 from deep_research_agent.application.dtos.llm_response import (
-    LLMResponse,
     LLMResponseError,
-    LLMResponseUsageMetadata,
 )
 from deep_research_agent.application.dtos.llm_response_error_type import (
     LLMResponseErrorType,
 )
-from deep_research_agent.application.ports.llm_model import LLMModel
-from deep_research_agent.config.database import database_settings
-from deep_research_agent.config.embeding import embedding_settings
 from deep_research_agent.config.encryption import encryption_settings
-from deep_research_agent.config.llm import llm_settings
-from deep_research_agent.config.redis import redis_settings
-from deep_research_agent.config.text_splitter import text_splitter_settings
-from deep_research_agent.config.research_agent import research_agent_settings
-from deep_research_agent.config.cache import cache_settings
-from deep_research_agent.config.ingestor import ingestor_settings
 from deep_research_agent.domain.entities.research_session import ResearchSession
 from deep_research_agent.domain.entities.user import User
-from deep_research_agent.domain.repositories.research_session import (
-    ResearchSessionRepository,
-)
+
 from deep_research_agent.domain.value_objects.email import Email
 from deep_research_agent.domain.value_objects.research_session_status import (
     ResearchSessionStatus,
@@ -45,10 +26,7 @@ from deep_research_agent.infrastructure.agents.research_agent import (
     LangGraphResearchAgent,
 )
 from deep_research_agent.infrastructure.data_retriever.web_data_retriever import WebDataRetriever
-from deep_research_agent.infrastructure.document_cache.redis import RedisDocumentCache
-from deep_research_agent.infrastructure.embedding.fastembed_local import (
-    LocalTextEmbedder,
-)
+
 from deep_research_agent.infrastructure.encryption.multi_fernet import (
     MultiFernetEncryptionService,
 )
@@ -58,10 +36,7 @@ from deep_research_agent.infrastructure.graphs.research.builder import (
 from deep_research_agent.infrastructure.graphs.research.checkpointer import (
     create_postgres_checkpointer,
 )
-from deep_research_agent.infrastructure.graphs.research.context import ResearchContext
 from deep_research_agent.infrastructure.graphs.research.state import build_initial_state
-from deep_research_agent.infrastructure.llms.llm_type import LLMType
-from deep_research_agent.infrastructure.llms.llms import get_llm
 from deep_research_agent.infrastructure.persistence.postgres_research_session_repository import (
     PostgresResearchSessionRepository,
 )
@@ -74,11 +49,11 @@ from deep_research_agent.infrastructure.scraping.reddit.reddit_scraper import Re
 from deep_research_agent.infrastructure.scraping.twitter.twitter_scraper import TwitterScraper
 from deep_research_agent.infrastructure.scraping.url_content_retrievers import BaseContentRetriever
 from deep_research_agent.infrastructure.scraping.youtube.youtube_scraper import YoutubeScraper
-from deep_research_agent.infrastructure.subquery_selector.fastembed_subquery_selector import FastEmbedSubQuerySelector
-from deep_research_agent.infrastructure.text_splitters.text_splitter_type import TextSplitterType
-from deep_research_agent.infrastructure.vector_store.pgvector_store import PgVectorStore
-from deep_research_agent.infrastructure.text_splitters.text_splitters import get_text_splitter
-from deep_research_agent.application.ports.data_retriever import DataRetriever
+
+from .utils.fake_llm import FakeLLM
+from .utils.pool import create_connection_pool
+from .utils.context import make_context
+from .utils.data_retriever import get_data_retriever
 
 VALID_SUBQUESTIONS = json.dumps({
     "q1": "¿Qué es la computación cuántica?",
@@ -88,42 +63,6 @@ VALID_SUBQUESTIONS = json.dumps({
 
 TEST_QUERY = "¿Impacto de la computación cuántica en la criptografía?"
 
-class FakeLLM(LLMModel):
-    def __init__(
-        self,
-        *,
-        content: str = "",
-        error: LLMResponseError | None = None,
-        raises: Exception | None = None,
-        tokens_in: int = 100,
-        tokens_out: int = 50,
-        latency_ms: float = 12.5,
-        cost_usd: float = 0.001,
-    ) -> None:
-        self._content = content
-        self._error = error
-        self._raises = raises
-        self._tokens_in = tokens_in
-        self._tokens_out = tokens_out
-        self._latency_ms = latency_ms
-        self._cost_usd = cost_usd
-        self.calls: list[LLMRequest] = []
-
-    async def invoke(self, request: LLMRequest) -> LLMResponse:
-        self.calls.append(request)
-        if self._raises is not None:
-            raise self._raises
-        usage = LLMResponseUsageMetadata(
-            latency_ms=self._latency_ms,
-            tokens_in=self._tokens_in,
-            tokens_out=self._tokens_out,
-            cost_usd=self._cost_usd,
-        )
-        return LLMResponse(content=self._content, usage_metadata=usage, error=self._error)
-
-    async def close(self) -> None:
-        return None
-
 
 def _enum_member(enum_cls, name: str, fallback_index: int = 0):
     member = getattr(enum_cls, name, None)
@@ -131,72 +70,8 @@ def _enum_member(enum_cls, name: str, fallback_index: int = 0):
         return member
     return list(enum_cls)[fallback_index]
 
-
 def _error_type() -> LLMResponseErrorType:
     return _enum_member(LLMResponseErrorType, "TIMEOUT", 0)
-
-async def _configure(conn: AsyncConnection[DictRow]) -> None:
-    await register_vector_async(conn)
-
-async def create_connection_pool() -> AsyncConnectionPool[AsyncConnection[DictRow]]:
-    pool:AsyncConnectionPool[AsyncConnection[DictRow]] = AsyncConnectionPool(
-            conninfo=database_settings.postgres_dsn,
-            min_size=1,
-            max_size=5,
-            configure=_configure,
-            kwargs={
-                'autocommit':True,
-                'prepare_threshold': 0,
-                'row_factory':dict_row
-            },
-            open=False
-        )
-
-    try:
-        await pool.open(wait=True,timeout=database_settings.postgres_connection_timeout)
-        return pool
-    except PoolTimeout:
-        await pool.close()
-        raise RuntimeError(
-            f"Postgres doesn't respond in {database_settings.postgres_connection_timeout} seconds"
-        )
-    except Exception as ex:
-        await pool.close()
-        raise RuntimeError(f"Failed to initialize Postgres pool: {ex}") from ex
-
-def make_context(
-    *,
-    data_retriever:DataRetriever,
-    session_id: uuid.UUID | None = None,
-    user_id: uuid.UUID | None = None,
-    llm:LLMModel | None = None,
-    repository:ResearchSessionRepository | None = None,
-    pool:AsyncConnectionPool[AsyncConnection[DictRow]],
-) -> ResearchContext:
-    return ResearchContext(
-        llm=llm or get_llm(llm_settings,LLMType.CUSTOM_KAGGLE_HOSTED),
-        text_embedder=LocalTextEmbedder(embedding_model_name=embedding_settings.embedding_model),
-        repository=repository or PostgresResearchSessionRepository(pool),
-        vector_store=PgVectorStore(dim=database_settings.embedding_dim,pool=pool),
-        document_cache=RedisDocumentCache(
-            pool=ConnectionPool.from_url(
-                redis_settings.redis_url,
-                decode_responses=True
-            ),
-            settings=redis_settings
-        ),
-        session_id=session_id or uuid.uuid4(),
-        user_id=user_id or uuid.uuid4(),
-        text_splitter=get_text_splitter(
-            splitter=TextSplitterType.LANGCHAIN_RECURSIVE_CHARACTER_TEXT_SPLITTER,
-            settings=text_splitter_settings
-        ),
-        settings=research_agent_settings,
-        data_retriever=data_retriever,
-        cache_settings=cache_settings,
-        ingestor_settings=ingestor_settings,
-        subquery_selector=FastEmbedSubQuerySelector(LocalTextEmbedder(embedding_model_name=embedding_settings.embedding_model))
-    )
 
 async def part1_graph_with_fake_llm() -> None:
     print("\n" + "=" * 70)
@@ -206,16 +81,7 @@ async def part1_graph_with_fake_llm() -> None:
     connection_pool = await create_connection_pool()
 
     graph = build_research_graph(checkpointer=InMemorySaver())
-    data_retriever = WebDataRetriever(
-        web_scrapers=[
-            # (5,YoutubeScraper()),
-            (5,GoogleSearchScraper()),
-            (5,GoogleNewsScraper()),
-            # (5,RedditScraper()),
-            # (5,TwitterScraper())
-        ],
-        url_scraper=BaseContentRetriever()
-    )
+    data_retriever = get_data_retriever()
 
     # --- Case 1: happy path ---
     print("\n--- Case 1.1: planner OK (valid JSON) ---")
@@ -332,16 +198,7 @@ async def part2_agent_with_postgres() -> None:
     
     pool = await create_connection_pool()
     checkpointer = await create_postgres_checkpointer(pool)
-    data_retriever = WebDataRetriever(
-        web_scrapers=[
-            # (5,YoutubeScraper()),
-            (5,GoogleSearchScraper()),
-            (5,GoogleNewsScraper()),
-            # (5,RedditScraper()),
-            # (5,TwitterScraper())
-        ],
-        url_scraper=BaseContentRetriever()
-    )
+    data_retriever = get_data_retriever()
     graph = build_research_graph(checkpointer=checkpointer)
 
     encryption = MultiFernetEncryptionService(
