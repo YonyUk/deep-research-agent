@@ -49,12 +49,13 @@ def clean_text(text: str) -> str:
     return result.normalized_text
 
 
-def map_language(urls:list[str],lang_code:str | None = None) -> dict[int,str]:
+def map_language(urls: list[str], lang_code: str | None = None) -> dict[int, str]:
     return {
-        index:url
+        index: url
         for index, url in enumerate(urls)
-        if lang_filter(url=url,language=lang_code,strict=lang_code is not None)
+        if lang_filter(url=url, language=lang_code, strict=lang_code is not None)
     }
+
 
 async def get_related_urls(
     original_subquestion: SubQuestion,
@@ -67,14 +68,14 @@ async def get_related_urls(
     # gets the language code
     lang_code: str | None = None
     try:
-        lang_code = await asyncio.to_thread(detect,source_url)
+        lang_code = await asyncio.to_thread(detect, source_url)
     except LangDetectException as ex:
         logger.debug(
             f"Couldn't detect language code for document {source_url}",
             extra={"error_message": str(ex)},
         )
     # filters the urls by language code
-    links = await asyncio.to_thread(map_language,urls,lang_code)
+    links = await asyncio.to_thread(map_language, urls, lang_code)
     # gets the final component
     clean_links_splitted = {
         index: [s for s in urlparse(link).path.split("/") if s]

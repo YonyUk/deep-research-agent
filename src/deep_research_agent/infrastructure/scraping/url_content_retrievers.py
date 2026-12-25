@@ -12,6 +12,7 @@ from .reddit.reddit_scraper import UrlRedditScraper
 from .web_page_scraper import WebPageScraper
 from .youtube.youtube_scraper import UrlYoutubeScraper
 
+
 class BaseURLContentRetriever(URLContentRetriever):
     """
     Base implementation for URLContentRetriever adapter
@@ -23,15 +24,16 @@ class BaseURLContentRetriever(URLContentRetriever):
     def __init__(self):
         self._web_page_scraper = WebPageScraper()
 
-    async def _scrape(self,url:str) -> Document | None:
+    async def _scrape(self, url: str) -> Document | None:
         return None
-    
+
     async def get_content(self, url: str) -> Document:
         doc = await self._scrape(url)
         if doc is not None:
             return doc
         return (await self._web_page_scraper.scrape(url)).to_document()
-         
+
+
 class YoutubeURLContentRetriever(BaseURLContentRetriever):
     """
     Extension for BaseURLContentRetriever
@@ -48,6 +50,7 @@ class YoutubeURLContentRetriever(BaseURLContentRetriever):
             return (await self._youtube_scraper.scrape(url)).to_document()
         return None
 
+
 class RedditURLContentRetriever(BaseURLContentRetriever):
     """
     Extension for BaseURLContentRetriever
@@ -58,11 +61,12 @@ class RedditURLContentRetriever(BaseURLContentRetriever):
     def __init__(self):
         super().__init__()
         self._reddit_scraper = UrlRedditScraper()
-    
+
     async def _scrape(self, url: str) -> Document | None:
         if url.startswith("https://www.reddit.com/"):
             return await (await self._reddit_scraper.scrape(url)).to_document()
         return None
+
 
 class TwitterURLContentRetriever(BaseURLContentRetriever):
     """
@@ -79,6 +83,7 @@ class TwitterURLContentRetriever(BaseURLContentRetriever):
         if url.startswith(("https://x.com/", "https://twitter.com/")):
             return (await self._twitter_scraper.scrape(url)).to_document()
         return None
+
 
 class YRTMixedURLContentRetriever(BaseURLContentRetriever):
     """
