@@ -26,6 +26,7 @@ from deep_research_agent.infrastructure.subquery_selector.fastembed_subquery_sel
 from deep_research_agent.infrastructure.text_splitters.text_splitter_type import TextSplitterType
 from deep_research_agent.infrastructure.text_splitters.text_splitters import get_text_splitter
 from deep_research_agent.infrastructure.vector_store.pgvector_store import PgVectorStore
+from deep_research_agent.infrastructure.scraping.url_content_retrievers import YRTMixedURLContentRetriever
 
 
 def make_context(
@@ -59,5 +60,6 @@ def make_context(
         data_retriever=data_retriever,
         cache_settings=cache_settings,
         ingestor_settings=ingestor_settings,
-        subquery_selector=FastEmbedSubQuerySelector(LocalTextEmbedder(embedding_model_name=embedding_settings.embedding_model))
+        subquery_selector=FastEmbedSubQuerySelector(LocalTextEmbedder(embedding_model_name=embedding_settings.embedding_model)),
+        url_content_retriever=YRTMixedURLContentRetriever()
     )

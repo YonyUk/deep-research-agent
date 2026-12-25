@@ -5,7 +5,7 @@ from deep_research_agent.infrastructure.scraping.google_news.google_news_scraper
 from deep_research_agent.infrastructure.scraping.google_search.google_search_scraper import GoogleSearchScraper
 from deep_research_agent.infrastructure.scraping.reddit.reddit_scraper import RedditScraper
 from deep_research_agent.infrastructure.scraping.twitter.twitter_scraper import TwitterScraper
-from deep_research_agent.infrastructure.scraping.url_content_retrievers import BaseContentRetriever
+from deep_research_agent.infrastructure.scraping.url_content_retrievers import YoutubeURLContentRetriever
 from deep_research_agent.infrastructure.scraping.youtube.youtube_scraper import YoutubeScraper
 
 def get_data_retriever() -> WebDataRetriever:
@@ -17,5 +17,5 @@ def get_data_retriever() -> WebDataRetriever:
             (5,RedditScraper()),
             (5,TwitterScraper())
         ],
-        url_scraper=BaseContentRetriever()
+        url_scraper=YoutubeURLContentRetriever()
     )
