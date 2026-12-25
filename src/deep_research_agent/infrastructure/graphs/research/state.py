@@ -100,7 +100,7 @@ class ResearchState(TypedDict, total=False):
     draft: str
     critique_passed: bool
     critique_feedback: str
-    missing_branches: list[str]
+    missed_branches: list[str]
     """IDs of sub-questions with insuficent coberture."""
     critique_rounds: int
     reformulations: Annotated[list[Reformulation], operator.add]
@@ -167,7 +167,7 @@ def build_initial_state(
         "draft": "",
         "critique_passed": False,
         "critique_feedback": "",
-        "missing_branches": [],
+        "missed_branches": [],
         "critique_rounds": 0,
         "reformulations": [],
         "final_report": "",

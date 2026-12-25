@@ -29,7 +29,7 @@ Rules:
 - Each sub-question: MAXIMUM {_MAX_WORDS_PER_SUBQUESTION} words. No prefixes like "Sub-question 1:".
 - Each sub-question must keep the minimum context to stay related to the original question.
 
-EXACT output format (no markdown, no quotation marks, no explanations,just json format):
+EXACT output format (no markdown, no quotation marks, no explanations,just json format:
 {{
     "q1":"sub-question 1",
     "q2":"sub-question 2",

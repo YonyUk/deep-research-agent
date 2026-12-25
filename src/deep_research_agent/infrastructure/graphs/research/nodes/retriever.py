@@ -203,6 +203,7 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
     sub_questions_results = await asyncio.gather(
         *retrieval_tasks, return_exceptions=True
     )
+    missed_branches:list[str] = []
     subsearch_jobs = []
     for sub_question, results in zip(sub_questions, sub_questions_results):
         if isinstance(results, BaseException):
@@ -216,7 +217,14 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
                     sub_question_id=sub_question["id"], message=error_message
                 )
             )
+            sub_question['status'] = 'failed'
+            missed_branches.append(sub_question['id'])
         else:
+            if results:
+                sub_question['status'] = 'retrieved'
+            else:
+                sub_question['status'] = 'failed'
+                missed_branches.append(sub_question['id'])
             for result in results:
                 if result.source_type == SourceType.WEB:
                     subsearch_jobs.append(
@@ -241,4 +249,5 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
         "retrieval_errors": retrieval_errors,
         "ingestion_errors": ingestion_errors,
         "related_urls": related_urls,
+        "missed_branches":missed_branches
     }
