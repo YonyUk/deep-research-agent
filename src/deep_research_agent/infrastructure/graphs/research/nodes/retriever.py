@@ -199,7 +199,6 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
         )
         for sub_question in sub_questions
     ]
-
     sub_questions_results = await asyncio.gather(
         *retrieval_tasks, return_exceptions=True
     )
@@ -250,4 +249,5 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
         "ingestion_errors": ingestion_errors,
         "related_urls": related_urls,
         "missed_branches": missed_branches,
+        "sub_questions":sub_questions
     }

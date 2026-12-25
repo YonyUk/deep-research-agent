@@ -120,7 +120,6 @@ async def _synthesize_one(
             human_message=_USER_PROMPT_TEMPLATE.format(question=query, context=context),
         )
     )
-
     if response.error:
         logger.error(
             response.error.message,
@@ -135,7 +134,7 @@ async def _synthesize_one(
         EvidenceHandle(
             handle=f"[{index + 1}]",
             verbatim_quote=chunk.content,
-            source_url=chunk.source_url.value,
+            source_url=chunk.source_url,
             source_type=chunk.source_type,
             title=chunk.metadata.get("title", "no-title"),
             retrieved_at=chunk.metadata.get("retrieved_at", ""),
@@ -185,7 +184,7 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
 
     for sq, response in zip(sub_questions_by_id.values(), syntheses_responses):
         if isinstance(response, BaseException):
-            logger.exception(f"Unexpected exception: {response}")
+            logger.exception(f"SYNTHESIZER EXCEPTION: Unexpected exception {response}")
         else:
             resp, evidences = response
             references[sq["id"]] = _make_references(sq["id"], evidences)
@@ -223,6 +222,7 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
             new_syntheses[sq["id"]] = resp.content
             new_evidence_pool[sq["id"]] = evidences
 
+    breakpoint()
     return {
         "references": references,
         "syntheses": new_syntheses,

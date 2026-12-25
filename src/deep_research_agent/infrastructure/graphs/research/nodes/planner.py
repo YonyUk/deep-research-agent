@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+import logging
 
 from langgraph.runtime import Runtime
 
@@ -9,6 +10,8 @@ from deep_research_agent.application.dtos.llm_request import LLMRequest
 
 from ..context import ResearchContext
 from ..state import LLMResponseError, NodeMetrics, ResearchState, SubQuestion
+
+logger = logging.getLogger(__name__)
 
 NODE_NAME = "Planner"
 
@@ -90,6 +93,13 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
     )
 
     if response.error is not None:
+        logger.error(
+            f"LLM error: {response.error.message}",
+            extra={
+                'error_type':response.error.type,
+                'retryable':response.error.retryable
+            }
+        )
         return {
             "llm_errors": [
                 LLMResponseError(

@@ -50,7 +50,7 @@ class LangGraphResearchAgent(Agent):
             )
         except Exception as ex:
             logger.exception(
-                "An unexpected exception has occurred", extra={"error_message": str(ex)}
+                "RESEARCH AGENT EXCEPTION: An unexpected exception has occurred", extra={"error_message": str(ex)}
             )
             await self._context.repository.update_session_status(
                 self._context.session_id, ResearchSessionStatus.FAILED

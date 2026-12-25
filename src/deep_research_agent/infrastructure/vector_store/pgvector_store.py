@@ -235,7 +235,7 @@ class PgVectorStore(VectorStore):
             raw_results = await cur.fetchall()
             return [
                 DocumentChunkMatch(
-                    source_url=r["source_url"],  # type: ignore
+                    source_url=r["source_url"],
                     source_type=r["source_type"],  # type: ignore
                     chunk_index=r["chunk_index"],  # type: ignore
                     content=r["content"],  # type: ignore

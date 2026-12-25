@@ -6,6 +6,7 @@ import logging
 from json import JSONDecodeError
 
 from redis.asyncio import ConnectionPool, Redis
+from redis.exceptions import TimeoutError as RedisTimeoutError
 
 from deep_research_agent.application.dtos.cached_document import CachedDocument
 from deep_research_agent.application.ports.document_cache import DocumentCache
@@ -22,12 +23,9 @@ class RedisDocumentCache(DocumentCache):
 
     async def get(self, url: str) -> CachedDocument | None:
         try:
-            data = await self._database.get(url)
-
-            if not data:
+            data = await self._database.getex(url, ex=self._settings.redis_cache_ttl_seconds)
+            if data is None:
                 return None
-
-            await self._database.expire(url, self._settings.redis_cache_ttl_seconds)
             payload = json.loads(data)
 
             return CachedDocument(
@@ -36,11 +34,14 @@ class RedisDocumentCache(DocumentCache):
                 content_hash=payload["content_hash"],
             )
         except JSONDecodeError as err:
-            logger.error("Corrupted data", extra={"url": url, "error_message": err.msg})
+            logger.error("REDIS DOCUMENT CACHE: Corrupted data", extra={"url": url, "error_message": err.msg})
+            await self._database.delete(url)
             return None
+        except RedisTimeoutError:
+            logger.warning("REDIS DOCUMENT CACHE: Redis timeout error; falling back to cache miss",extra={"url":url})
         except Exception as ex:
             logger.exception(
-                "Unexpected exception getting a document from Redis cache",
+                "REDIS DOCUMENT CACHE: Unexpected exception getting a document from Redis cache",
                 extra={"url": url, "error_message": str(ex)},
             )
             return None
@@ -64,5 +65,5 @@ class RedisDocumentCache(DocumentCache):
         except Exception as ex:
             logger.exception(
                 "Unexpected exception putting a document into Redis cache",
-                extra={"url": document.source_url, "error_message": str(ex)},
+                extra={"url": document.source_url.value, "error_message": str(ex)},
             )

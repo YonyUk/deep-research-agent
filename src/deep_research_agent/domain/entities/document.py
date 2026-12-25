@@ -26,7 +26,7 @@ class Document:
 
 @dataclass(frozen=True)
 class DocumentChunk:
-    source_url: Url
+    source_url: str
     source_type: str
     chunk_index: int
     content: str
