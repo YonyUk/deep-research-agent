@@ -61,7 +61,7 @@ class Reformulation(TypedDict):
 
 class EvidenceHandle(TypedDict):
     handle: str
-    """Unique and stable identifier. e.g., [E1] """
+    """Unique and stable identifier. e.g., [1] """
     verbatim_quote: str
     """Textual cite extracted from the document"""
     source_url: str
@@ -69,8 +69,6 @@ class EvidenceHandle(TypedDict):
     title: str
     retrieved_at: str
     sub_question_id: str
-    chunk_index: int
-    language: str
 
 
 class UnsupportedClaim(TypedDict):
@@ -92,12 +90,11 @@ class ResearchState(TypedDict, total=False):
     query: str
     depth_level: Literal["shallow", "medium", "deep"]
     sub_questions: list[SubQuestion]
-    documents: Annotated[list[DocumentReference], operator.add]
+    references: Annotated[dict[str,list[DocumentReference]], operator.or_]
     cache_hits: Annotated[list[str], operator.add]
     cache_misses: Annotated[list[str], operator.add]
     syntheses: Annotated[dict[str, str], operator.or_]
     related_urls: Annotated[list[RelatedUrl], operator.add]
-    draft: str
     critique_passed: bool
     critique_feedback: str
     missed_branches: list[str]
@@ -107,7 +104,7 @@ class ResearchState(TypedDict, total=False):
     final_report: str
     """Final markdown with enumerated cites."""
     google_drive_url: str
-    evidence_pool: Annotated[list[EvidenceHandle], operator.add]
+    evidence_pool: Annotated[dict[str,list[EvidenceHandle]], operator.or_]
 
     # CONTROL FIELDS
 
@@ -122,32 +119,6 @@ class ResearchState(TypedDict, total=False):
     total_tokens: Annotated[int, operator.add]
     total_cost_usd: Annotated[float, operator.add]
 
-
-def make_evidence_handle(
-    *,
-    handle: str,
-    verbatim_quote: str,
-    sub_question_id: str,
-    chunk_index: int,
-    document: Document,
-) -> EvidenceHandle:
-    if not verbatim_quote.strip():
-        raise ValueError(f"{handle}: verbatim_quote vacío")
-    if not handle.startswith("E"):
-        raise ValueError(f"{handle}: handle debe empezar por 'E'")
-    return EvidenceHandle(
-        handle=handle,
-        verbatim_quote=verbatim_quote.strip(),
-        source_url=document.source_url.value,
-        source_type=document.source_type,
-        title=document.title,
-        retrieved_at=document.fetched_at,
-        sub_question_id=sub_question_id,
-        chunk_index=chunk_index,
-        language=document.metadata.get("language") or "en",
-    )
-
-
 def build_initial_state(
     *,
     query: str,
@@ -160,11 +131,10 @@ def build_initial_state(
         "query": query,
         "depth_level": depth_level,
         "sub_questions": [],
-        "documents": [],
+        "references": {},
         "cache_hits": [],
         "cache_misses": [],
         "syntheses": {},
-        "draft": "",
         "critique_passed": False,
         "critique_feedback": "",
         "missed_branches": [],
@@ -172,7 +142,7 @@ def build_initial_state(
         "reformulations": [],
         "final_report": "",
         "google_drive_url": "",
-        "evidence_pool": [],
+        "evidence_pool": {},
         "iteration": 0,
         "max_rounds": max_rounds,
         "max_iterations": max_iterations,
