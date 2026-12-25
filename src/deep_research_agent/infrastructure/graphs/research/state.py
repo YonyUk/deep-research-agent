@@ -3,8 +3,6 @@ from __future__ import annotations
 import operator
 from typing import Annotated, Literal, TypedDict
 
-from deep_research_agent.domain.entities.document import Document
-
 
 class SubQuestion(TypedDict):
     """
@@ -90,7 +88,7 @@ class ResearchState(TypedDict, total=False):
     query: str
     depth_level: Literal["shallow", "medium", "deep"]
     sub_questions: list[SubQuestion]
-    references: Annotated[dict[str,list[DocumentReference]], operator.or_]
+    references: Annotated[dict[str, list[DocumentReference]], operator.or_]
     cache_hits: Annotated[list[str], operator.add]
     cache_misses: Annotated[list[str], operator.add]
     syntheses: Annotated[dict[str, str], operator.or_]
@@ -104,7 +102,7 @@ class ResearchState(TypedDict, total=False):
     final_report: str
     """Final markdown with enumerated cites."""
     google_drive_url: str
-    evidence_pool: Annotated[dict[str,list[EvidenceHandle]], operator.or_]
+    evidence_pool: Annotated[dict[str, list[EvidenceHandle]], operator.or_]
 
     # CONTROL FIELDS
 
@@ -118,6 +116,7 @@ class ResearchState(TypedDict, total=False):
     node_metrics: Annotated[dict[str, NodeMetrics], operator.or_]
     total_tokens: Annotated[int, operator.add]
     total_cost_usd: Annotated[float, operator.add]
+
 
 def build_initial_state(
     *,

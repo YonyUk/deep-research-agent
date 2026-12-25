@@ -14,12 +14,19 @@ from deep_research_agent.application.ports.text_embeder import TextEmbedder
 from deep_research_agent.application.ports.vector_store import VectorStore
 from deep_research_agent.domain.value_objects.source_type import SourceType
 
-from ..state import DocumentReference, EvidenceHandle, NodeMetrics, ResearchState, RetrievalError, SubQuestion,LLMResponseError
 from ..context import ResearchContext
+from ..state import (
+    DocumentReference,
+    EvidenceHandle,
+    LLMResponseError,
+    NodeMetrics,
+    ResearchState,
+    SubQuestion,
+)
 
 logger = logging.getLogger(__name__)
 
-NODE_NAME = 'Synthesizer'
+NODE_NAME = "Synthesizer"
 
 _SYSTEM_PROMPT = """
 You are a research synthesizer. Answer the user's question
@@ -37,8 +44,8 @@ Strict rules:
 
 _LENGTH_INSTRUCTION = {
     "shallow": "Be very brief: 2-3 paragraph.",
-    "medium":  "Be concise: 3-5 paragraph.",
-    "deep":    "Be thorough: 5-8 paragraph with no filler.",
+    "medium": "Be concise: 3-5 paragraph.",
+    "deep": "Be thorough: 5-8 paragraph with no filler.",
 }
 
 _USER_PROMPT_TEMPLATE = """
@@ -50,50 +57,58 @@ Context:
 
 _MAX_CHARS_PER_SOURCE = 2000
 
-def _make_context(chunks:list[DocumentChunkMatch]) -> str:
+
+def _make_context(chunks: list[DocumentChunkMatch]) -> str:
     context = ""
-    for index,chunk in enumerate(chunks):
+    for index, chunk in enumerate(chunks):
         context += f"\n\n - [{index + 1}]"
-        context += f"\n Title: {chunk.metadata.get("title","no-title")}"
+        context += f"\n Title: {chunk.metadata.get('title', 'no-title')}"
         context += f"\n Source Url: {chunk.source_url}"
         context += f"\n Source Type: {chunk.source_type}"
-        context += f"\n Retrieved At: {chunk.metadata.get('retrieved_at','')}"
+        context += f"\n Retrieved At: {chunk.metadata.get('retrieved_at', '')}"
         context += f"\nContent: {chunk.content[:_MAX_CHARS_PER_SOURCE]} ..."
 
     return context
 
-def _make_references(sub_question_id:str,evidences:list[EvidenceHandle]) -> list[DocumentReference]:
-    references = []
-    docs_seen = []
+
+def _make_references(
+    sub_question_id: str, evidences: list[EvidenceHandle]
+) -> list[DocumentReference]:
+    references: list[DocumentReference] = []
+    docs_seen: list[str] = []
     for evidence in evidences:
-        if not evidence['source_url'] in docs_seen:
-            references.append(DocumentReference(
-                source_url=evidence['source_url'],
-                source_type=evidence['source_type'],
-                title=evidence['title'],
-                sub_question_id=sub_question_id
-            ))
+        if not evidence["source_url"] in docs_seen:
+            docs_seen.append(evidence["source_url"])
+            references.append(
+                DocumentReference(
+                    source_url=evidence["source_url"],
+                    source_type=evidence["source_type"],
+                    title=evidence["title"],
+                    sub_question_id=sub_question_id,
+                )
+            )
     return references
 
+
 async def _synthesize_one(
-    subquestion:SubQuestion,
-    vectore_store:VectorStore,
-    text_embedder:TextEmbedder,
-    llm:LLMModel,
-    depth_level:Literal['shallow','medium','deep'],
-    max_results:int,
-    source_type:SourceType | str | None = None,
-    allowed_urls:list[str] | None = None
-) -> tuple[LLMResponse,list[EvidenceHandle]]:
-    
-    query = subquestion['text']
+    subquestion: SubQuestion,
+    vectore_store: VectorStore,
+    text_embedder: TextEmbedder,
+    llm: LLMModel,
+    depth_level: Literal["shallow", "medium", "deep"],
+    max_results: int,
+    source_type: SourceType | str | None = None,
+    allowed_urls: list[str] | None = None,
+) -> tuple[LLMResponse, list[EvidenceHandle]]:
+
+    query = subquestion["text"]
     query_embedding = (await text_embedder.embed([query]))[0]
 
     chunks = await vectore_store.nearest(
         embedding=query_embedding,
-        max_results=max_results*3,
+        max_results=max_results * 3,
         source_type=source_type,
-        source_urls=allowed_urls
+        source_urls=allowed_urls,
     )
 
     context = _make_context(list(chunks))
@@ -102,58 +117,55 @@ async def _synthesize_one(
             system_message=_SYSTEM_PROMPT.format(
                 length_instruction=_LENGTH_INSTRUCTION[depth_level]
             ),
-            human_message=_USER_PROMPT_TEMPLATE.format(
-                question=query,
-                context=context
-            )
+            human_message=_USER_PROMPT_TEMPLATE.format(question=query, context=context),
         )
     )
 
     if response.error:
         logger.error(
             response.error.message,
-            extra={"error_type":response.error.type,"retryable":response.error.retryable}
+            extra={
+                "error_type": response.error.type,
+                "retryable": response.error.retryable,
+            },
         )
-        return response,[]
+        return response, []
 
-    return response,[
+    return response, [
         EvidenceHandle(
             handle=f"[{index + 1}]",
             verbatim_quote=chunk.content,
             source_url=chunk.source_url.value,
             source_type=chunk.source_type,
-            title=chunk.metadata.get('title','no-title'),
-            retrieved_at=chunk.metadata.get('retrieved_at',''),
-            sub_question_id=subquestion['id']
+            title=chunk.metadata.get("title", "no-title"),
+            retrieved_at=chunk.metadata.get("retrieved_at", ""),
+            sub_question_id=subquestion["id"],
         )
-        for index,chunk in enumerate(chunks)
+        for index, chunk in enumerate(chunks)
     ]
 
-async def run(state:ResearchState,runtime:Runtime[ResearchContext]) -> dict:
+
+async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
 
     context = runtime.context
-    sub_questions_by_id = { sq['id']: sq for sq in state.get('sub_questions',[]) }
-    references = state.get('references',{})
-    llm_errors:list[LLMResponseError] = []
-    depth_level = state.get('depth_level','medium')
+    sub_questions_by_id = {sq["id"]: sq for sq in state.get("sub_questions", [])}
+    references = state.get("references", {})
+    llm_errors: list[LLMResponseError] = []
+    depth_level = state.get("depth_level", "medium")
 
-    targets = [sq for sq in sub_questions_by_id.values() if sq['status'] == 'retrieved']
+    targets = [sq for sq in sub_questions_by_id.values() if sq["status"] == "retrieved"]
 
     if not targets:
-        logger.warning(
-            "No subquestions with status retrived"
-        )
-        return {
-            'missed_branches':[sq['id'] for sq in sub_questions_by_id.values()]
-        }
+        logger.warning("No subquestions with status retrived")
+        return {"missed_branches": [sq["id"] for sq in sub_questions_by_id.values()]}
 
-    new_syntheses: dict[str,str] = {}
-    new_evidence_pool:dict[str,list[EvidenceHandle]] = {}
+    new_syntheses: dict[str, str] = {}
+    new_evidence_pool: dict[str, list[EvidenceHandle]] = {}
 
     tokens_in = 0
     tokens_out = 0
-    total_latency = 0
-    total_cost = 0
+    total_latency = 0.0
+    total_cost = 0.0
 
     max_evidence = context.settings.research_agent_max_results_per_subquestion
 
@@ -164,64 +176,65 @@ async def run(state:ResearchState,runtime:Runtime[ResearchContext]) -> dict:
             text_embedder=context.text_embedder,
             llm=context.llm,
             depth_level=depth_level,
-            max_results=max_evidence
+            max_results=max_evidence,
         )
         for sq in targets
     ]
 
-    syntheses_responses = await asyncio.gather(*syntheses_jobs,return_exceptions=True)
-    
-    for sq,response in zip(sub_questions_by_id.values(),syntheses_responses):
-        if isinstance(response,BaseException):
-            logger.exception(
-                f'Unexpected exception: {response}'
-            )
+    syntheses_responses = await asyncio.gather(*syntheses_jobs, return_exceptions=True)
+
+    for sq, response in zip(sub_questions_by_id.values(), syntheses_responses):
+        if isinstance(response, BaseException):
+            logger.exception(f"Unexpected exception: {response}")
         else:
-            resp,evidences = response
-            references[sq['id']] = _make_references(sq['id'],evidences)
+            resp, evidences = response
+            references[sq["id"]] = _make_references(sq["id"], evidences)
             usage_metadata = resp.usage_metadata
             if not evidences:
                 continue
             if resp.error:
                 logger.error(
                     resp.error.message,
-                    extra={'retryable':resp.error.retryable,'error_type':resp.error.type}
+                    extra={
+                        "retryable": resp.error.retryable,
+                        "error_type": resp.error.type,
+                    },
                 )
-                llm_errors.append(LLMResponseError(
-                    node=NODE_NAME,
-                    error=resp.error.message,
-                    retryable=resp.error.retryable,
-                    error_type=resp.error.type
-                ))
+                llm_errors.append(
+                    LLMResponseError(
+                        node=NODE_NAME,
+                        error=resp.error.message,
+                        retryable=resp.error.retryable,
+                        error_type=resp.error.type,
+                    )
+                )
 
             tokens_out += usage_metadata.tokens_out
             tokens_in += usage_metadata.tokens_in
             total_cost += usage_metadata.cost_usd
             total_latency += usage_metadata.latency_ms
-            
+
             content = resp.content.strip()
             if not content:
-                logger.warning(
-                    f'No content for subquestion {sq['id']}: "{sq['text']}"'
-                )
-                sub_questions_by_id[sq['id']]['status'] = 'failed'
+                logger.warning(f'No content for subquestion {sq["id"]}: "{sq["text"]}"')
+                sub_questions_by_id[sq["id"]]["status"] = "failed"
                 continue
-            
-            new_syntheses[sq['id']] = resp.content
-            new_evidence_pool[sq['id']] = evidences
+
+            new_syntheses[sq["id"]] = resp.content
+            new_evidence_pool[sq["id"]] = evidences
 
     return {
-        'references':references,
-        'syntheses':new_syntheses,
-        'evidence_pool':new_evidence_pool,
-        'node_metrics':{
-                NODE_NAME:NodeMetrics(
+        "references": references,
+        "syntheses": new_syntheses,
+        "evidence_pool": new_evidence_pool,
+        "node_metrics": {
+            NODE_NAME: NodeMetrics(
                 latency_ms=total_latency,
                 tokens_in=tokens_in,
                 tokens_out=tokens_out,
                 cost_usd=total_cost,
             )
         },
-        'llm_errors':llm_errors,
-        'sub_questions':list(sub_questions_by_id.values())
+        "llm_errors": llm_errors,
+        "sub_questions": list(sub_questions_by_id.values()),
     }
