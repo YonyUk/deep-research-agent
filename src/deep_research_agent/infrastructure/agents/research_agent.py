@@ -27,12 +27,10 @@ class LangGraphResearchAgent(Agent):
         self,
         graph: CompiledStateGraph[ResearchState, ResearchContext],
         context: ResearchContext,
-        session_repository: ResearchSessionRepository,
         depth_level: Literal["shallow", "medium", "deep"],
     ) -> None:
         self._graph = graph
         self._context = context
-        self._session_repository = session_repository
         self._depth_level: Literal["shallow", "medium", "deep"] = depth_level
 
     async def invoke(self, query: str) -> None:
@@ -47,13 +45,13 @@ class LangGraphResearchAgent(Agent):
                 context=self._context,  # type: ignore
                 durability="sync",
             )
-            await self._session_repository.update_session_status(
+            await self._context.repository.update_session_status(
                 self._context.session_id, ResearchSessionStatus.DONE
             )
         except Exception as ex:
             logger.exception(
                 "An unexpected exception has occurred", extra={"error_message": str(ex)}
             )
-            await self._session_repository.update_session_status(
+            await self._context.repository.update_session_status(
                 self._context.session_id, ResearchSessionStatus.FAILED
             )
