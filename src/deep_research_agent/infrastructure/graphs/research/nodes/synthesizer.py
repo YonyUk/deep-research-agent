@@ -220,6 +220,7 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
                 continue
 
             new_syntheses[sq["id"]] = resp.content
+            sub_questions_by_id[sq['id']]['status'] = 'synthesized'
             new_evidence_pool[sq["id"]] = evidences
 
     breakpoint()

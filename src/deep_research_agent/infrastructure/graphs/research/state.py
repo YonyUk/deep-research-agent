@@ -93,8 +93,8 @@ class ResearchState(TypedDict, total=False):
     cache_misses: Annotated[list[str], operator.add]
     syntheses: Annotated[dict[str, str], operator.or_]
     related_urls: Annotated[list[RelatedUrl], operator.add]
-    critique_passed: bool
-    critique_feedback: str
+    critique_passed: Annotated[dict[str,bool],operator.or_]
+    critique_feedback: Annotated[dict[str,str],operator.or_]
     missed_branches: list[str]
     """IDs of sub-questions with insuficent coberture."""
     critique_rounds: int
@@ -134,8 +134,8 @@ def build_initial_state(
         "cache_hits": [],
         "cache_misses": [],
         "syntheses": {},
-        "critique_passed": False,
-        "critique_feedback": "",
+        "critique_passed": {},
+        "critique_feedback": {},
         "missed_branches": [],
         "critique_rounds": 0,
         "reformulations": [],
