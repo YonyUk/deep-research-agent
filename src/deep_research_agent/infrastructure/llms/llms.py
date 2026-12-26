@@ -5,6 +5,8 @@ import time
 from typing import Any
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langchain_google_genai import ChatGoogleGenerativeAI
+from genai_prices import calc_price,Usage
 from langchain_openai import ChatOpenAI
 from openai import (
     APIConnectionError,
@@ -158,9 +160,192 @@ class CustomKaggleHostedLLM(LLMModel):
             )
             return self._error(t0, LLMResponseErrorType.UNKNOWN, str(ex), False)
 
+class GoogleGenAILLM(LLMModel):
+
+    def __init__(self,settings:LLMSettings) -> None:
+        if not settings.llm_api_key:
+            raise ValueError("An api key is required")
+        if settings.llm_max_tokens <= 0:
+            raise ValueError("llm_max_tokens must be greater than zero")
+
+        self._model_name = settings.llm_model
+        self._llm = ChatGoogleGenerativeAI(
+            model=settings.llm_model,
+            google_api_key=SecretStr(settings.llm_api_key),
+            temperature=settings.llm_temperature,
+            max_output_tokens=settings.llm_max_tokens,
+            timeout=settings.llm_timeout_seconds,
+            max_retries=settings.llm_max_retries,
+            streaming=True
+        )
+
+    def _finish_reason(self, response: AIMessage) -> str | None:
+        metadata = response.response_metadata or {}
+        finish = metadata.get("finish_reason") or metadata.get("stop_reason")
+        if finish is None:
+            return None
+        if not isinstance(finish, str):
+            finish = getattr(finish, "name", str(finish))
+        return finish
+
+    def _get_error_from_finish_reason(
+        self, reason: str | None
+    ) -> LLMResponseError | None:
+        if reason is None:
+            return None
+        normalized = reason.upper()
+
+        if normalized in ("MAX_TOKENS", "LENGTH"):
+            return LLMResponseError(
+                type=LLMResponseErrorType.TRUNCATED,
+                message=(
+                    "Output truncated (finish_reason=MAX_TOKENS), "
+                    "consider raising LLM_MAX_TOKENS."
+                ),
+            )
+
+        if normalized in (
+            "SAFETY",
+            "RECITATION",
+            "PROHIBITED_CONTENT",
+            "SPII",
+            "BLOCKLIST",
+            "CONTENT_FILTER",
+            "IMAGE_SAFETY",
+        ):
+            return LLMResponseError(
+                type=LLMResponseErrorType.CONTENT_FILTER,
+                message=f"LLM output blocked by content filter (finish_reason={reason}).",
+            )
+
+        if normalized in ("MALFORMED_FUNCTION_CALL", "TOOL_CALLS", "FUNCTION_CALL"):
+            return LLMResponseError(
+                type=LLMResponseErrorType.TOOL_CALLS,
+                message="LLM requested tool calls; this adapter does not execute tools.",
+            )
+
+        # STOP / OTHER / FINISH_REASON_UNSPECIFIED → sin error
+        return None
+
+    def _get_usage_metadata(
+        self, latency: float, response: AIMessage
+    ) -> LLMResponseUsageMetadata:
+        usage_metadata = response.usage_metadata or {}
+        price_data = calc_price(
+            Usage(
+                input_tokens=usage_metadata.get("input_tokens",0),
+                output_tokens=usage_metadata.get("output_tokens",0)
+            ),
+            model_ref=self._model_name,
+            provider_id='google'
+        )
+        return LLMResponseUsageMetadata(
+            latency_ms=latency,
+            tokens_in=usage_metadata.get("input_tokens", 0),
+            tokens_out=usage_metadata.get("output_tokens", 0),
+            cost_usd=float(price_data.total_price),
+        )
+
+    def _classify_error(self, ex: Exception) -> tuple[LLMResponseErrorType, bool]:
+        code = getattr(ex, "code", None)
+        if not isinstance(code, int):
+            code = getattr(ex, "status_code", None)
+
+        if isinstance(code, int):
+            if code in (408, 504):
+                return LLMResponseErrorType.TIMEOUT, True
+            if code == 429:
+                return LLMResponseErrorType.RATE_LIMIT, True
+            if code in (401, 403):
+                return LLMResponseErrorType.AUTHENTICATION, False
+            if code == 400:
+                return LLMResponseErrorType.BAD_REQUEST, False
+            if code >= 500:
+                return LLMResponseErrorType.API_CONNECTION, True
+
+        name = type(ex).__name__
+        if name in ("DeadlineExceeded", "TimeoutError"):
+            return LLMResponseErrorType.TIMEOUT, True
+        if name in ("ResourceExhausted", "TooManyRequests"):
+            return LLMResponseErrorType.RATE_LIMIT, True
+        if name in ("PermissionDenied", "Unauthenticated", "Unauthorized"):
+            return LLMResponseErrorType.AUTHENTICATION, False
+        if name in ("InvalidArgument", "BadRequest"):
+            return LLMResponseErrorType.BAD_REQUEST, False
+        if name in ("ServiceUnavailable", "ConnectionError", "InternalServerError"):
+            return LLMResponseErrorType.API_CONNECTION, True
+
+        return LLMResponseErrorType.UNKNOWN, False
+
+    def _error(
+        self, t0: float, error_type: LLMResponseErrorType, message: str, retryable: bool
+    ) -> LLMResponse:
+        latency = (time.perf_counter() - t0) * 1000.0
+        return LLMResponse(
+            content="",
+            error=LLMResponseError(
+                type=error_type, message=message, retryable=retryable
+            ),
+            usage_metadata=LLMResponseUsageMetadata(
+                latency_ms=latency, tokens_in=0, tokens_out=0, cost_usd=0.0
+            ),
+        )
+
+    def _extract_text(self, content: str | list[str | dict[Any, Any]]) -> str:
+        if isinstance(content, str):
+            return content
+        parts: list[str] = []
+        for block in content:
+            if isinstance(block, str):
+                parts.append(block)
+            elif isinstance(block, dict) and block.get("type") == "text":
+                parts.append(block.get("text", ""))
+        return "".join(parts)
+
+    async def close(self) -> None:
+        client = getattr(self._llm, "client", None)
+        if client is None:
+            return
+        aio = getattr(client, "aio", None)
+        aclose = getattr(aio, "aclose", None)
+        if aclose is not None:
+            await aclose()
+
+    async def invoke(self, request: LLMRequest) -> LLMResponse:
+        t0 = time.perf_counter()
+        try:
+            llm_response = await self._llm.ainvoke(
+                [
+                    SystemMessage(request.system_message),
+                    HumanMessage(request.human_message),
+                ]
+            )
+
+            latency_ms = (time.perf_counter() - t0) * 1000.0
+            text = self._extract_text(llm_response.content)
+            finish = self._finish_reason(llm_response)
+            usage_metadata = self._get_usage_metadata(latency_ms, llm_response)
+            error = self._get_error_from_finish_reason(finish)
+
+            return LLMResponse(
+                content=text, usage_metadata=usage_metadata, error=error
+            )
+
+        except Exception as ex:
+            error_type, retryable = self._classify_error(ex)
+            if error_type == LLMResponseErrorType.UNKNOWN:
+                logger.exception(
+                    "llm invoke failed unexpectedly",
+                    extra={"model": self._model_name},
+                )
+            return self._error(t0, error_type, str(ex), retryable)
+
 
 def get_llm(settings: LLMSettings, llm_type: LLMType) -> LLMModel:
-    llms = {LLMType.CUSTOM_KAGGLE_HOSTED: lambda: CustomKaggleHostedLLM(settings)}
+    llms = {
+        LLMType.CUSTOM_KAGGLE_HOSTED: lambda: CustomKaggleHostedLLM(settings),
+        LLMType.GOOGLE_GEN_AI: lambda: GoogleGenAILLM(settings)
+    }
     factory = llms.get(llm_type)
     if factory is None:
         raise ValueError(f"Unsupported llm type: {llm_type!r}")
