@@ -39,6 +39,7 @@ class RedisDocumentCache(DocumentCache):
             return None
         except RedisTimeoutError:
             logger.warning("REDIS DOCUMENT CACHE: Redis timeout error; falling back to cache miss",extra={"url":url})
+            return None
         except Exception as ex:
             logger.exception(
                 "REDIS DOCUMENT CACHE: Unexpected exception getting a document from Redis cache",

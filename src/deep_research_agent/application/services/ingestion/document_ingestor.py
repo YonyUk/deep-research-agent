@@ -98,7 +98,7 @@ class DocumentIngestor:
 
         records = [
             DocumentChunkRecord(
-                source_url=doc.source_url,
+                source_url=doc.source_url.value,
                 source_type=doc.source_type,
                 chunk_index=i,
                 content=chunk_text,

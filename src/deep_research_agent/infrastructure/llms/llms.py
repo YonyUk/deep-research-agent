@@ -4,7 +4,7 @@ import logging
 import time
 from typing import Any
 
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, UsageMetadata
 from langchain_google_genai import ChatGoogleGenerativeAI
 from genai_prices import calc_price,Usage
 from langchain_openai import ChatOpenAI
@@ -230,7 +230,7 @@ class GoogleGenAILLM(LLMModel):
     def _get_usage_metadata(
         self, latency: float, response: AIMessage
     ) -> LLMResponseUsageMetadata:
-        usage_metadata = response.usage_metadata or {}
+        usage_metadata: UsageMetadata | dict = response.usage_metadata or {}
         price_data = calc_price(
             Usage(
                 input_tokens=usage_metadata.get("input_tokens",0),
