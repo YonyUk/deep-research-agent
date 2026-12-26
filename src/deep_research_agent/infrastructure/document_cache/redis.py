@@ -23,7 +23,9 @@ class RedisDocumentCache(DocumentCache):
 
     async def get(self, url: str) -> CachedDocument | None:
         try:
-            data = await self._database.getex(url, ex=self._settings.redis_cache_ttl_seconds)
+            data = await self._database.getex(
+                url, ex=self._settings.redis_cache_ttl_seconds
+            )
             if data is None:
                 return None
             payload = json.loads(data)
@@ -34,11 +36,17 @@ class RedisDocumentCache(DocumentCache):
                 content_hash=payload["content_hash"],
             )
         except JSONDecodeError as err:
-            logger.error("REDIS DOCUMENT CACHE: Corrupted data", extra={"url": url, "error_message": err.msg})
+            logger.error(
+                "REDIS DOCUMENT CACHE: Corrupted data",
+                extra={"url": url, "error_message": err.msg},
+            )
             await self._database.delete(url)
             return None
         except RedisTimeoutError:
-            logger.warning("REDIS DOCUMENT CACHE: Redis timeout error; falling back to cache miss",extra={"url":url})
+            logger.warning(
+                "REDIS DOCUMENT CACHE: Redis timeout error; falling back to cache miss",
+                extra={"url": url},
+            )
             return None
         except Exception as ex:
             logger.exception(

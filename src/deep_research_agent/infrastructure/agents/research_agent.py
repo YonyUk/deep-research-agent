@@ -7,9 +7,6 @@ from langchain_core.runnables.config import RunnableConfig
 from langgraph.graph.state import CompiledStateGraph
 
 from deep_research_agent.application.ports.agent import Agent
-from deep_research_agent.domain.repositories.research_session import (
-    ResearchSessionRepository,
-)
 from deep_research_agent.domain.value_objects.research_session_status import (
     ResearchSessionStatus,
 )
@@ -50,7 +47,8 @@ class LangGraphResearchAgent(Agent):
             )
         except Exception as ex:
             logger.exception(
-                "RESEARCH AGENT EXCEPTION: An unexpected exception has occurred", extra={"error_message": str(ex)}
+                "RESEARCH AGENT EXCEPTION: An unexpected exception has occurred",
+                extra={"error_message": str(ex)},
             )
             await self._context.repository.update_session_status(
                 self._context.session_id, ResearchSessionStatus.FAILED

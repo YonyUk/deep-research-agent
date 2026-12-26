@@ -4,9 +4,14 @@ import logging
 import time
 from typing import Any
 
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, UsageMetadata
+from genai_prices import Usage, calc_price
+from langchain_core.messages import (
+    AIMessage,
+    HumanMessage,
+    SystemMessage,
+    UsageMetadata,
+)
 from langchain_google_genai import ChatGoogleGenerativeAI
-from genai_prices import calc_price,Usage
 from langchain_openai import ChatOpenAI
 from openai import (
     APIConnectionError,
@@ -160,9 +165,9 @@ class CustomKaggleHostedLLM(LLMModel):
             )
             return self._error(t0, LLMResponseErrorType.UNKNOWN, str(ex), False)
 
-class GoogleGenAILLM(LLMModel):
 
-    def __init__(self,settings:LLMSettings) -> None:
+class GoogleGenAILLM(LLMModel):
+    def __init__(self, settings: LLMSettings) -> None:
         if not settings.llm_api_key:
             raise ValueError("An api key is required")
         if settings.llm_max_tokens <= 0:
@@ -176,7 +181,7 @@ class GoogleGenAILLM(LLMModel):
             max_output_tokens=settings.llm_max_tokens,
             timeout=settings.llm_timeout_seconds,
             max_retries=settings.llm_max_retries,
-            streaming=True
+            streaming=True,
         )
 
     def _finish_reason(self, response: AIMessage) -> str | None:
@@ -233,11 +238,11 @@ class GoogleGenAILLM(LLMModel):
         usage_metadata: UsageMetadata | dict = response.usage_metadata or {}
         price_data = calc_price(
             Usage(
-                input_tokens=usage_metadata.get("input_tokens",0),
-                output_tokens=usage_metadata.get("output_tokens",0)
+                input_tokens=usage_metadata.get("input_tokens", 0),
+                output_tokens=usage_metadata.get("output_tokens", 0),
             ),
             model_ref=self._model_name,
-            provider_id='google'
+            provider_id="google",
         )
         return LLMResponseUsageMetadata(
             latency_ms=latency,
@@ -327,9 +332,7 @@ class GoogleGenAILLM(LLMModel):
             usage_metadata = self._get_usage_metadata(latency_ms, llm_response)
             error = self._get_error_from_finish_reason(finish)
 
-            return LLMResponse(
-                content=text, usage_metadata=usage_metadata, error=error
-            )
+            return LLMResponse(content=text, usage_metadata=usage_metadata, error=error)
 
         except Exception as ex:
             error_type, retryable = self._classify_error(ex)
@@ -344,7 +347,7 @@ class GoogleGenAILLM(LLMModel):
 def get_llm(settings: LLMSettings, llm_type: LLMType) -> LLMModel:
     llms = {
         LLMType.CUSTOM_KAGGLE_HOSTED: lambda: CustomKaggleHostedLLM(settings),
-        LLMType.GOOGLE_GEN_AI: lambda: GoogleGenAILLM(settings)
+        LLMType.GOOGLE_GEN_AI: lambda: GoogleGenAILLM(settings),
     }
     factory = llms.get(llm_type)
     if factory is None:

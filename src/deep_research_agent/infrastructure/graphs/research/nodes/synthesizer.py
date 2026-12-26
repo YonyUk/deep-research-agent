@@ -115,8 +115,7 @@ async def _synthesize_one(
     response = await llm.invoke(
         LLMRequest(
             system_message=_SYSTEM_PROMPT.format(
-                length_instruction=_LENGTH_INSTRUCTION[depth_level],
-                question=query
+                length_instruction=_LENGTH_INSTRUCTION[depth_level], question=query
             ),
             human_message=_USER_PROMPT_TEMPLATE.format(question=query, context=context),
         )
@@ -221,7 +220,7 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
                 continue
 
             new_syntheses[sq["id"]] = resp.content
-            sub_questions_by_id[sq['id']]['status'] = 'synthesized'
+            sub_questions_by_id[sq["id"]]["status"] = "synthesized"
             new_evidence_pool[sq["id"]] = evidences
 
     return {

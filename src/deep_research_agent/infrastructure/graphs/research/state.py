@@ -93,8 +93,8 @@ class ResearchState(TypedDict, total=False):
     cache_misses: Annotated[list[str], operator.add]
     syntheses: Annotated[dict[str, str], operator.or_]
     related_urls: Annotated[list[RelatedUrl], operator.add]
-    critique_passed: Annotated[dict[str,bool],operator.or_]
-    critique_feedback: Annotated[dict[str,str],operator.or_]
+    critique_passed: Annotated[dict[str, bool], operator.or_]
+    critique_feedback: Annotated[dict[str, str], operator.or_]
     missed_branches: list[str]
     """IDs of sub-questions with insuficent coberture."""
     critique_rounds: int

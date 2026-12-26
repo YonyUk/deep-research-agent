@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import json
-import re
 import logging
+import re
 
 from langgraph.runtime import Runtime
 
@@ -96,9 +96,9 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
         logger.error(
             f"LLM error: {response.error.message}",
             extra={
-                'error_type':response.error.type,
-                'retryable':response.error.retryable
-            }
+                "error_type": response.error.type,
+                "retryable": response.error.retryable,
+            },
         )
         return {
             "llm_errors": [
