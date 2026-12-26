@@ -128,7 +128,6 @@ async def run(state:ResearchState,runtime:Runtime[ResearchContext]) -> ResearchS
 
     responses = await asyncio.gather(*critic_jobs,return_exceptions=True)
 
-    breakpoint()
     for sq,response in zip(sub_questions,responses):
         if not isinstance(response,LLMResponse):
             logger.error(
@@ -167,7 +166,6 @@ async def run(state:ResearchState,runtime:Runtime[ResearchContext]) -> ResearchS
                 points:dict = feedback.get('feedback',{})
                 if passed:
                     critique_passed[sq['id']] = True
-                    critique_feedback[sq['id']] = ''
                 else:
                     critique_passed[sq['id']] = False
                     critique_feedback[sq['id']] = "\n\n".join(points.values())

@@ -36,7 +36,7 @@ Strict rules:
 - Use in-line citations [n] immediately following each statement supported by the context.
 - Do not invent citations or claims that are not present in the context.
 - If the context does NOT answer the question, write exactly:
-"Insufficient evidence in the retrieved sources."
+"Insufficient evidence in the retrieved sources to answer the question: {question}."
 - Respond in the same language as the question.
 - {length_instruction}
 - Do not repeat the question as a title, and do not include greetings.
@@ -115,7 +115,8 @@ async def _synthesize_one(
     response = await llm.invoke(
         LLMRequest(
             system_message=_SYSTEM_PROMPT.format(
-                length_instruction=_LENGTH_INSTRUCTION[depth_level]
+                length_instruction=_LENGTH_INSTRUCTION[depth_level],
+                question=query
             ),
             human_message=_USER_PROMPT_TEMPLATE.format(question=query, context=context),
         )
@@ -223,7 +224,6 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
             sub_questions_by_id[sq['id']]['status'] = 'synthesized'
             new_evidence_pool[sq["id"]] = evidences
 
-    breakpoint()
     return {
         "references": references,
         "syntheses": new_syntheses,

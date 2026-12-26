@@ -8,6 +8,7 @@ from redis.asyncio import ConnectionPool
 
 from deep_research_agent.config.redis import redis_settings
 from deep_research_agent.config.encryption import encryption_settings
+from deep_research_agent.config.llm import llm_settings
 
 from deep_research_agent.domain.entities.research_session import ResearchSession
 from deep_research_agent.domain.entities.user import User
@@ -19,6 +20,8 @@ from deep_research_agent.infrastructure.encryption.multi_fernet import MultiFern
 from deep_research_agent.infrastructure.graphs.research.builder import build_research_graph
 from deep_research_agent.infrastructure.graphs.research.checkpointer import create_postgres_checkpointer
 from deep_research_agent.infrastructure.graphs.research.state import build_initial_state
+from deep_research_agent.infrastructure.llms.llm_type import LLMType
+from deep_research_agent.infrastructure.llms.llms import get_llm
 from deep_research_agent.infrastructure.persistence import create_connection_pool
 from deep_research_agent.infrastructure.graphs.research.context import get_context
 from deep_research_agent.infrastructure.persistence.postgres_user_repository import PostgresUserRepository
@@ -84,7 +87,8 @@ async def main():
                         (1,GoogleNewsScraper())
                     ],
                     url_scraper=YoutubeURLContentRetriever()
-                )
+                ),
+                llm=get_llm(llm_type=LLMType.GOOGLE_GEN_AI,settings=llm_settings)
             ),
             depth_level='medium'
         )
