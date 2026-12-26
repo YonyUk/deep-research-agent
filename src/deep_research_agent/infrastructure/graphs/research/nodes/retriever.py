@@ -23,6 +23,7 @@ from deep_research_agent.application.services.ingestion.ingestion_skip_reason im
 from deep_research_agent.config.cache import CacheSettings
 from deep_research_agent.config.research_agent import ResearchAgentSettings
 from deep_research_agent.domain.entities.document import Document
+from deep_research_agent.domain.exceptions import EmptyDocumentError
 from deep_research_agent.domain.value_objects.source_type import SourceType
 from deep_research_agent.domain.value_objects.ttl_hours import TTLHours
 
@@ -209,6 +210,10 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
             error_message = ""
             if isinstance(results, TimeoutError):
                 error_message = "timeout limit exceded"
+                logger.error("timeout limit exceded")
+            elif isinstance(results, EmptyDocumentError):
+                error_message = f"No content extracted from {results.url}"
+                logger.error(f"No content extracted from {results.url}")
             else:
                 error_message = str(results)
             retrieval_errors.append(

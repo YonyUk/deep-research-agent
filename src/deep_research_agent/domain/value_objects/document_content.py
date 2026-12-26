@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from ..exceptions import EmptyDocumentError
 from .base import Base
 
 
@@ -11,4 +12,4 @@ class DocumentContent(Base):
 
     def __post_init__(self):
         if not self.value.strip():
-            raise ValueError("Content cannot be empty")
+            raise EmptyDocumentError(message="Content cannot be empty", url=self.value)
