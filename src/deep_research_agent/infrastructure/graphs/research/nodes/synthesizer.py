@@ -145,6 +145,7 @@ async def _synthesize_one(
 
 
 async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
+    logger.info(f"NODE {NODE_NAME} STARTED")
 
     context = runtime.context
     sub_questions_by_id = {sq["id"]: sq for sq in state.get("sub_questions", [])}

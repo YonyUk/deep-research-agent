@@ -48,10 +48,11 @@ class DocumentIngestor:
             RuntimeError: if the embedder returns a number of vectors distinct to the chunks,
             or if the store reports an error.
         """
+        logger.info(f"Starting ingestion for document {doc.source_url}")
         content = (doc.content.value or "").strip()
         if not content or len(content) < self._settings.document_min_content_length:
             logger.debug(
-                "ingest skipped: content too short",
+                f"ingest skipped for {doc.source_url}: content too short",
                 extra={
                     "source_url": doc.source_url,
                     "length": len(content),
@@ -65,7 +66,7 @@ class DocumentIngestor:
         content_hash = await self._store.get_content_hash(doc.source_url.value)
         if content_hash == doc.content_hash:
             logger.debug(
-                "ingest skipped: document cached",
+                f"ingest skipped for {doc.source_url}: document cached",
                 extra={
                     "source_url": doc.source_url,
                     "reason": IngestionSkipReason.DOCUMENT_CACHED.value,
@@ -78,7 +79,7 @@ class DocumentIngestor:
         chunks = self._splitter.split(content)
         if not chunks:
             logger.debug(
-                "ingest skipped: splitter returned no chunks",
+                f"ingest skipped for {doc.source_url}: splitter returned no chunks",
                 extra={
                     "source_url": doc.source_url,
                     "reason": IngestionSkipReason.NO_CHUNKS.value,
@@ -128,7 +129,7 @@ class DocumentIngestor:
 
         if not result.changed:
             logger.debug(
-                "ingest skipped: document cached by concurrent writer",
+                f"ingest skipped for {doc.source_url}: document cached by concurrent writer",
                 extra={
                     "source_url": doc.source_url,
                     "reason": IngestionSkipReason.DOCUMENT_CACHED.value,
@@ -139,7 +140,7 @@ class DocumentIngestor:
             )
 
         logger.info(
-            "ingest ok",
+            f"ingest of {doc.source_url} ok",
             extra={"source_url": doc.source_url, "chunks": result.chunks_saved},
         )
         return IngestResult(chunks_saved=result.chunks_saved)

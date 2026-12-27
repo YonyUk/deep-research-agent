@@ -624,6 +624,7 @@ source = { editable = "." }
 dependencies = [
     { name = "apify" },
     { name = "courlan" },
+    { name = "disarm" },
     { name = "email-validator" },
     { name = "fastembed" },
     { name = "genai-prices" },
@@ -643,7 +644,6 @@ dependencies = [
     { name = "pytest-asyncio" },
     { name = "python-dotenv" },
     { name = "redis" },
-    { name = "secnorm" },
     { name = "validators" },
 ]
 
@@ -660,6 +660,7 @@ dev = [
 requires-dist = [
     { name = "apify", specifier = ">=4.3.0" },
     { name = "courlan", specifier = ">=1.5.0" },
+    { name = "disarm", specifier = ">=0.22.0" },
     { name = "email-validator", specifier = ">=2.4.0" },
     { name = "fastembed", specifier = ">=0.9.1" },
     { name = "genai-prices", specifier = ">=0.4.1" },
@@ -679,7 +680,6 @@ requires-dist = [
     { name = "pytest-asyncio", specifier = ">=1.5.0" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "redis", specifier = ">=8.2.0" },
-    { name = "secnorm", specifier = ">=1.0.0" },
     { name = "validators", specifier = ">=0.36.0" },
 ]
 
@@ -690,6 +690,19 @@ dev = [
     { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "pytest-timeout", specifier = ">=2.4.0" },
     { name = "ruff", specifier = ">=0.17.8" },
+]
+
+[[package]]
+name = "disarm"
+version = "0.22.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/e2/22/c7be78f9b8099961a52967b694a86837c6799f2861000292fe43e15195c7/disarm-0.22.0.tar.gz", hash = "sha256:94a9e157e37c25614d3905e0cf92678e8051b17a051c5617e7928e8ad4fd63be", size = 1190573, upload-time = "2026-12-06T21:45:20.381Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/de/b3/5505a6328c7e6bb4a9c7e030c69fd29b8fc433747bb9a4edfca2f73140e9/disarm-0.22.0-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:88161e7d931240d73e45e6662b49aa62fb9d849c2daf848cb8622e63a1272469", size = 1513414, upload-time = "2026-12-06T21:45:13.688Z" },
+    { url = "https://files.pythonhosted.org/packages/07/e5/d5b218a0b668915395217e20c8ae2c3e144a4752ec47292a282507421ff9/disarm-0.22.0-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:decfb4c5a602f4d5636d9112a0251dd9e7fc0635074c75dc710072f2fae1f3e2", size = 1475162, upload-time = "2026-12-06T21:45:15.209Z" },
+    { url = "https://files.pythonhosted.org/packages/09/be/c543fd09d5273f6ab0c5c22215b518061d59673404585173fe14f5a66942/disarm-0.22.0-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:8f0da6fa2ea7962933639679788a995d1e37eb5cd4e9df5a4bcda321cb46df89", size = 1539435, upload-time = "2026-12-06T21:45:16.443Z" },
+    { url = "https://files.pythonhosted.org/packages/b3/e2/cb08d8d69ca76bb110b9be024837987b1cd88f808eeb34d6f9c214a06316/disarm-0.22.0-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:8b4eb67689438882e9c1af8025e3a715ab7f88f36bcf4a97ea633f25203038be", size = 1573542, upload-time = "2026-12-06T21:45:17.723Z" },
+    { url = "https://files.pythonhosted.org/packages/c0/a8/2e60f0fe36e3f174755648e37647ddb84b18f1b323b247b8b630b32ea479/disarm-0.22.0-cp311-abi3-win_amd64.whl", hash = "sha256:262deaff7907f9bcc2887726fa73879be522f57b117e28a0113e65dc0c2f5f62", size = 1489046, upload-time = "2026-12-06T21:45:19.066Z" },
 ]
 
 [[package]]
@@ -2806,18 +2819,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/68/99/0965ccbdb7243221b33c89b9a7a4fbe58b3097794eeef86bd38afd405b47/ruff-0.17.8-py3-none-win32.whl", hash = "sha256:50575bffb2dca4d030675804713f9530aa96d5051af66311d42e5d791c80fdbe", size = 10031236, upload-time = "2026-12-17T17:07:16.763Z" },
     { url = "https://files.pythonhosted.org/packages/78/5d/dea1523ad4c93242561f12253f1abf8007da8f065670190e1262fc6144a5/ruff-0.17.8-py3-none-win_amd64.whl", hash = "sha256:8113402adfdac5d658656755bc8c56f457d28a9396aa6668c97d14df7f6a46d2", size = 10492674, upload-time = "2026-12-17T17:07:19.532Z" },
     { url = "https://files.pythonhosted.org/packages/e8/96/70da578a24876784bc3f79f4b7a1fa1b62e223d5583df41edd8794b23929/ruff-0.17.8-py3-none-win_arm64.whl", hash = "sha256:905fbc444636ab1625d9344b7a73053224a1012d18341d589cdce69b8f924c04", size = 9975276, upload-time = "2026-12-17T17:07:22.226Z" },
-]
-
-[[package]]
-name = "secnorm"
-version = "1.0.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "regex" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/d4/fc/f1b90a3a9edebc644330a963fac169eefc8a16a7c973b7211e3b1a732549/secnorm-1.0.0.tar.gz", hash = "sha256:b4c88ddbc4874d65b45a76d87105448fc06b4005fb495087f947e28336683af2", size = 70802, upload-time = "2026-09-18T00:54:38.945Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/7b/1d/906b57a18f616bd58191e3c749e4128e7b0d5dcd13eb428c67d627b33adb/secnorm-1.0.0-py3-none-any.whl", hash = "sha256:c2ad3a1a322062eaca9bb3206a45122aa50ba124c9bf1a6941c53da5eca1fc8b", size = 52708, upload-time = "2026-09-18T00:54:37.68Z" },
 ]
 
 [[package]]

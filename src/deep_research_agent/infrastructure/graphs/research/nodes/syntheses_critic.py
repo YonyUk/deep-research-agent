@@ -4,6 +4,7 @@ import asyncio
 import json
 import logging
 import re
+from typing import Literal
 
 from langgraph.runtime import Runtime
 
@@ -53,6 +54,9 @@ Answer:
 
 Evidences:
 {evidences}
+
+Level of Depth:
+{depth_level}
 """
 
 
@@ -110,15 +114,23 @@ def _make_evidences(evidences: list[EvidenceHandle]) -> str:
 
 
 async def _critic_one(
-    answer: str, evidences: list[EvidenceHandle], llm: LLMModel
+    answer: str, 
+    evidences: list[EvidenceHandle],
+    depth_level:Literal['shallow','medium','deep'], 
+    llm: LLMModel
 ) -> LLMResponse:
-    message = _USER_PROMPT.format(answer=answer, evidences=_make_evidences(evidences))
+    message = _USER_PROMPT.format(
+        answer=answer, 
+        evidences=_make_evidences(evidences),
+        depth_level=depth_level
+    )
     request = LLMRequest(system_message=_SYSTEM_PROMPT, human_message=message)
 
     return await llm.invoke(request)
 
 
 async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> ResearchState:
+    logger.info(f"NODE {NODE_NAME} STARTED")
 
     sub_questions = state.get("sub_questions", [])
     sub_questions = [sq for sq in sub_questions if sq["status"] == "synthesized"]
@@ -135,7 +147,12 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> Resear
         logger.error("No sub-questions provided")
         return {}
     critic_jobs = [
-        _critic_one(answers[sq["id"]], evidences[sq["id"]], runtime.context.llm)
+        _critic_one(
+            answers[sq["id"]], 
+            evidences[sq["id"]],
+            state.get('depth_level','medium'), 
+            runtime.context.llm
+        )
         for sq in sub_questions
         if sq["status"] == "synthesized"
     ]

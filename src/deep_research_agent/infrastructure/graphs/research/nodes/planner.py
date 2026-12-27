@@ -74,6 +74,7 @@ def _parse_sub_questions(raw: str) -> list[SubQuestion]:
 
 
 async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
+    logger.info(f'NODE {NODE_NAME} STARTED')
     query = (state.get("query") or "").strip()
 
     if not query:

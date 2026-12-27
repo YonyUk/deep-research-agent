@@ -103,6 +103,9 @@ class ResearchState(TypedDict, total=False):
     """Final markdown with enumerated cites."""
     google_drive_url: str
     evidence_pool: Annotated[dict[str, list[EvidenceHandle]], operator.or_]
+    syntheses_to_rewrite: list[str]
+    sub_questions_to_reformulate: list[str]
+    syntheses_ready: bool
 
     # CONTROL FIELDS
 
