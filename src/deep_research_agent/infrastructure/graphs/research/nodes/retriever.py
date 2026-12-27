@@ -177,32 +177,13 @@ async def _ingest_data(
                 )
     return errors
 
-
-async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
-    sub_questions = state.get("sub_questions")
-
-    if not sub_questions:
-        return {
-            "retrieval_errors": [
-                RetrievalError(
-                    sub_question_id="no-sub-question",
-                    message="No sub question received",
-                )
-            ]
-        }
-
+async def _expand_search(
+    sub_questions:list[SubQuestion],
+    sub_questions_results:list[Sequence[Document] | BaseException],
+    context:ResearchContext
+) -> tuple[list[RetrievalError],list[IngestionError],list[RelatedUrl],list[str]]:
     retrieval_errors: list[RetrievalError] = []
     documents: list[Document] = []
-    retrieval_tasks = [
-        asyncio.wait_for(
-            runtime.context.data_retriever.retrieve(sub_question["text"]),
-            runtime.context.settings.research_agent_scraping_timeout,
-        )
-        for sub_question in sub_questions
-    ]
-    sub_questions_results = await asyncio.gather(
-        *retrieval_tasks, return_exceptions=True
-    )
     missed_branches: list[str] = []
     subsearch_jobs = []
     for sub_question, results in zip(sub_questions, sub_questions_results):
@@ -237,18 +218,50 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
                             result.source_url.value,
                             result.metadata["related_urls"],
                             0,
-                            runtime.context.subquery_selector,
-                            runtime.context.settings,
+                            context.subquery_selector,
+                            context.settings,
                         )
                     )
             documents.extend(results)
-    ingestion_errors = await _ingest_data(documents, runtime.context)
+    ingestion_errors = await _ingest_data(documents, context)
     subsearchs_lists = await asyncio.gather(*subsearch_jobs, return_exceptions=True)
     related_urls: list[RelatedUrl] = []
     for subsearch_list in subsearchs_lists:
         if subsearch_list and not isinstance(subsearch_list, BaseException):
             related_urls.extend(subsearch_list)
+    return retrieval_errors,ingestion_errors,related_urls,missed_branches
 
+async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
+    sub_questions = state.get("sub_questions")
+
+    if not sub_questions:
+        return {
+            "retrieval_errors": [
+                RetrievalError(
+                    sub_question_id="no-sub-question",
+                    message="No sub question received",
+                )
+            ]
+        }
+
+    pending_sub_questions = [sq for sq in sub_questions if sq['status'] == 'pending']
+    retrieval_tasks = [
+        asyncio.wait_for(
+            runtime.context.data_retriever.retrieve(sub_question["text"]),
+            runtime.context.settings.research_agent_scraping_timeout,
+        )
+        for sub_question in pending_sub_questions
+    ]
+    sub_questions_results = await asyncio.gather(
+        *retrieval_tasks, return_exceptions=True
+    )
+
+    retrieval_errors,ingestion_errors,related_urls,missed_branches = await _expand_search(
+        pending_sub_questions,
+        sub_questions_results,
+        runtime.context
+    )
+    
     return {
         "retrieval_errors": retrieval_errors,
         "ingestion_errors": ingestion_errors,
