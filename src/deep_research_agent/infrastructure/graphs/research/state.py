@@ -109,7 +109,8 @@ class ResearchState(TypedDict, total=False):
 
     # CONTROL FIELDS
 
-    iteration: int
+    rewrite_iterations: Annotated[dict[str, int], operator.or_]
+    max_rewrite_iterations: int
     max_rounds: int
     max_iterations: int
     max_tokens: int
@@ -125,6 +126,7 @@ def build_initial_state(
     *,
     query: str,
     depth_level: Literal["shallow", "medium", "deep"],
+    max_rewrite_iterations: int,
     max_rounds: int = 2,
     max_iterations: int = 5,
     max_tokens: int = 8000,
@@ -145,7 +147,8 @@ def build_initial_state(
         "final_report": "",
         "google_drive_url": "",
         "evidence_pool": {},
-        "iteration": 0,
+        "rewrite_iterations": {},
+        "max_rewrite_iterations": max_rewrite_iterations,
         "max_rounds": max_rounds,
         "max_iterations": max_iterations,
         "max_tokens": max_tokens,

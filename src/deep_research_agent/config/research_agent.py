@@ -7,6 +7,7 @@ class ResearchAgentSettings(AppBaseSettings):
     research_agent_max_subqueries: int = 8
     research_agent_subqueries_depth: int = 2
     research_agent_max_results_per_subquestion: int = 6
+    research_agent_max_rewrite_iterations: int = 5
 
 
 research_agent_settings = ResearchAgentSettings()

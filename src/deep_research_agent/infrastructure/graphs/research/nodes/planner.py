@@ -74,7 +74,7 @@ def _parse_sub_questions(raw: str) -> list[SubQuestion]:
 
 
 async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
-    logger.info(f'NODE {NODE_NAME} STARTED')
+    logger.info(f"NODE {NODE_NAME} STARTED")
     query = (state.get("query") or "").strip()
 
     if not query:
@@ -128,7 +128,6 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
     usage_metadata = response.usage_metadata
     return {
         "sub_questions": sub_questions,
-        "iteration": state.get("iteration", 0) + 1,
         "node_metrics": {
             NODE_NAME: NodeMetrics(
                 latency_ms=usage_metadata.latency_ms,

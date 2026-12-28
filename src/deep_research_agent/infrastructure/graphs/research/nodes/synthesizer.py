@@ -5,6 +5,7 @@ import logging
 from typing import Literal
 
 from langgraph.runtime import Runtime
+from langgraph.types import Overwrite
 
 from deep_research_agent.application.dtos.document_chunk_match import DocumentChunkMatch
 from deep_research_agent.application.dtos.llm_request import LLMRequest
@@ -99,6 +100,8 @@ async def _synthesize_one(
     max_results: int,
     source_type: SourceType | str | None = None,
     allowed_urls: list[str] | None = None,
+    feedback: str | None = None,
+    previous_answer: str | None = None,
 ) -> tuple[LLMResponse, list[EvidenceHandle]]:
 
     query = subquestion["text"]
@@ -110,14 +113,17 @@ async def _synthesize_one(
         source_type=source_type,
         source_urls=allowed_urls,
     )
-
-    context = _make_context(list(chunks))
+    chunks = list(chunks)[:max_results]
+    context = _make_context(chunks)
+    human_message = _USER_PROMPT_TEMPLATE.format(question=query, context=context)
+    if feedback:
+        human_message += f"\n\n Feedback from previous answer:\n\t previous answer: {previous_answer}\n\t feedback: {feedback}"
     response = await llm.invoke(
         LLMRequest(
             system_message=_SYSTEM_PROMPT.format(
                 length_instruction=_LENGTH_INSTRUCTION[depth_level], question=query
             ),
-            human_message=_USER_PROMPT_TEMPLATE.format(question=query, context=context),
+            human_message=human_message,
         )
     )
     if response.error:
@@ -152,12 +158,17 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
     references = state.get("references", {})
     llm_errors: list[LLMResponseError] = []
     depth_level = state.get("depth_level", "medium")
+    rewrite_iterations = state.get("rewrite_iterations", {})
+    retrieval_errors = state.get("retrieval_errors", [])
 
-    targets = [sq for sq in sub_questions_by_id.values() if sq["status"] == "retrieved"]
-
-    if not targets:
-        logger.warning("No subquestions with status retrived")
-        return {"missed_branches": [sq["id"] for sq in sub_questions_by_id.values()]}
+    targets = [
+        sq
+        for sq in sub_questions_by_id.values()
+        if sq["status"] == "retrieved"
+        and not list(
+            filter(lambda err: err["sub_question_id"] == sq["id"], retrieval_errors)
+        )
+    ]
 
     new_syntheses: dict[str, str] = {}
     new_evidence_pool: dict[str, list[EvidenceHandle]] = {}
@@ -169,21 +180,59 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
 
     max_evidence = context.settings.research_agent_max_results_per_subquestion
 
-    syntheses_jobs = [
-        _synthesize_one(
-            subquestion=sq,
-            vectore_store=context.vector_store,
-            text_embedder=context.text_embedder,
-            llm=context.llm,
-            depth_level=depth_level,
-            max_results=max_evidence,
-        )
-        for sq in targets
-    ]
+    if not targets:
+        logger.warning("No subquestions with status retrived")
+        return {"missed_branches": [sq["id"] for sq in sub_questions_by_id.values()]}
+
+    if sum(rewrite_iterations.values()) > 0:
+        critique_passed = state.get("critique_passed", {})
+        max_rewrite_iterations = state.get("max_rewrite_iterations", 3)
+        targets_iteration = [
+            (sq, rewrite_iterations[sq["id"]])
+            for sq in sub_questions_by_id.values()
+            if not critique_passed.get(sq["id"], False)
+            and sq["id"] in rewrite_iterations
+            and rewrite_iterations[sq["id"]] < max_rewrite_iterations
+        ]
+        targets = [sq.copy() for sq, _ in targets_iteration]
+        if not targets:
+            logger.warning("No subquestions with status retrived")
+            return {
+                "missed_branches": [sq["id"] for sq in sub_questions_by_id.values()]
+            }
+
+        for sq, iteration in targets_iteration:
+            rewrite_iterations[sq["id"]] = iteration + 1
+        critique_feedback = state.get("critique_feedback", {})
+        synteses = state.get("syntheses", {})
+        syntheses_jobs = [
+            _synthesize_one(
+                subquestion=sq,
+                vectore_store=context.vector_store,
+                text_embedder=context.text_embedder,
+                llm=context.llm,
+                depth_level=depth_level,
+                max_results=max_evidence,
+                previous_answer=synteses[sq["id"]],
+                feedback=critique_feedback[sq["id"]],
+            )
+            for sq in targets
+        ]
+    else:
+        syntheses_jobs = [
+            _synthesize_one(
+                subquestion=sq,
+                vectore_store=context.vector_store,
+                text_embedder=context.text_embedder,
+                llm=context.llm,
+                depth_level=depth_level,
+                max_results=max_evidence,
+            )
+            for sq in targets
+        ]
 
     syntheses_responses = await asyncio.gather(*syntheses_jobs, return_exceptions=True)
-
-    for sq, response in zip(sub_questions_by_id.values(), syntheses_responses):
+    for sq, response in zip(targets, syntheses_responses):
         if isinstance(response, BaseException):
             logger.exception(f"SYNTHESIZER EXCEPTION: Unexpected exception {response}")
         else:
@@ -228,6 +277,10 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
         "references": references,
         "syntheses": new_syntheses,
         "evidence_pool": new_evidence_pool,
+        "syntheses_to_rewrite": Overwrite({}),
+        "critique_passed": Overwrite({}),
+        "critique_feedback": Overwrite({}),
+        "rewrite_iterations": rewrite_iterations,
         "node_metrics": {
             NODE_NAME: NodeMetrics(
                 latency_ms=total_latency,

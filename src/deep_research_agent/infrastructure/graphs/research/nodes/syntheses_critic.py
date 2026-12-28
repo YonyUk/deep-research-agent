@@ -114,15 +114,13 @@ def _make_evidences(evidences: list[EvidenceHandle]) -> str:
 
 
 async def _critic_one(
-    answer: str, 
+    answer: str,
     evidences: list[EvidenceHandle],
-    depth_level:Literal['shallow','medium','deep'], 
-    llm: LLMModel
+    depth_level: Literal["shallow", "medium", "deep"],
+    llm: LLMModel,
 ) -> LLMResponse:
     message = _USER_PROMPT.format(
-        answer=answer, 
-        evidences=_make_evidences(evidences),
-        depth_level=depth_level
+        answer=answer, evidences=_make_evidences(evidences), depth_level=depth_level
     )
     request = LLMRequest(system_message=_SYSTEM_PROMPT, human_message=message)
 
@@ -148,18 +146,19 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> Resear
         return {}
     critic_jobs = [
         _critic_one(
-            answers[sq["id"]], 
+            answers[sq["id"]],
             evidences[sq["id"]],
-            state.get('depth_level','medium'), 
-            runtime.context.llm
+            state.get("depth_level", "medium"),
+            runtime.context.llm,
         )
         for sq in sub_questions
-        if sq["status"] == "synthesized"
+        if sq["status"] != "failed"
     ]
 
     responses = await asyncio.gather(*critic_jobs, return_exceptions=True)
 
     for sq, response in zip(sub_questions, responses):
+        critique_passed[sq["id"]] = False
         if not isinstance(response, LLMResponse):
             logger.error(
                 f"SYNTHESES CRITIC: Error getting critic for answer to {sq['id']} sub-question"
@@ -202,7 +201,6 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> Resear
                 if passed:
                     critique_passed[sq["id"]] = True
                 else:
-                    critique_passed[sq["id"]] = False
                     critique_feedback[sq["id"]] = "\n\n".join(points.values())
 
     return {

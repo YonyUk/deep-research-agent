@@ -30,7 +30,7 @@ from deep_research_agent.infrastructure.scraping.google_news.google_news_scraper
 from deep_research_agent.infrastructure.scraping.url_content_retrievers import YoutubeURLContentRetriever
 from deep_research_agent.infrastructure.persistence.postgres_research_session_repository import PostgresResearchSessionRepository
 
-logging.basicConfig(level=logging.DEBUG)
+# logging.basicConfig(level=logging.DEBUG)
 
 logger = logging.getLogger(__name__)
 

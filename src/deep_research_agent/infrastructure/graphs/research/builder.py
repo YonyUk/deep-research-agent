@@ -5,7 +5,13 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
 from .context import ResearchContext
-from .nodes import planner, retriever, syntheses_critic, synthesizer,syntheses_critic_router
+from .nodes import (
+    planner,
+    retriever,
+    syntheses_critic,
+    syntheses_critic_router,
+    synthesizer,
+)
 from .state import ResearchState
 
 
@@ -18,7 +24,7 @@ def build_research_graph(
     builder.add_node(retriever.NODE_NAME, retriever.run)
     builder.add_node(synthesizer.NODE_NAME, synthesizer.run)
     builder.add_node(syntheses_critic.NODE_NAME, syntheses_critic.run)
-    builder.add_node(syntheses_critic_router.NODE_NAME,syntheses_critic_router.run)
+    builder.add_node(syntheses_critic_router.NODE_NAME, syntheses_critic_router.run)
 
     builder.add_edge(START, planner.NODE_NAME)
     builder.add_edge(planner.NODE_NAME, retriever.NODE_NAME)
@@ -29,10 +35,10 @@ def build_research_graph(
         syntheses_critic_router.NODE_NAME,
         syntheses_critic_router.route_after_syntheses_critic_router,
         {
-            'ready':END,
-            'rewrite':synthesizer.NODE_NAME,
-            'reformulate':END,
-            'ended':END
-        }
+            "ready": END,
+            "rewrite": synthesizer.NODE_NAME,
+            "reformulate": END,
+            "ended": END,
+        },
     )
     return builder.compile(checkpointer=checkpointer)

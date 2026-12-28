@@ -34,7 +34,11 @@ class LangGraphResearchAgent(Agent):
         config: RunnableConfig = {
             "configurable": {"thread_id": str(self._context.session_id)}
         }
-        initial_state = build_initial_state(query=query, depth_level=self._depth_level)
+        initial_state = build_initial_state(
+            query=query,
+            depth_level=self._depth_level,
+            max_rewrite_iterations=self._context.settings.research_agent_max_rewrite_iterations,
+        )
         try:
             await self._graph.ainvoke(
                 initial_state,

@@ -6,8 +6,8 @@ import logging
 from collections.abc import Sequence
 from urllib.parse import unquote, urlparse
 
-from disarm import strip_obfuscation,canonicalize,collapse_whitespace
 from courlan import lang_filter
+from disarm import canonicalize, collapse_whitespace, strip_obfuscation
 from langdetect import LangDetectException, detect
 from langgraph.runtime import Runtime
 from multimark import markdown_to_plaintext
@@ -42,6 +42,7 @@ from ..state import (
 NODE_NAME = "Retriever"
 
 logger = logging.getLogger(__name__)
+
 
 def clean_text(text: str) -> str:
     cleaned = strip_obfuscation(text)
@@ -127,17 +128,22 @@ def get_ttl(source_type: SourceType, settings: CacheSettings) -> TTLHours:
 
 async def _ingest_one(
     document: Document,
-    ingestor: DocumentIngestor, 
-    document_cache:DocumentCache,
-    cache_settings:CacheSettings,
-    vector_store:VectorStore,
+    ingestor: DocumentIngestor,
+    document_cache: DocumentCache,
+    cache_settings: CacheSettings,
+    vector_store: VectorStore,
 ) -> IngestResult:
-    logger.info(f"Cleaning text from {document.source_url}, doc length: {len(document.content.value)}")
-    content = await asyncio.to_thread(clean_text,document.content.value)
+    logger.info(
+        f"Cleaning text from {document.source_url}, doc length: {len(document.content.value)}"
+    )
+    content = await asyncio.to_thread(clean_text, document.content.value)
     logger.info(f"Text cleaned for {document.source_url}")
     doc_cached = await document_cache.get(document.source_url.value)
     content_hash = await vector_store.get_content_hash(document.source_url.value)
-    cached = doc_cached and content_hash == hashlib.sha256(content.encode('utf-8')).hexdigest()
+    cached = (
+        doc_cached
+        and content_hash == hashlib.sha256(content.encode("utf-8")).hexdigest()
+    )
     if not cached:
         ingestion = DocumentIngestion.from_content(
             title=document.title,
@@ -147,7 +153,7 @@ async def _ingest_one(
             fetched_at=document.fetched_at,
             metadata=document.metadata,
             ttl_hours=document.ttl_hours
-            or get_ttl(document.source_type,cache_settings),
+            or get_ttl(document.source_type, cache_settings),
         )
         return await ingestor.ingest(ingestion)
     logger.info(f"Document {document.source_url} cached")
@@ -169,12 +175,12 @@ async def _ingest_data(
 
     ingest_jobs = [
         _ingest_one(
-            document, 
-            ingestor, 
+            document,
+            ingestor,
             context.document_cache,
             context.cache_settings,
-            context.vector_store
-        ) 
+            context.vector_store,
+        )
         for document in data
     ]
 
@@ -203,11 +209,12 @@ async def _ingest_data(
                 )
     return errors
 
+
 async def _expand_search(
-    sub_questions:list[SubQuestion],
-    sub_questions_results:list[Sequence[Document] | BaseException],
-    context:ResearchContext
-) -> tuple[list[RetrievalError],list[IngestionError],list[RelatedUrl],list[str]]:
+    sub_questions: list[SubQuestion],
+    sub_questions_results: list[Sequence[Document] | BaseException],
+    context: ResearchContext,
+) -> tuple[list[RetrievalError], list[IngestionError], list[RelatedUrl], list[str]]:
     retrieval_errors: list[RetrievalError] = []
     documents: list[Document] = []
     missed_branches: list[str] = []
@@ -231,15 +238,15 @@ async def _expand_search(
             sub_question["status"] = "failed"
             missed_branches.append(sub_question["id"])
         else:
-            if results:
-                sub_question["status"] = "retrieved"
-            else:
-                sub_question["status"] = "failed"
+            sub_question["status"] = "retrieved"
+            if not results:
                 missed_branches.append(sub_question["id"])
-                retrieval_errors.append(RetrievalError(
-                    sub_question_id=sub_question['id'],
-                    message='No documents retrieved for this sub-question'
-                ))
+                retrieval_errors.append(
+                    RetrievalError(
+                        sub_question_id=sub_question["id"],
+                        message="No documents retrieved for this sub-question",
+                    )
+                )
             for result in results:
                 if result.source_type == SourceType.WEB:
                     subsearch_jobs.append(
@@ -259,7 +266,8 @@ async def _expand_search(
     for subsearch_list in subsearchs_lists:
         if subsearch_list and not isinstance(subsearch_list, BaseException):
             related_urls.extend(subsearch_list)
-    return retrieval_errors,ingestion_errors,related_urls,missed_branches
+    return retrieval_errors, ingestion_errors, related_urls, missed_branches
+
 
 async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
     logger.info(f"NODE {NODE_NAME} STARTED")
@@ -275,7 +283,7 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
             ]
         }
 
-    pending_sub_questions = [sq for sq in sub_questions if sq['status'] == 'pending']
+    pending_sub_questions = [sq for sq in sub_questions if sq["status"] == "pending"]
     retrieval_tasks = [
         asyncio.wait_for(
             runtime.context.data_retriever.retrieve(sub_question["text"]),
@@ -287,10 +295,13 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
         *retrieval_tasks, return_exceptions=True
     )
 
-    retrieval_errors,ingestion_errors,related_urls,missed_branches = await _expand_search(
-        pending_sub_questions,
-        sub_questions_results,
-        runtime.context
+    (
+        retrieval_errors,
+        ingestion_errors,
+        related_urls,
+        missed_branches,
+    ) = await _expand_search(
+        pending_sub_questions, sub_questions_results, runtime.context
     )
 
     return {
