@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 import logging
 from collections.abc import Sequence
+from typing import Literal
 from urllib.parse import unquote, urlparse
 
 from courlan import lang_filter
@@ -269,6 +270,109 @@ async def _expand_search(
     return retrieval_errors, ingestion_errors, related_urls, missed_branches
 
 
+async def _expand_sub_question_sources_with_related_urls(
+    sub_question: SubQuestion,
+    related_urls: list[RelatedUrl],
+    depth: int,
+    context: ResearchContext,
+) -> tuple[
+    list[RetrievalError],
+    list[IngestionError],
+    list[RelatedUrl],
+    Literal["retrieved", "failed"],
+]:
+
+    jobs = [
+        context.url_content_retriever.get_content(url["url"]) for url in related_urls
+    ]
+    raw_documents = await asyncio.gather(*jobs, return_exceptions=True)
+    documents = [doc for doc in raw_documents if not isinstance(doc, BaseException)]
+    retrieval_errors = [
+        RetrievalError(
+            sub_question_id=sub_question["id"],
+            message=f"Error getting content from {url['url']}",
+        )
+        for url, doc in zip(related_urls, raw_documents)
+        if isinstance(doc, BaseException)
+    ]
+    ingestion_errors = await _ingest_data(documents, context)
+    subsearch_jobs = [
+        get_related_urls(
+            sub_question,
+            doc.source_url.value,
+            doc.metadata["related_urls"],
+            depth + 1,
+            context.subquery_selector,
+            context.settings,
+        )
+        for doc in documents
+        if doc.source_type == SourceType.WEB
+    ]
+    subsearchs_lists = await asyncio.gather(*subsearch_jobs, return_exceptions=True)
+    new_related_urls: list[RelatedUrl] = []
+    for subsearch_list in subsearchs_lists:
+        if subsearch_list and not isinstance(subsearch_list, BaseException):
+            new_related_urls.extend(subsearch_list)
+    return (
+        retrieval_errors,
+        ingestion_errors,
+        new_related_urls,
+        "failed"
+        if not documents or len(ingestion_errors) == len(documents)
+        else "retrieved",
+    )
+
+
+async def _expand_sources_with_related_urls(
+    sub_questions: list[SubQuestion],
+    related_urls: list[RelatedUrl],
+    context: ResearchContext,
+) -> tuple[list[RetrievalError], list[IngestionError], list[RelatedUrl], list[str]]:
+    retrieval_errors: list[RetrievalError] = []
+    missed_branches: list[str] = []
+    current_ingestion_errors: list[IngestionError] = []
+    current_related_urls: list[RelatedUrl] = []
+    for sq in sub_questions:
+        sq["status"] = "retrieved"
+        urls = [
+            url
+            for url in related_urls
+            if url["subquestion_id"] == sq["id"]
+            and not url["processed"]
+            and url["depth"] < context.settings.research_agent_subqueries_depth
+        ]
+        if urls:
+            depth = urls[0]["depth"]
+            (
+                errors,
+                ingestion_errors,
+                new_related_urls,
+                status,
+            ) = await _expand_sub_question_sources_with_related_urls(
+                sq, urls, depth, context
+            )
+            retrieval_errors.extend(errors)
+            current_ingestion_errors.extend(ingestion_errors)
+            current_related_urls.extend(new_related_urls)
+            sq["status"] = status
+            if len(errors) == len(urls):
+                missed_branches.append(sq["text"])
+    return (
+        retrieval_errors,
+        current_ingestion_errors,
+        current_related_urls,
+        missed_branches,
+    )
+
+
+async def route_after_retrieve_router(
+    state: ResearchState,
+) -> Literal["continue", "reformulate"]:
+    if state.get("reformulate", False):
+        return "reformulate"
+    return "continue"
+
+
 async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
     logger.info(f"NODE {NODE_NAME} STARTED")
     sub_questions = state.get("sub_questions")
@@ -284,6 +388,32 @@ async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
         }
 
     pending_sub_questions = [sq for sq in sub_questions if sq["status"] == "pending"]
+
+    if not pending_sub_questions:
+        related_urls = state.get("related_urls", [])
+        pending_sub_questions = [
+            sq
+            for sq in sub_questions
+            if sq["id"] in state.get("sub_questions_to_reformulate", [])
+        ]
+        (
+            retrieval_errors,
+            ingestion_errors,
+            related_urls,
+            missed_branches,
+        ) = await _expand_sources_with_related_urls(
+            pending_sub_questions, related_urls, runtime.context
+        )
+        if not related_urls:
+            return {"reformulate": True}
+        return {
+            "retrieval_errors": retrieval_errors,
+            "ingestion_errors": ingestion_errors,
+            "related_urls": related_urls,
+            "missed_branches": missed_branches,
+            "sub_questions": sub_questions,
+        }
+
     retrieval_tasks = [
         asyncio.wait_for(
             runtime.context.data_retriever.retrieve(sub_question["text"]),

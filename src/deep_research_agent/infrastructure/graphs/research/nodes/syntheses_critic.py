@@ -127,7 +127,7 @@ async def _critic_one(
     return await llm.invoke(request)
 
 
-async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> ResearchState:
+async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
     logger.info(f"NODE {NODE_NAME} STARTED")
 
     sub_questions = state.get("sub_questions", [])

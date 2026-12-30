@@ -38,6 +38,7 @@ class LangGraphResearchAgent(Agent):
             query=query,
             depth_level=self._depth_level,
             max_rewrite_iterations=self._context.settings.research_agent_max_rewrite_iterations,
+            max_reformulate_iterations=self._context.settings.research_max_reformulate_iterations,
         )
         try:
             await self._graph.ainvoke(

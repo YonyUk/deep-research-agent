@@ -129,7 +129,7 @@ def _make_answers(
     return "\n\n\n\n".join(answers)
 
 
-async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> ResearchState:
+async def run(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
     logger.info(f"NODE {NODE_NAME} STARTED")
     syntheses = state.get("syntheses", {})
     evidences = state.get("evidence_pool", {})

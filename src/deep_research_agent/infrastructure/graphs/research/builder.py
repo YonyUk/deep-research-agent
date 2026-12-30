@@ -28,7 +28,11 @@ def build_research_graph(
 
     builder.add_edge(START, planner.NODE_NAME)
     builder.add_edge(planner.NODE_NAME, retriever.NODE_NAME)
-    builder.add_edge(retriever.NODE_NAME, synthesizer.NODE_NAME)
+    builder.add_conditional_edges(
+        retriever.NODE_NAME,
+        retriever.route_after_retrieve_router,
+        {"continue": synthesizer.NODE_NAME, "reformulate": END},
+    )
     builder.add_edge(synthesizer.NODE_NAME, syntheses_critic.NODE_NAME)
     builder.add_edge(syntheses_critic.NODE_NAME, syntheses_critic_router.NODE_NAME)
     builder.add_conditional_edges(
@@ -37,7 +41,7 @@ def build_research_graph(
         {
             "ready": END,
             "rewrite": synthesizer.NODE_NAME,
-            "reformulate": END,
+            "reformulate": retriever.NODE_NAME,
             "ended": END,
         },
     )
