@@ -95,7 +95,7 @@ def _parse_feedback(raw: str) -> dict:
                     "Syntheses critic returned invalid JSON: all keys and values from feedback must be strings"
                 )
         return data
-    raise ValueError(
+    raise TypeError(
         "Syntheses critic returned invalid JSON: expected a dict from llm response"
     )
 
